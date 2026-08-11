@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: plazahub_postgres
+    environment:
+      POSTGRES_DB: plazahub_dev
+      POSTGRES_USER: plazahub
+      POSTGRES_PASSWORD: plazahub_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - plazahub_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plazahub -d plazahub_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  plazahub_pgdata:

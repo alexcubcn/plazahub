@@ -1,0 +1,75 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.DotSettings.user
+
+## EF Migrations snapshots (keep migrations, ignore designer files)
+**/Migrations/**/*.Designer.cs
+
+## Build & publish
+[Pp]ublish/
+[Rr]elease/
+[Dd]ebug/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+nuget.config
+
+## Test results
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+*.coveragexml
+coverage/
+*.coverage
+*.opencover.xml
+
+## Rider / JetBrains
+.idea/
+*.sln.iml
+
+## User secrets
+secrets.json
+appsettings.Local.json
+
+## Logs
+logs/
+*.log
+
+## Angular
+plazahub-web/node_modules/
+plazahub-web/.angular/
+plazahub-web/dist/
+plazahub-web/.sass-cache/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Docker
+.dockerignore
+
+## Environment
+.env
+.env.local
+.env.*.local
+
+## Dev stack runtime state (scripts/dev-up.sh, scripts/dev-down.sh)
+.dev/

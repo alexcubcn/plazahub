@@ -1,0 +1,176 @@
+schema: spec-driven
+
+context: |
+  # PlazaHub — Plataforma SaaS de Gestión de Parkings
+
+  ## Producto
+  PlazaHub es una plataforma SaaS multi-tenant para gestión integral de comunidades de propietarios
+  de plazas de parking. Incluye gestión de alquileres, pagos, comunidad de propietarios, turnos de
+  gestor y módulo premium de parking flexible por horas. Inicialmente desplegada para un parking en
+  Barcelona con 350 plazas. Arquitectura preparada para escalar a múltiples parkings desde el día 1.
+
+  ## Stack tecnológico
+  - Backend: .NET 9, ASP.NET Core Web API, Entity Framework Core (Code First), Npgsql
+  - Frontend: Angular (último estable), Angular Material
+  - Base de datos: PostgreSQL
+  - Email: SendGrid (SDK .NET oficial `SendGrid`, plan Essentials $19.95/mes)
+  - Autenticación: ASP.NET Identity + JWT Bearer tokens + Refresh Tokens
+  - Arquitectura: Modular monolith (módulos organizados por dominio, no por capa técnica)
+  - Hosting MVP: Hetzner VPS + Coolify
+  - Pagos MVP: efectivo en garita + Bizum manual (sin pasarela, Stripe preparado para futuro)
+  - API: RESTful, versionado en /api/v1/...
+  - Idioma del código: inglés. Idioma de UI y comunicaciones: español.
+
+  ## Multi-tenancy
+  `Parking` es la entidad raíz. Todos los datos están asociados a un `parking_id`.
+  El tenant se identifica por subdominio en cada request (ej: barcelona.plazahub.com).
+  Middleware .NET lee el Host header e inyecta el parking_id en el contexto de la request.
+  Parking tiene: slug (subdominio), dominio_custom (nullable, plan premium), plan (ESTANDAR|PREMIUM).
+
+  ## Roles (5)
+  - SUPER_ADMIN: propietario de la plataforma. Crea parkings, activa módulos premium, visibilidad global de todos los parkings.
+  - ADMIN: administrador de un parking específico. Configura usuarios, cuotas, turnos, comunicados. No puede activar módulos premium.
+  - GESTOR: persona en garita con horario establecido. Turnos con cuadre de caja, cobros, aforo, incidencias. Actualmente 2 turnos (mañana/tarde).
+  - PROPIETARIO: dueño de N plazas. Portal con plazas, comunidad, pagos recibidos, delegación al gestor por plaza.
+  - INQUILINO: arrendatario. Portal con contrato, pagos, comunidad en lectura, incidencias.
+  - Anónimo: catálogo público y flex parking sin cuenta.
+
+  ## Entidades principales
+  - Parking: raíz multi-tenant. slug, dominio_custom, plan, admin_id.
+  - PlazaParking: pertenece a un Propietario (1→N). Estado: DISPONIBLE|EN_VENTA|ALQUILADA|USO_PROPIO|OCUPADA_FLEX|MANTENIMIENTO. Config independiente del estado: flex_habilitada (bool), delegada_a_gestor (bool, por plaza, revocable), visibilidad_precio (PUBLICO|CONSULTAR).
+  - AnuncioVenta: creado por propietario cuando plaza está EN_VENTA. precio_venta (nullable), visibilidad_precio (PUBLICO|CONSULTAR), descripcion_venta, estado (ACTIVO|VENDIDA|CANCELADA).
+  - ContactoInteresCompra: solicitud de usuario público interesado en comprar. Vinculado a AnuncioVenta. Estado PENDIENTE|CONTACTADO|DESCARTADO. Propietario recibe notificación con datos de contacto. Negociación ocurre fuera de la plataforma. Transferencia de titularidad la gestiona Admin.
+  - PropietarioProfile: datos del propietario, vinculado a N plazas.
+  - FotoPlaza: N fotos por plaza. orden: int para ordenar la galería.
+  - CaracteristicasPlaza: largo_cm, ancho_cm, alto_cm (altura libre, importante para SUV/furgonetas), tipos_vehiculo_aceptados (flags: MOTO|PEQUEÑO|MEDIANO|GRANDE|FURGONETA, selección múltiple), tipo_acceso (INTERIOR|EXTERIOR), planta (ej: -1, 0, 1), numero_plaza (identificador visible en el parking), descripcion_adicional (texto libre opcional), indicaciones_ubicacion (texto libre, editable solo por ADMIN y GESTOR, no por PROPIETARIO), indicaciones_actualizadas_por_id (auditoría del último editor).
+  - PlanoParking: imagen del plano por planta del parking. Campos: parking_id, planta (int), url_imagen, subido_por_id (solo ADMIN). N planos por parking (uno por planta). Se muestra en el detalle de plaza junto a las indicaciones de texto. Coordenadas del marcador en CaracteristicasPlaza (plano_coordenada_x, plano_coordenada_y como decimal nullable en % de la imagen). Si coordenadas null: plano sin marcador. Si definidas: Angular superpone marcador CSS/SVG en esa posición. Comportamiento transparente para el usuario. Admin/Gestor definen coordenadas clickando sobre el plano en su panel (frontend captura click y guarda %).
+  - ContratoAlquiler: plaza + inquilino + fechas + precio.
+  - SolicitudAlquiler: request público sin cuenta. Aprueba propietario o gestor (según delegación).
+  - InvitacionRegistro: token UUID con expiración para activar cuenta de inquilino.
+  - PagoAlquiler: método EFECTIVO (estados: PENDIENTE→EN_GARITA→ENTREGADO_PROPIETARIO) o TRANSFERENCIA (estados: PENDIENTE→NOTIFICADO_POR_INQUILINO→CONFIRMADO). Recibos solo digitales (PDF).
+  - ConceptoComunidad: tipo CUOTA_PERIODICA|DERRAMA. Periodicidad configurable por parking.
+  - PagoComunidad: estados PENDIENTE|PAGADA|MOROSO. Días de gracia para moroso configurables por parking.
+  - SesionParking: flex por horas. session_token UUID para anónimos. importe_bruto, importe_propietario, importe_comision. origen: DIGITAL|GARITA. Datos del conductor según origen: DIGITAL (matricula obligatoria, email_contacto obligatorio, telefono_contacto opcional); GARITA (matricula opcional, email_contacto opcional, telefono_contacto opcional). El session_token se envía al email_contacto en el flujo DIGITAL. Estado: RESERVADA|ACTIVA|COMPLETADA|CANCELADA_SIN_CARGO|CANCELADA_CON_PENALIZACION|CERRADA_POR_HORARIO. motivo_cierre: USUARIO|FIN_HORARIO|MAXIMO_HORAS|GESTOR. Lógica de cancelación: si cancela antes de minutos_cancelacion_libre → CANCELADA_SIN_CARGO; si cancela entre minutos_cancelacion_libre y minutos_gracia_inicio → CANCELADA_CON_PENALIZACION (cobro de minimo_minutos); si gracia expira → pasa a ACTIVA automáticamente. GDPR: matricula, email_contacto y telefono_contacto son datos personales. Base legal: interés legítimo (art. 6.1.f GDPR) — igual que parkings físicos con ANPR. Retención diferenciada: datos de contacto (email, teléfono) → anonimizar a los 12 meses; matrícula y datos de transacción (importe, fecha, plaza) → conservar 5 años por obligación contable (Código de Comercio art. 30). BackgroundService ejecuta anonimización parcial a los 12 meses (email→null, telefono→null, datos_contacto_anonimizados=true) y eliminación completa a los 5 años. El formulario Flex muestra aviso de tratamiento de datos y enlace a política de privacidad. Al activar módulo FLEX, el panel de Admin muestra recordatorio de actualizar cartel informativo en la entrada física del parking.
+  - ConfiguracionFlexPlaza: precio_hora, minimo_minutos, maximo_horas, comision_porcentaje, minutos_aviso_pre_fin, minutos_gracia_fin_horario, precio_hora_fuera_horario (nullable, si null se cobra tarifa normal durante la gracia), minutos_gracia_inicio (tiempo sin cobro al iniciar sesión para que el usuario llegue a la plaza, ej: 10 min, configurable por parking, 0 = sin gracia), minutos_cancelacion_libre (margen dentro de la gracia inicial en el que cancelar no genera cargo, ej: 5 min; si cancela entre minutos_cancelacion_libre y minutos_gracia_inicio se aplica cobro mínimo de minimo_minutos).
+  - HorarioFlex: franjas de disponibilidad flex por día de semana. N franjas por ConfiguracionFlexPlaza. Campos: dia_semana (LUNES..DOMINGO), hora_inicio, hora_fin. Si no hay HorarioFlex definido, la plaza flex está disponible 24/7.
+  - Flujo fin de horario: sistema avisa al usuario X minutos antes del fin, inicia periodo de gracia al llegar la hora, cierra sesión automáticamente al acabar la gracia, notifica al Gestor para verificación física. Si el vehículo sigue presente, el Gestor abre una Incidencia tipo OCUPACION_FUERA_HORARIO con prioridad ALTA.
+  - Componente técnico flex: BackgroundService .NET que monitoriza sesiones activas cada minuto para gestionar avisos y cierres automáticos por horario y por maximo_horas.
+  - LiquidacionFlex: liquidación mensual de sesiones flex por propietario.
+  - Turno: turno del gestor. Estado ACTIVO|CERRADO. efectivo_cobrado, efectivo_entregado_propietarios, efectivo_en_caja_cierre.
+  - ConfiguracionTurnos: num_turnos y horarios por parking.
+  - ModuloParking: feature flags por parking. Módulos: FLEX|BARRERAS|REPORTING_AVANZADO. Solo SUPER_ADMIN activa.
+  - NotificacionPago: log de notificaciones enviadas.
+
+  ## Módulos premium
+  Sistema de feature flags por parking activados por SUPER_ADMIN.
+  Backend: guard en todos los endpoints del módulo. Frontend: FeatureGuard en rutas Angular.
+  Si módulo no activo: propietarios no ven opción flex, rutas /aparcar-ahora no existen para ese parking, endpoints devuelven 403.
+
+  ## Flex parking (módulo FLEX)
+  Parking por horas. Usuario anónimo prioritario (sin cuenta requerida).
+  Flujo anónimo: selecciona plaza → matrícula opcional → pago → session_token (enlace único) → al salir abre enlace → finaliza sesión → recibo en pantalla → "¿Crear cuenta?" opcional.
+  Flujo con cuenta: matrícula pre-rellenada, pago con método guardado, historial en portal.
+  Pago MVP: efectivo en garita o Bizum manual (gestor confirma).
+  Comisión: % configurable por ADMIN, negociable por propietario (ADMIN aplica config final).
+  Plaza puede ser DISPONIBLE para alquiler mensual sin tener flex_habilitada.
+
+  ## Turnos gestor (Nivel 2)
+  Gestor abre turno al llegar, cierra al irse. Sistema muestra resumen: efectivo cobrado, entregado a propietarios, pendiente en caja.
+  CierreTurno firmado por gestor, visible para ADMIN. Configurable por parking.
+
+  ## Módulo comunidad
+  - Finanzas: cuotas periódicas (domiciliadas, gestor/admin confirma cobro), derramas extraordinarias vinculadas a concepto y cuenta bancaria, morosos configurables.
+  - Comunicaciones: comunicados y circulares. ADMIN/GESTOR crean. Propietarios e inquilinos leen.
+  - Reuniones: convocatorias, asistencia, actas.
+  - Documentos: estatutos, reglamento, actas históricas con versiones.
+  - Incidencias: ABIERTA|EN_PROGRESO|RESUELTA|CERRADA, prioridad BAJA|MEDIA|ALTA|URGENTE.
+  - Quejas/Sugerencias: canal separado, opcionalmente anónimas.
+  Inquilinos acceden a comunidad en modo lectura (comunicados, documentos, actas publicadas).
+
+  ## Notificaciones
+  Proveedor: SendGrid. Cola de envío para evitar picos en comunicados masivos.
+  Canales: email + in-app. Eventos: todos los cambios de estado de pago, aprobaciones de solicitudes, comunicados, reuniones, incidencias.
+
+  ## Portales Angular
+  / y /plazas → catálogo público mensual (SEO importante)
+  /aparcar-ahora → catálogo flex en tiempo real (solo si módulo FLEX activo en el parking)
+  /auth/login → login único para todos los roles
+  /auth/invite/:token → activación de cuenta por invitación
+  /propietario/* → plazas, comunidad, pagos, delegación
+  /inquilino/* → contrato, pagos, comunidad (lectura), incidencias
+  /gestor/* → turnos, cobros, aforo, plazas delegadas, cuadre de caja
+  /admin/* → configuración del parking, usuarios, cuotas, informes
+  /superadmin/* → todos los parkings, activación de módulos, creación de clientes
+
+  ## Secuencia de changes planificada
+  1. parking-foundation: solución .NET, estructura modular, EF Core, PostgreSQL, SendGrid, Swagger
+  2. auth-identity-rbac: ASP.NET Identity, JWT, 5 roles, invitaciones, delegación gestor
+  3. parking-multitenancy: entidad Parking, middleware subdominio, ModuloParking, ConfiguracionTurnos
+  4. owner-profiles-spots: PropietarioProfile, PlazaParking, fotos, características, estados (incl. EN_VENTA), delegación, AnuncioVenta
+  5. spot-sale-flow: ContactoInteresCompra, flujo de interés de compra, transferencia de titularidad por Admin
+  6. public-catalog: Angular catálogo con 3 tabs (Alquiler / Comprar / Aparcar ahora), SEO, filtros
+  7. rental-request-flow: SolicitudAlquiler, aprobación, InvitacionRegistro
+  8. rental-contracts: ContratoAlquiler, activación inquilino
+  9. gestor-shifts: Turno, ConfiguracionTurnos, CierreTurno, cuadre de caja
+  10. payment-control: PagoAlquiler (efectivo + Bizum), estados, recibos PDF
+  11. community-finances: ConceptoComunidad, PagoComunidad, cuotas, derramas, morosos
+  12. flex-parking: SesionParking, anónimos, session_token, comisión, LiquidacionFlex
+  13. community-communications: comunicados, reuniones, actas, documentos, estatutos
+  14. community-incidents: incidencias, quejas, sugerencias
+  15. owner-portal: portal propietario completo
+  16. tenant-portal: portal inquilino completo
+  17. manager-interface: portal gestor completo
+  18. admin-portal: portal admin del parking
+  19. superadmin-portal: panel global SUPER_ADMIN
+
+rules:
+  language: |
+    - Todo identificador de código (clases, métodos, propiedades, variables, rutas de archivo) en inglés.
+    - Todo literal de UI, mensaje de error de API, contenido de email y texto visible al usuario en español.
+    - Los artefactos de planificación (proposal.md, design.md) se redactan en español.
+    - Las specs se redactan en inglés (formato BDD orientado a verificación técnica).
+
+  architecture: |
+    - La dirección de dependencias es inmutable: Api → Application → Domain; Infrastructure → Application y Domain; todos → SharedKernel. Nunca al revés.
+    - No crear proyectos .csproj nuevos. Los módulos de dominio son carpetas dentro de los proyectos existentes (Domain/Parking/, Application/Community/, etc.).
+    - No romper el monolito modular añadiendo comunicación entre módulos vía HTTP o eventos en el MVP.
+    - Los Controllers no contienen lógica de negocio. Solo validan la request, llaman a un caso de uso de Application y mapean el Result<T> a una respuesta HTTP.
+    - El Domain no tiene referencias a EF Core, SendGrid ni ninguna infraestructura. Las entidades de dominio son POCOs puros.
+    - Los casos de uso (command/query handlers, servicios de aplicación) viven en Application. Nunca en Controllers ni en Domain.
+    - Infrastructure solo implementa interfaces definidas en Application (IEmailService, ITokenService, repositorios). Nunca expone sus implementaciones directamente a Api.
+
+  entities: |
+    - Toda entidad de dominio debe extender AuditableEntity. Nunca instanciar BaseEntity<TId> directamente en entidades de negocio.
+    - Toda operación de escritura en base de datos debe pasar por el AppDbContext — nunca SQL crudo excepto en el health check.
+    - El campo parking_id es obligatorio en toda entidad de negocio. Toda consulta debe filtrar por parking_id. El multi-tenant es no negociable desde el Change 3 en adelante.
+
+  patterns: |
+    - Usar Result<T> para retornar errores de negocio desde Application hacia Api. Nunca lanzar excepciones para flujos de negocio esperados.
+    - Todo endpoint de la API debe devolver ApiResponse<T> como envelope. Nunca devolver el objeto de dominio directamente.
+    - Todo endpoint debe estar bajo /api/v1/ y declarar su versión con el atributo [ApiVersion].
+
+  premium_modules: |
+    - Los módulos FLEX, BARRERAS y REPORTING_AVANZADO deben tener guard en cada endpoint del módulo. Nunca exponer funcionalidad premium sin verificar ModuloParking activo para ese parking.
+    - En Angular, las rutas de módulos premium deben tener FeatureGuard aplicado desde el primer commit del módulo.
+
+  auth: |
+    - Nunca añadir lógica de autenticación o autorización real fuera del change auth-identity-rbac (Change 2). Los guards son stubs hasta ese change.
+    - JWT y roles se implementan en Change 2. No anticipar su implementación en otros changes.
+
+  email: |
+    - Usar siempre SendGrid como proveedor de email. Nunca Resend ni otro proveedor.
+    - Todo envío de email pasa por IEmailService. Nunca usar el SDK de SendGrid directamente desde un controller o caso de uso.
+
+  testing: |
+    - Todo change que implemente lógica de negocio DEBE incluir un grupo de tareas de testing en el tasks.md antes de darse por completado.
+    - Cobertura obligatoria en PlazaHub.UnitTests:
+        * Toda clase de Application (casos de uso, command/query handlers, servicios de aplicación).
+        * Toda regla de negocio del dominio: transiciones de estado, validaciones, cálculos (comisiones, importes flex, cuotas).
+        * El patrón Result<T>: verificar que los casos de éxito devuelven IsSuccess=true y los de error devuelven IsFailure=true con el mensaje correcto.
+    - Cobertura obligatoria en PlazaHub.IntegrationTests:
+        * Flujos de negocio críticos end-to-end contra PostgreSQL real (nunca mock de base de datos).
+        * Flujos críticos: ciclo completo de pago (PENDIENTE→estado final), transiciones de estado de plaza, apertura/cierre de turno del gestor, sesión flex completa.
+        * Cada endpoint de la API debe tener al menos un test de integración que verifique el envelope ApiResponse<T> y el código HTTP correcto.
+    - Convenciones de nomenclatura de tests: MethodName_Scenario_ExpectedResult (ej: ProcessPayment_WhenAmountIsZero_ReturnsFailure).
+    - Patrón obligatorio en tests unitarios: Arrange / Act / Assert con secciones comentadas.
+    - Los tests de integración usan una base de datos de test separada, nunca la de desarrollo. La cadena de conexión se lee de ConnectionStrings:Test o de variables de entorno en CI.

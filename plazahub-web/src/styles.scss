@@ -1,0 +1,28 @@
+@use '@angular/material' as mat;
+
+$plazahub-primary: mat.m2-define-palette(mat.$m2-indigo-palette, 900, 700, 300);
+$plazahub-accent: mat.m2-define-palette(mat.$m2-cyan-palette, 500, 300, 700);
+$plazahub-warn: mat.m2-define-palette(mat.$m2-red-palette);
+
+$plazahub-theme: mat.m2-define-light-theme((
+  color: (
+    primary: $plazahub-primary,
+    accent: $plazahub-accent,
+    warn: $plazahub-warn,
+  ),
+  typography: mat.m2-define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($plazahub-theme);
+
+:root {
+  --plazahub-primary: #1E3A5F;
+  --plazahub-accent: #00B4D8;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
