@@ -1,0 +1,117 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using PlazaHub.Infrastructure.Persistence;
+
+namespace PlazaHub.Infrastructure.Tenancy;
+
+public class TenantResolutionMiddleware(
+    RequestDelegate next,
+    IMemoryCache cache,
+    IHostEnvironment environment)
+{
+    private static readonly string[] TenantExcludedPrefixes =
+        ["/api/v1/parkings", "/api/v1.0/parkings"];
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        if (!RequiresTenantResolution(context.Request.Path))
+        {
+            await next(context);
+            return;
+        }
+
+        var tenantContext = context.RequestServices.GetRequiredService<CurrentParkingContext>();
+        var slug = ResolveSlug(context);
+
+        if (slug is not null)
+        {
+            var parking = await GetParkingBySlugAsync(context, slug);
+            if (parking is not null)
+            {
+                tenantContext.ParkingId = parking.Id;
+                tenantContext.Slug = parking.Slug;
+                await next(context);
+                return;
+            }
+        }
+
+        // Could not resolve tenant
+        if (!environment.IsDevelopment())
+        {
+            context.Response.StatusCode = 404;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsync("""{"success":false,"error":"Parking no encontrado."}""");
+            return;
+        }
+
+        // Development: fall back to seeded "barcelona" parking
+        var defaultParking = await GetParkingBySlugAsync(context, "barcelona");
+        if (defaultParking is not null)
+        {
+            tenantContext.ParkingId = defaultParking.Id;
+            tenantContext.Slug = defaultParking.Slug;
+        }
+
+        await next(context);
+    }
+
+    private string? ResolveSlug(HttpContext context)
+    {
+        var host = context.Request.Host.Host;
+        var isDevelopmentHost = host == "localhost" || IsIpAddress(host);
+
+        if (isDevelopmentHost && environment.IsDevelopment())
+        {
+            // Optional header takes precedence in dev
+            if (context.Request.Headers.TryGetValue("X-Parking-Slug", out var headerSlug) &&
+                !string.IsNullOrWhiteSpace(headerSlug))
+                return headerSlug.ToString().ToLowerInvariant();
+
+            return null; // will fall back to "barcelona"
+        }
+
+        // Production: extract first subdomain label, skip "www"
+        var parts = host.Split('.');
+        if (parts.Length >= 2)
+        {
+            var first = parts[0].ToLowerInvariant();
+            if (first == "www" && parts.Length >= 3)
+                return parts[1].ToLowerInvariant();
+            return first;
+        }
+
+        return null;
+    }
+
+    private async Task<Domain.Parkings.Parking?> GetParkingBySlugAsync(HttpContext context, string slug)
+    {
+        var cacheKey = $"parking_slug_{slug}";
+        if (cache.TryGetValue(cacheKey, out Domain.Parkings.Parking? cached))
+            return cached;
+
+        var db = context.RequestServices.GetRequiredService<AppDbContext>();
+        var parking = await db.Parkings.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Slug == slug);
+
+        if (parking is not null)
+            cache.Set(cacheKey, parking, TimeSpan.FromSeconds(60));
+
+        return parking;
+    }
+
+    private static bool RequiresTenantResolution(PathString path)
+    {
+        foreach (var prefix in TenantExcludedPrefixes)
+            if (path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase))
+                return false;
+        return true;
+    }
+
+    private static bool IsIpAddress(string host)
+    {
+        return System.Net.IPAddress.TryParse(host, out _);
+    }
+}

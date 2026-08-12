@@ -242,6 +242,124 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("PlazaHub.Domain.Parkings.ConfiguracionTurnos", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("HorariosJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("NumTurnos")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId")
+                        .IsUnique();
+
+                    b.ToTable("ConfiguracionesTurnos", (string)null);
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Parkings.ModuloParking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Modulo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId", "Modulo")
+                        .IsUnique();
+
+                    b.ToTable("ModulosParking", (string)null);
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Parkings.Parking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdminId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DominioCustom")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Parkings", (string)null);
+                });
+
             modelBuilder.Entity("PlazaHub.Domain.Spots.PlazaParking", b =>
                 {
                     b.Property<Guid>("Id")
@@ -346,6 +464,8 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
+                    b.HasIndex("ParkingId");
+
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
@@ -409,6 +529,24 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PlazaHub.Domain.Parkings.ConfiguracionTurnos", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Parkings.ModuloParking", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PlazaHub.Domain.Spots.PlazaParking", b =>
                 {
                     b.HasOne("PlazaHub.Infrastructure.Auth.ApplicationUser", null)
@@ -416,6 +554,14 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                         .HasForeignKey("PropietarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PlazaHub.Infrastructure.Auth.ApplicationUser", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618
         }

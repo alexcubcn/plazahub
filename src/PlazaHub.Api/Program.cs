@@ -5,6 +5,7 @@ using Microsoft.OpenApi.Models;
 using PlazaHub.Api.Middleware;
 using PlazaHub.Infrastructure.Extensions;
 using PlazaHub.Infrastructure.Persistence;
+using PlazaHub.Infrastructure.Tenancy;
 using Serilog;
 using System.Reflection;
 
@@ -144,6 +145,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("AllowAngular");
 app.UseAuthentication();
+app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 

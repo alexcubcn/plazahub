@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PlazaHub.Domain.Auth;
+using PlazaHub.Domain.Parkings;
 using PlazaHub.Domain.Spots;
 using PlazaHub.Infrastructure.Auth;
 using PlazaHub.SharedKernel;
@@ -11,6 +12,9 @@ namespace PlazaHub.Infrastructure.Persistence;
 public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<ApplicationUser>(options)
 {
+    public DbSet<Parking> Parkings => Set<Parking>();
+    public DbSet<ModuloParking> ModulosParking => Set<ModuloParking>();
+    public DbSet<ConfiguracionTurnos> ConfiguracionesTurnos => Set<ConfiguracionTurnos>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<InvitacionRegistro> InvitacionesRegistro => Set<InvitacionRegistro>();
     public DbSet<PlazaParking> PlazasParking => Set<PlazaParking>();

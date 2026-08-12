@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using PlazaHub.Domain.Parkings;
 using PlazaHub.Infrastructure.Auth;
 
 namespace PlazaHub.Infrastructure.Persistence;
@@ -8,6 +10,7 @@ namespace PlazaHub.Infrastructure.Persistence;
 public class DatabaseSeeder(
     RoleManager<IdentityRole> roleManager,
     UserManager<ApplicationUser> userManager,
+    AppDbContext dbContext,
     IConfiguration configuration,
     ILogger<DatabaseSeeder> logger)
 {
@@ -18,6 +21,7 @@ public class DatabaseSeeder(
     {
         await SeedRolesAsync();
         await SeedSuperAdminAsync();
+        await SeedDefaultParkingAsync();
     }
 
     private async Task SeedRolesAsync()
@@ -69,5 +73,24 @@ public class DatabaseSeeder(
 
         await userManager.AddToRoleAsync(user, "SUPER_ADMIN");
         logger.LogInformation("Usuario SUPER_ADMIN '{Email}' creado.", email);
+    }
+
+    private async Task SeedDefaultParkingAsync()
+    {
+        if (await dbContext.Parkings.AnyAsync(p => p.Slug == "barcelona"))
+            return;
+
+        var superAdmin = await userManager.GetUsersInRoleAsync("SUPER_ADMIN");
+        var adminId = superAdmin.FirstOrDefault()?.Id ?? string.Empty;
+
+        dbContext.Parkings.Add(new Parking(Guid.NewGuid())
+        {
+            Slug = "barcelona",
+            Plan = "ESTANDAR",
+            AdminId = adminId
+        });
+
+        await dbContext.SaveChangesAsync();
+        logger.LogInformation("Parking por defecto 'barcelona' sembrado.");
     }
 }

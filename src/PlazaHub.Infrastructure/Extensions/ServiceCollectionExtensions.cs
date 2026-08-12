@@ -9,6 +9,7 @@ using PlazaHub.Application.Contracts;
 using PlazaHub.Infrastructure.Auth;
 using PlazaHub.Infrastructure.Email;
 using PlazaHub.Infrastructure.Persistence;
+using PlazaHub.Infrastructure.Tenancy;
 
 namespace PlazaHub.Infrastructure.Extensions;
 
@@ -62,6 +63,9 @@ public static class ServiceCollectionExtensions
             };
         });
 
+        services.AddMemoryCache();
+        services.AddScoped<CurrentParkingContext>();
+        services.AddScoped<ICurrentParkingContext>(sp => sp.GetRequiredService<CurrentParkingContext>());
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<DatabaseSeeder>();
 

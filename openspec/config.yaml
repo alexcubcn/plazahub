@@ -44,7 +44,7 @@ context: |
   - FotoPlaza: N fotos por plaza. orden: int para ordenar la galería.
   - CaracteristicasPlaza: largo_cm, ancho_cm, alto_cm (altura libre, importante para SUV/furgonetas), tipos_vehiculo_aceptados (flags: MOTO|PEQUEÑO|MEDIANO|GRANDE|FURGONETA, selección múltiple), tipo_acceso (INTERIOR|EXTERIOR), planta (ej: -1, 0, 1), numero_plaza (identificador visible en el parking), descripcion_adicional (texto libre opcional), indicaciones_ubicacion (texto libre, editable solo por ADMIN y GESTOR, no por PROPIETARIO), indicaciones_actualizadas_por_id (auditoría del último editor).
   - PlanoParking: imagen del plano por planta del parking. Campos: parking_id, planta (int), url_imagen, subido_por_id (solo ADMIN). N planos por parking (uno por planta). Se muestra en el detalle de plaza junto a las indicaciones de texto. Coordenadas del marcador en CaracteristicasPlaza (plano_coordenada_x, plano_coordenada_y como decimal nullable en % de la imagen). Si coordenadas null: plano sin marcador. Si definidas: Angular superpone marcador CSS/SVG en esa posición. Comportamiento transparente para el usuario. Admin/Gestor definen coordenadas clickando sobre el plano en su panel (frontend captura click y guarda %).
-  - ContratoAlquiler: plaza + inquilino + fechas + precio.
+  - ContratoAlquiler: plaza + inquilino + fechas + precio. precio SHALL poder ser configurado por el PROPIETARIO, o por el GESTOR si el propietario ha delegado esa plaza (delegada_a_gestor = true, mismo mecanismo de gestor-delegation) — consistente con que SolicitudAlquiler ya se aprueba "según delegación". Sin delegación activa, el GESTOR solo puede consultar (lectura) el precio, no modificarlo. En ambos casos el GESTOR SHALL poder ver el precio del contrato vigente de la plaza al recibir un pago en garita, para verificar que el importe entregado coincide con lo pactado. (Pendiente de spec formal — Change 7/8.)
   - SolicitudAlquiler: request público sin cuenta. Aprueba propietario o gestor (según delegación).
   - InvitacionRegistro: token UUID con expiración para activar cuenta de inquilino.
   - PagoAlquiler: método EFECTIVO (estados: PENDIENTE→EN_GARITA→ENTREGADO_PROPIETARIO) o TRANSFERENCIA (estados: PENDIENTE→NOTIFICADO_POR_INQUILINO→CONFIRMADO). Recibos solo digitales (PDF).
@@ -77,6 +77,12 @@ context: |
   ## Turnos gestor (Nivel 2)
   Gestor abre turno al llegar, cierra al irse. Sistema muestra resumen: efectivo cobrado, entregado a propietarios, pendiente en caja.
   CierreTurno firmado por gestor, visible para ADMIN. Configurable por parking.
+
+  ### Franjas de recepción en garita — pago mensual e interesados en plazas delegadas (pendiente de spec — Change 9/10, enganche con Change 7 rental-request-flow)
+  ADMIN/GESTOR configura franjas horarias habilitadas (día de semana + hora inicio + hora fin, patrón HorarioFlex) para dos casos de uso:
+  1. Pago mensual del inquilino ya activo — evita que pase "cuando quiera" sin que el gestor tenga constancia, educando a un ritmo de pago ordenado.
+  2. Primera visita o primer pago de un interesado en una plaza delegada_a_gestor = true — como el propietario no participa cuando hay delegación total, el gestor necesita saber cuándo el interesado (que envió una SolicitudAlquiler y fue aprobado) va a acercarse por primera vez al parking, ya sea para ver la plaza en persona o para formalizar el primer pago.
+  En ambos casos la marca del inquilino/interesado es indicativa, no una reserva exclusiva: no hay límite de aforo ni conflicto, varios pueden marcar la misma franja. Corte de antelación mínima configurable (ej. la noche anterior, patrón similar a minutos_gracia_inicio/minutos_cancelacion_libre de ConfiguracionFlexPlaza): pasado ese plazo se cierra la franja para nuevas marcas, dando al gestor una señal fiable para decidir si hace falta ir a garita ese día — si no hay ninguna marca al llegar el corte, el gestor puede saltarse ese día sin riesgo de que aparezca alguien de último momento. Relacionado con Turno/ConfiguracionTurnos, PagoAlquiler EFECTIVO (probable señal previa al estado EN_GARITA), y SolicitudAlquiler/ContratoAlquiler cuando la plaza está delegada.
 
   ## Módulo comunidad
   - Finanzas: cuotas periódicas (domiciliadas, gestor/admin confirma cobro), derramas extraordinarias vinculadas a concepto y cuenta bancaria, morosos configurables.
