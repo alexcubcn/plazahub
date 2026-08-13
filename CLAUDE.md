@@ -69,6 +69,12 @@ openspec instructions apply --change "<name>" --json
 | `/opsx:sync`    | Sincronizar specs del change a `openspec/specs/` |
 | `/opsx:archive` | Archivar un change completado |
 
+### Reglas de confirmación obligatoria
+
+**NUNCA ejecutes estas acciones sin confirmación explícita del usuario:**
+- `/opsx:apply` — antes de implementar cualquier task
+- `/opsx:archive` — antes de mover un change al archivo
+
 ### Flujo típico
 
 1. `/opsx:propose` — describe qué construir → genera proposal + design + tasks

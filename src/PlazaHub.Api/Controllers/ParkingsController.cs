@@ -6,7 +6,9 @@ using Microsoft.Extensions.Caching.Memory;
 using PlazaHub.Api.Models;
 using PlazaHub.Application.Contracts;
 using PlazaHub.Domain.Parkings;
+using PlazaHub.Domain.Spots;
 using PlazaHub.Infrastructure.Persistence;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 
 namespace PlazaHub.Api.Controllers;
@@ -117,6 +119,73 @@ public partial class ParkingsController(AppDbContext dbContext, IMemoryCache cac
         return Ok(ApiResponse.Ok());
     }
 
+    // POST /api/v1/parkings/{parkingId}/planos
+    [HttpPost("{parkingId:guid}/planos")]
+    [ProducesResponseType(typeof(ApiResponse<PlanoResponse>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreatePlano(Guid parkingId, [FromBody] CreatePlanoRequest request)
+    {
+        if (!await dbContext.Parkings.AnyAsync(p => p.Id == parkingId))
+            return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var existing = await dbContext.PlanosParking
+            .FirstOrDefaultAsync(pl => pl.ParkingId == parkingId && pl.Planta == request.Planta);
+
+        if (existing is not null)
+            dbContext.PlanosParking.Remove(existing);
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        var plano = new PlanoParking(Guid.NewGuid())
+        {
+            ParkingId = parkingId,
+            Planta = request.Planta,
+            UrlImagen = request.UrlImagen,
+            SubidoPorId = userId
+        };
+
+        dbContext.PlanosParking.Add(plano);
+        await dbContext.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetPlanos), new { parkingId, version = "1" },
+            ApiResponse<PlanoResponse>.Ok(MapPlano(plano)));
+    }
+
+    // GET /api/v1/parkings/{parkingId}/planos
+    [HttpGet("{parkingId:guid}/planos")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ApiResponse<List<PlanoResponse>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPlanos(Guid parkingId)
+    {
+        var planos = await dbContext.PlanosParking
+            .AsNoTracking()
+            .Where(pl => pl.ParkingId == parkingId)
+            .OrderBy(pl => pl.Planta)
+            .Select(pl => MapPlano(pl))
+            .ToListAsync();
+
+        return Ok(ApiResponse<List<PlanoResponse>>.Ok(planos));
+    }
+
+    // DELETE /api/v1/parkings/{parkingId}/planos/{planoId}
+    [HttpDelete("{parkingId:guid}/planos/{planoId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePlano(Guid parkingId, Guid planoId)
+    {
+        var plano = await dbContext.PlanosParking
+            .FirstOrDefaultAsync(pl => pl.Id == planoId && pl.ParkingId == parkingId);
+
+        if (plano is null)
+            return NotFound(ApiResponse.Fail("Plano no encontrado."));
+
+        dbContext.PlanosParking.Remove(plano);
+        await dbContext.SaveChangesAsync();
+        return NoContent();
+    }
+
     private static ParkingResponse MapToResponse(Parking p) =>
         new(p.Id, p.Slug, p.DominioCustom, p.Plan, p.AdminId, p.CreatedAt, p.UpdatedAt);
+
+    private static PlanoResponse MapPlano(PlanoParking pl) =>
+        new(pl.Id, pl.ParkingId, pl.Planta, pl.UrlImagen, pl.SubidoPorId, pl.CreatedAt);
 }

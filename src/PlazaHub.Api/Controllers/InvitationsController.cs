@@ -9,6 +9,7 @@ using PlazaHub.Domain.Auth;
 using PlazaHub.Infrastructure.Auth;
 using PlazaHub.Infrastructure.Email;
 using PlazaHub.Infrastructure.Persistence;
+using System.Security.Claims;
 
 namespace PlazaHub.Api.Controllers;
 
@@ -148,6 +149,18 @@ public class InvitationsController(
         await userManager.AddToRoleAsync(user, invitation.RolDestino);
 
         invitation.UsadoEn = DateTime.UtcNow;
+
+        // Si el rol es PROPIETARIO, vincular el PropietarioProfile que tiene el mismo email en este parking
+        if (invitation.RolDestino == "PROPIETARIO")
+        {
+            var perfil = await dbContext.Propietarios
+                .FirstOrDefaultAsync(p => p.ParkingId == invitation.ParkingId
+                                       && p.Email == invitation.EmailDestino
+                                       && p.UserId == null, ct);
+            if (perfil is not null)
+                perfil.UserId = user.Id;
+        }
+
         await dbContext.SaveChangesAsync(ct);
 
         // Auto-login after acceptance

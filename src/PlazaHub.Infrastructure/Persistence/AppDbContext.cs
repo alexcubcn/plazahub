@@ -17,7 +17,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ConfiguracionTurnos> ConfiguracionesTurnos => Set<ConfiguracionTurnos>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<InvitacionRegistro> InvitacionesRegistro => Set<InvitacionRegistro>();
+    public DbSet<PropietarioProfile> Propietarios => Set<PropietarioProfile>();
     public DbSet<PlazaParking> PlazasParking => Set<PlazaParking>();
+    public DbSet<CaracteristicasPlaza> CaracteristicasPlaza => Set<CaracteristicasPlaza>();
+    public DbSet<FotoPlaza> FotosPlaza => Set<FotoPlaza>();
+    public DbSet<PlanoParking> PlanosParking => Set<PlanoParking>();
+    public DbSet<AnuncioVenta> AnunciosVenta => Set<AnuncioVenta>();
+    public DbSet<ContactoInteresCompra> ContactosInteresCompra => Set<ContactoInteresCompra>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
