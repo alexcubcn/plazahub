@@ -106,9 +106,12 @@ export class AuthService {
   }
 
   private clearSession(): void {
+    const hadSession = !!this.currentUser$.value;
     localStorage.removeItem(TOKEN_KEY);
     this.currentUser$.next(null);
-    this.router.navigate(['/auth/login']);
+    if (hadSession) {
+      this.router.navigate(['/auth/login']);
+    }
   }
 
   private decodeToken(token: string): AuthUser | null {

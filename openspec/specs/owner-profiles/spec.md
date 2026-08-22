@@ -25,6 +25,11 @@ El sistema SHALL permitir al ADMIN crear un `PropietarioProfile` asociado a un p
 - **WHEN** ADMIN hace `POST /api/v1/propietarios` con un `nif` ya existente en el parking
 - **THEN** el sistema responde HTTP 422 con mensaje en español indicando que el NIF ya existe en este parking
 
+#### Scenario: Usuario ya tiene perfil de propietario en este parking
+
+- **WHEN** ADMIN hace `POST /api/v1/propietarios` con un `userId` que ya tiene `PropietarioProfile` en el mismo parking
+- **THEN** el sistema responde HTTP 409 Conflict con error "El usuario ya tiene perfil de propietario en este parking"
+
 ### Requirement: Vinculación automática al activar cuenta por invitación
 
 El sistema SHALL vincular `PropietarioProfile.UserId` al `ApplicationUser` recién creado cuando el propietario activa su cuenta mediante una `InvitacionRegistro` de rol `PROPIETARIO`. La vinculación es automática: el handler de activación de cuenta busca el `PropietarioProfile` del parking cuyo email coincide con el de la invitación.
@@ -57,6 +62,11 @@ El sistema SHALL permitir al PROPIETARIO consultar (`GET /api/v1/propietarios/me
 - **WHEN** PROPIETARIO hace `GET /api/v1/propietarios/me`
 - **THEN** el sistema devuelve su `PropietarioProfile` sin el campo `notas`; HTTP 200
 
+#### Scenario: Propietario sin perfil registrado
+
+- **WHEN** PROPIETARIO hace `GET /api/v1/propietarios/me` y no existe `PropietarioProfile` vinculado a su `UserId`
+- **THEN** el sistema responde HTTP 404
+
 #### Scenario: Propietario actualiza su teléfono
 
 - **WHEN** PROPIETARIO hace `PUT /api/v1/propietarios/me` con nuevo `telefono`
@@ -66,6 +76,25 @@ El sistema SHALL permitir al PROPIETARIO consultar (`GET /api/v1/propietarios/me
 
 - **WHEN** PROPIETARIO hace `PUT /api/v1/propietarios/me` incluyendo el campo `nif`
 - **THEN** el sistema ignora el campo `nif` y actualiza únicamente los campos permitidos; responde HTTP 200
+
+### Requirement: ADMIN asigna y reasigna plazas a propietarios
+
+El sistema SHALL permitir al ADMIN asignar una `PlazaParking` a un `PropietarioProfile` del mismo parking (`PATCH /api/v1/spots/{id}/owner`) y reasignarla a otro propietario distinto. Una plaza tiene como máximo un propietario en todo momento; el ADMIN puede dejarla sin propietario (propiedad del parking).
+
+#### Scenario: ADMIN asigna una plaza a un propietario
+
+- **WHEN** ADMIN hace `PATCH /api/v1/spots/{id}/owner` con `{ "ownerId": "<uuid>" }`
+- **THEN** la plaza queda vinculada al propietario y aparece en el listado de plazas del propietario; HTTP 200
+
+#### Scenario: ADMIN reasigna una plaza a otro propietario
+
+- **WHEN** ADMIN hace `PATCH /api/v1/spots/{id}/owner` con un `ownerId` distinto al actual
+- **THEN** la plaza cambia de propietario; el propietario anterior deja de verla en su portal
+
+#### Scenario: ADMIN asigna plaza a propietario de otro parking
+
+- **WHEN** ADMIN hace `PATCH /api/v1/spots/{id}/owner` con un `ownerId` perteneciente a otro parking
+- **THEN** el sistema responde HTTP 422 con mensaje en español
 
 ### Requirement: ADMIN puede editar y eliminar un perfil de propietario
 

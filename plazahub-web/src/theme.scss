@@ -1,0 +1,21 @@
+@use '@angular/material' as mat;
+
+$plazahub-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$blue-palette,
+    tertiary: mat.$green-palette,
+  ),
+  typography: (
+    brand-family: '"Inter", "Roboto", sans-serif',
+    plain-family: '"Inter", "Roboto", sans-serif',
+    bold-weight: 700,
+    medium-weight: 600,
+    regular-weight: 400,
+  ),
+  density: (scale: 0),
+));
+
+html {
+  @include mat.all-component-themes($plazahub-theme);
+}

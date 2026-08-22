@@ -1,28 +1,144 @@
-@use '@angular/material' as mat;
+@use 'theme';
 
-$plazahub-primary: mat.m2-define-palette(mat.$m2-indigo-palette, 900, 700, 300);
-$plazahub-accent: mat.m2-define-palette(mat.$m2-cyan-palette, 500, 300, 700);
-$plazahub-warn: mat.m2-define-palette(mat.$m2-red-palette);
-
-$plazahub-theme: mat.m2-define-light-theme((
-  color: (
-    primary: $plazahub-primary,
-    accent: $plazahub-accent,
-    warn: $plazahub-warn,
-  ),
-  typography: mat.m2-define-typography-config(),
-  density: 0,
-));
-
-@include mat.all-component-themes($plazahub-theme);
+// ─── Design Tokens ─────────────────────────────────────────────────────────
 
 :root {
-  --plazahub-primary: #1E3A5F;
-  --plazahub-accent: #00B4D8;
+  // Primario — azul confianza
+  --ph-primary-900: #0D2137;
+  --ph-primary-700: #1B3F6B;
+  --ph-primary:     #1E5FAD;
+  --ph-primary-400: #4A84C8;
+  --ph-primary-100: #D6E4F7;
+  --ph-primary-50:  #EEF5FD;
+
+  // Acento — verde éxito / disponible
+  --ph-accent:       #00A878;
+  --ph-accent-light: #D4F4EB;
+
+  // Neutros
+  --ph-gray-900: #1A1A2E;
+  --ph-gray-700: #3D3D5C;
+  --ph-gray-500: #6B6B8A;
+  --ph-gray-300: #C8C8D8;
+  --ph-gray-100: #F4F4F8;
+  --ph-white:    #FFFFFF;
+
+  // Estados
+  --ph-success: #00A878;
+  --ph-warning: #F59E0B;
+  --ph-error:   #DC2626;
+  --ph-info:    #3B82F6;
+
+  // Estado de plazas
+  --ph-estado-disponible:    #00A878;
+  --ph-estado-alquilada:     #3B82F6;
+  --ph-estado-en-venta:      #F59E0B;
+  --ph-estado-mantenimiento: #6B6B8A;
+  --ph-estado-uso-propio:    #8B5CF6;
+  --ph-estado-ocupada-flex:  #EF4444;
+
+  // Espaciado (base 4px)
+  --ph-space-1:  4px;
+  --ph-space-2:  8px;
+  --ph-space-3:  12px;
+  --ph-space-4:  16px;
+  --ph-space-6:  24px;
+  --ph-space-8:  32px;
+  --ph-space-12: 48px;
+  --ph-space-16: 64px;
+
+  // Layout
+  --ph-max-width: 1200px;
+
+  // Forma
+  --ph-radius-sm: 6px;
+  --ph-radius:    10px;
+  --ph-radius-lg: 16px;
+
+  // Sombras
+  --ph-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --ph-shadow:    0 2px 8px rgba(0, 0, 0, 0.10);
+  --ph-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  // Transiciones
+  --ph-transition: 200ms ease;
+}
+
+// ─── Reset base ─────────────────────────────────────────────────────────────
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 html, body {
   height: 100%;
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
+  font-size: 15px;
+  color: var(--ph-gray-700);
+  background: var(--ph-white);
+  -webkit-font-smoothing: antialiased;
+}
+
+// ─── Tipografía ──────────────────────────────────────────────────────────────
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ph-gray-900);
+  margin: 0 0 var(--ph-space-4);
+  line-height: 1.2;
+}
+
+h1 { font-size: 28px; font-weight: 700; }
+h2 { font-size: 22px; font-weight: 600; line-height: 1.3; }
+h3 { font-size: 18px; font-weight: 600; line-height: 1.4; }
+
+body { line-height: 1.6; }
+
+a {
+  color: var(--ph-primary);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+// ─── Helpers tipográficos ────────────────────────────────────────────────────
+
+.text-sm {
+  font-size: 13px;
+  color: var(--ph-gray-500);
+}
+
+.text-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ph-gray-500);
+}
+
+// ─── Layout ──────────────────────────────────────────────────────────────────
+
+.ph-container {
+  max-width: var(--ph-max-width);
+  margin: 0 auto;
+  padding: 0 var(--ph-space-4);
+  width: 100%;
+}
+
+// ─── Overrides Material ──────────────────────────────────────────────────────
+
+// Forzar colores de marca sobre el tema M3
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-flat-button.mat-primary,
+.mdc-button--raised.mat-primary {
+  --mdc-filled-button-container-color: var(--ph-primary);
+}
+
+.mat-mdc-card {
+  border-radius: var(--ph-radius) !important;
+  box-shadow: var(--ph-shadow) !important;
+  transition: box-shadow var(--ph-transition), transform var(--ph-transition);
+
+  &:hover {
+    box-shadow: var(--ph-shadow-lg) !important;
+  }
 }

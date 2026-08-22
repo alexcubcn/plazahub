@@ -7,6 +7,8 @@ export const routes: Routes = [
     path: '',
     loadComponent: () =>
       import('./public/public-shell').then((m) => m.PublicShellComponent),
+    loadChildren: () =>
+      import('./public/public.routes').then((m) => m.publicRoutes),
   },
   {
     path: 'auth',

@@ -11,11 +11,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
 
   const apiReq = prependBaseUrl(req);
-  const authReq = addAuthHeader(apiReq, auth.getAccessToken());
+  const token = auth.getAccessToken();
+  const authReq = addAuthHeader(apiReq, token);
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !req.url.includes('/auth/refresh')) {
+      // Only attempt token refresh if we actually sent an auth token with this request.
+      // Anonymous endpoints should never trigger the logout/redirect dance.
+      const sentToken = !!token && apiReq.url.includes('/api/');
+      const isAuthEndpoint = apiReq.url.includes('/auth/');
+      if (error.status === 401 && sentToken && !isAuthEndpoint) {
         return handle401(authReq, next, auth);
       }
       return throwError(() => error);

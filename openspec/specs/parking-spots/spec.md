@@ -35,9 +35,11 @@ El sistema SHALL mantener el estado de cada `PlazaParking` dentro de los valores
 - `MANTENIMIENTO` → `DISPONIBLE` (ADMIN)
 - `DISPONIBLE` → `USO_PROPIO` (PROPIETARIO o ADMIN)
 - `USO_PROPIO` → `DISPONIBLE` (PROPIETARIO o ADMIN)
-- Transiciones `ALQUILADA` y `OCUPADA_FLEX` las gestiona el sistema internamente (Changes 8 y 12).
+- `DISPONIBLE` → `ALQUILADA` **solo el sistema**, al crear un `ContratoAlquiler` activo (Change 8)
+- `ALQUILADA` → `DISPONIBLE` **solo el sistema**, al finalizar o cancelar el `ContratoAlquiler` activo (Change 8)
+- Transiciones `OCUPADA_FLEX` las gestiona el sistema internamente (Change 12).
 
-El endpoint de cambio de estado SHALL ser `PATCH /api/v1/spots/{id}/estado` con body `{ "estado": "<nuevo_estado>" }`.
+El endpoint de cambio de estado manual SHALL ser `PATCH /api/v1/spots/{id}/estado` con body `{ "estado": "<nuevo_estado>" }`. Las transiciones `DISPONIBLE → ALQUILADA` y `ALQUILADA → DISPONIBLE` NO están disponibles en ese endpoint y deben rechazarse con HTTP 422.
 
 #### Scenario: Transición válida DISPONIBLE → EN_VENTA
 
@@ -49,10 +51,30 @@ El endpoint de cambio de estado SHALL ser `PATCH /api/v1/spots/{id}/estado` con 
 - **WHEN** se intenta cambiar el estado de `EN_VENTA` a `USO_PROPIO`
 - **THEN** el sistema responde HTTP 422 con mensaje en español indicando que la transición no está permitida
 
+#### Scenario: No se puede poner EN_VENTA una plaza ALQUILADA
+
+- **WHEN** se intenta cambiar el estado de una plaza `ALQUILADA` a `EN_VENTA`
+- **THEN** el sistema responde HTTP 422 con mensaje en español "No se puede poner en venta una plaza con contrato de alquiler activo"
+
+#### Scenario: Transición DISPONIBLE → EN_VENTA crea AnuncioVenta automáticamente
+
+- **WHEN** ADMIN o PROPIETARIO hace `PATCH /api/v1/spots/{id}/estado` con `{ "estado": "EN_VENTA" }`
+- **THEN** el sistema actualiza el estado a `EN_VENTA` y crea un `AnuncioVenta` en estado `ACTIVO` asociado a la plaza; HTTP 200
+
+#### Scenario: Transición EN_VENTA → DISPONIBLE cancela AnuncioVenta activo
+
+- **WHEN** una plaza en estado `EN_VENTA` se cambia a `DISPONIBLE`
+- **THEN** el `AnuncioVenta` activo pasa a estado `CANCELADA` automáticamente; el endpoint devuelve HTTP 200
+
 #### Scenario: GESTOR intenta cambiar estado de plaza no delegada
 
 - **WHEN** GESTOR hace `PATCH /api/v1/spots/{id}/estado` sobre una plaza con `delegada_a_gestor = false`
 - **THEN** el sistema responde HTTP 403
+
+#### Scenario: Intento manual de cambiar plaza a ALQUILADA
+
+- **WHEN** cualquier usuario hace `PATCH /api/v1/spots/{id}/estado` con `{ "estado": "ALQUILADA" }`
+- **THEN** el sistema responde HTTP 422 con mensaje en español indicando que ese estado solo lo gestiona el sistema al crear un contrato de alquiler
 
 ### Requirement: Delegación al gestor por plaza
 
@@ -129,6 +151,35 @@ El sistema SHALL permitir al ADMIN subir planos de planta del parking (`POST /ap
 
 - **WHEN** GESTOR hace `POST /api/v1/parkings/{parkingId}/planos`
 - **THEN** el sistema responde HTTP 403
+
+### Requirement: API pública de spots para el catálogo
+
+El sistema SHALL exponer `GET /api/v1/spots/catalogo` (AllowAnonymous) que devuelve las plazas del parking actual filtradas por parámetros opcionales: `estado` (string), `planta` (int), `tipoVehiculo` (string). La respuesta incluye por plaza: `id`, `numero`, `planta`, `estado`, `largo_cm`, `ancho_cm`, `alto_cm`, `tipos_vehiculo` (array), `tipo_acceso`, `foto_url` (foto principal), `fotos` (array completo), y para plazas `EN_VENTA`: `precio_venta` (null si `visibilidad_precio = CONSULTAR`), `visibilidad_precio`, `anuncio_id`. El sistema SHALL exponer `GET /api/v1/spots/{id}` (AllowAnonymous) con los datos completos de la plaza.
+
+#### Scenario: Catálogo filtra plazas disponibles
+
+- **WHEN** Angular hace `GET /api/v1/spots/catalogo?estado=DISPONIBLE`
+- **THEN** el sistema devuelve solo las plazas con estado `DISPONIBLE` del parking resuelto por tenant
+
+#### Scenario: Filtro combinado estado + planta + tipoVehiculo
+
+- **WHEN** `GET /api/v1/spots/catalogo?estado=DISPONIBLE&planta=-1&tipoVehiculo=GRANDE`
+- **THEN** el sistema devuelve solo las plazas que cumplen los tres filtros simultáneamente
+
+#### Scenario: Plaza EN_VENTA con precio CONSULTAR no expone precio
+
+- **WHEN** `GET /api/v1/spots/catalogo?estado=EN_VENTA` y una plaza tiene `visibilidad_precio = "CONSULTAR"`
+- **THEN** el campo `precio_venta` devuelve `null` y `visibilidad_precio` devuelve `"CONSULTAR"`
+
+#### Scenario: Detalle de plaza con galería completa
+
+- **WHEN** `GET /api/v1/spots/{id}` para una plaza con múltiples fotos
+- **THEN** la respuesta incluye el array `fotos` ordenado por `orden` ascendente
+
+#### Scenario: Plaza no perteneciente al parking del tenant
+
+- **WHEN** `GET /api/v1/spots/{id}` con el ID de una plaza de otro parking
+- **THEN** el sistema devuelve HTTP 404
 
 ### Requirement: PROPIETARIO puede consultar sus plazas
 
