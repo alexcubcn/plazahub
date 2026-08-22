@@ -42,6 +42,8 @@ export const routes: Routes = [
     data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
     loadComponent: () =>
       import('./admin/admin-shell').then((m) => m.AdminShellComponent),
+    loadChildren: () =>
+      import('./admin/admin.routes').then((m) => m.adminRoutes),
   },
   {
     path: 'superadmin',

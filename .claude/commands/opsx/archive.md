@@ -90,6 +90,16 @@ Archive a completed change in the experimental workflow.
    - Spec sync status (synced / sync skipped / no delta specs)
    - Note about any warnings (incomplete artifacts/tasks)
 
+7. **Commit y push automático**
+
+   Usa la Skill tool para invocar `git-commit-push` pasando el nombre del change archivado.
+
+   ```
+   Skill({ skill: "git-commit-push", args: "<change-name>" })
+   ```
+
+   Esto hará stage de todos los cambios pendientes, creará un commit convencional y hará push a origin. El resultado del commit se muestra al usuario como parte del output final.
+
 **Output On Success**
 
 ```
@@ -99,6 +109,7 @@ Archive a completed change in the experimental workflow.
 **Schema:** <schema-name>
 **Archived to:** the archive path derived from `planningHome.changesDir`/YYYY-MM-DD-<name>/
 **Specs:** ✓ Synced to main specs
+**Commit:** ✓ <short-hash> pushed to origin/main
 
 All artifacts complete. All tasks complete.
 ```
@@ -112,6 +123,7 @@ All artifacts complete. All tasks complete.
 **Schema:** <schema-name>
 **Archived to:** the archive path derived from `planningHome.changesDir`/YYYY-MM-DD-<name>/
 **Specs:** No delta specs
+**Commit:** ✓ <short-hash> pushed to origin/main
 
 All artifacts complete. All tasks complete.
 ```
