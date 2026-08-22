@@ -18,3 +18,10 @@ public record ParkingResponse(
     DateTime CreatedAt,
     DateTime UpdatedAt
 );
+
+public record ParkingCurrentResponse(
+    Guid Id,
+    string Slug,
+    string[] ModulosActivos,
+    int[] Plantas
+);

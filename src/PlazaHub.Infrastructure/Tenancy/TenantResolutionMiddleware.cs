@@ -15,6 +15,10 @@ public class TenantResolutionMiddleware(
     private static readonly string[] TenantExcludedPrefixes =
         ["/api/v1/parkings", "/api/v1.0/parkings"];
 
+    // Paths that start with an excluded prefix but still need tenant context
+    private static readonly string[] TenantExcludedExceptions =
+        ["/api/v1/parkings/current", "/api/v1.0/parkings/current"];
+
     public async Task InvokeAsync(HttpContext context)
     {
         if (!RequiresTenantResolution(context.Request.Path))
@@ -104,9 +108,14 @@ public class TenantResolutionMiddleware(
 
     private static bool RequiresTenantResolution(PathString path)
     {
+        foreach (var exception in TenantExcludedExceptions)
+            if (path.StartsWithSegments(exception, StringComparison.OrdinalIgnoreCase))
+                return true;
+
         foreach (var prefix in TenantExcludedPrefixes)
             if (path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase))
                 return false;
+
         return true;
     }
 

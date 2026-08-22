@@ -17,10 +17,41 @@ namespace PlazaHub.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/parkings")]
 [Authorize(Roles = "SUPER_ADMIN")]
-public partial class ParkingsController(AppDbContext dbContext, IMemoryCache cache) : ControllerBase
+public partial class ParkingsController(
+    AppDbContext dbContext,
+    IMemoryCache cache,
+    ICurrentParkingContext parkingContext) : ControllerBase
 {
     [GeneratedRegex(@"^[a-z0-9][a-z0-9\-]*[a-z0-9]$|^[a-z0-9]$")]
     private static partial Regex SlugRegex();
+
+    // GET /api/v1/parkings/current
+    [HttpGet("current")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ApiResponse<ParkingCurrentResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetCurrent()
+    {
+        var parkingId = parkingContext.ParkingId;
+        if (parkingId is null)
+            return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var parking = await dbContext.Parkings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == parkingId);
+
+        if (parking is null)
+            return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var modulos = await dbContext.ModulosParking
+            .AsNoTracking()
+            .Where(m => m.ParkingId == parking.Id && m.Activo)
+            .Select(m => m.Modulo)
+            .ToListAsync();
+
+        return Ok(ApiResponse<ParkingCurrentResponse>.Ok(
+            new ParkingCurrentResponse(parking.Id, parking.Slug, modulos.ToArray(), parking.Plantas.ToArray())));
+    }
 
     // POST /api/v1/parkings
     [HttpPost]

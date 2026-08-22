@@ -11,7 +11,34 @@ Arquitectura: modular monolith. Hosting MVP: Hetzner VPS + Coolify.
 
 ## Build commands
 
-> Se añadirán tras completar el Change 1 (parking-foundation) cuando exista la estructura del proyecto.
+### Entorno local completo
+```bash
+./scripts/dev-up.sh          # Levanta Postgres + API .NET (puerto 5001) + Angular (puerto 4200)
+./scripts/dev-up.sh --once   # Idem pero para todo al finalizar (smoke test / CI)
+./scripts/dev-down.sh        # Para todos los servicios locales
+```
+
+Logs en `.dev/logs/`. Credenciales del superadmin de seed: `superadmin@plazahub.com` / `SuperAdmin123!`.
+
+### Backend (.NET)
+```bash
+dotnet build                                                        # Compilar solución completa
+dotnet run --project src/PlazaHub.Api                              # Arrancar API (puerto 5001)
+dotnet ef database update \
+  --project src/PlazaHub.Infrastructure \
+  --startup-project src/PlazaHub.Api                              # Aplicar migraciones EF Core
+dotnet ef migrations add <Nombre> \
+  --project src/PlazaHub.Infrastructure \
+  --startup-project src/PlazaHub.Api                              # Crear nueva migración
+```
+
+### Frontend (Angular)
+```bash
+cd plazahub-web
+npm install                  # Instalar dependencias (primera vez o tras cambios en package.json)
+ng serve                     # Dev server (puerto 4200, proxy → localhost:5001)
+ng build                     # Build de producción
+```
 
 ## Architecture
 
@@ -89,39 +116,45 @@ openspec instructions apply --change "<name>" --json
 - Escribir artefactos en `resolvedOutputPath` devuelto por el CLI
 - Marcar tasks completadas inmediatamente (`- [ ]` → `- [x]`)
 
-### Secuencia de changes (18 en total)
+### Secuencia de changes (19 de dominio + 2 transversales)
+
+Leyenda: ✅ archivado | 🔲 pendiente
 
 ```
+FASE 0 — TRANSVERSALES (fuera de secuencia de dominio)
+  ✅ design-system        → Design tokens CSS, tema Angular Material M3, componentes compartidos
+
 FASE 1 — INFRAESTRUCTURA
-  1. parking-foundation       → Solución .NET, EF Core, PostgreSQL, SendGrid, Swagger
-  2. auth-identity-rbac       → ASP.NET Identity, JWT, 5 roles, invitaciones, delegación
+  ✅ 1. parking-foundation       → Solución .NET, EF Core, PostgreSQL, SendGrid, Swagger
+  ✅ 2. auth-identity-rbac       → ASP.NET Identity, JWT, 5 roles, invitaciones, delegación
 
 FASE 2 — CORE DOMAIN
-  3. parking-multitenancy     → Entidad Parking, middleware subdominio, módulos premium
-  4. owner-profiles-spots     → Propietarios, plazas, fotos, estados, delegación gestor
+  ✅ 3. parking-multitenancy     → Entidad Parking, middleware subdominio, módulos premium, plantas configurables
+  ✅ 4. owner-profiles-spots     → Propietarios, plazas, fotos, estados, delegación gestor
 
 FASE 3 — CATÁLOGO, ALQUILER Y VENTA
-  5. spot-sale-flow           → AnuncioVenta, ContactoInteresCompra, transferencia de titularidad
-  6. public-catalog           → Angular: 3 tabs (Alquiler / Comprar / Aparcar ahora), SEO
-  7. rental-request-flow      → SolicitudAlquiler, aprobación, InvitacionRegistro
-  8. rental-contracts         → ContratoAlquiler, activación inquilino
+  ✅ 5. public-catalog           → Angular: shell público, catálogo alquiler/comprar, filtros, SEO
+  ✅ 6. spot-sale-flow           → AnuncioVenta, ContactoInteresCompra, transferencia de titularidad
+  ✅ 7. rental-request-flow      → SolicitudAlquiler, aprobación, InvitacionRegistro
+  ✅ 8. rental-contracts         → ContratoAlquiler, activación inquilino
 
 FASE 4 — PAGOS Y TURNOS
-  9. gestor-shifts            → Turno, CierreTurno, cuadre de caja
-  10. payment-control         → PagoAlquiler (efectivo + Bizum), estados, recibos PDF
-  11. community-finances      → Cuotas, derramas, morosos (configurables por parking)
+  ✅ 9. gestor-shifts            → Turno, CierreTurno, cuadre de caja
+  🔲 10. payment-control         → PagoAlquiler (efectivo + Bizum), estados, recibos PDF
+  🔲 11. community-finances      → Cuotas, derramas, morosos (configurables por parking)
 
 FASE 5 — MÓDULO FLEX (premium)
-  12. flex-parking            → SesionParking, anónimos, session_token, comisión, liquidación
+  🔲 12. flex-parking            → SesionParking, anónimos, session_token, comisión, liquidación
 
 FASE 6 — COMUNIDAD
-  13. community-communications → Comunicados, reuniones, actas, documentos, estatutos
-  14. community-incidents      → Incidencias, quejas, sugerencias
+  🔲 13. community-communications → Comunicados, reuniones, actas, documentos, estatutos
+  🔲 14. community-incidents      → Incidencias, quejas, sugerencias
 
 FASE 7 — PORTALES
-  15. owner-portal            → Portal propietario completo
-  16. tenant-portal           → Portal inquilino completo
-  17. manager-interface       → Portal gestor completo
-  18. admin-portal            → Panel admin del parking
-  19. superadmin-portal       → Panel global SUPER_ADMIN
+  🔲 15. owner-portal            → Portal propietario completo
+  🔲 16. tenant-portal           → Portal inquilino completo
+  🔲 17. manager-interface       → Portal gestor completo
+  🔲 18. admin-portal            → Panel admin del parking
+  🔲 19. superadmin-portal       → Panel global SUPER_ADMIN
+                                   ⚠️  Ver notas en memoria antes de implementar (cambio AdminId→AdminEmail)
 ```

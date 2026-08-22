@@ -24,6 +24,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<PlanoParking> PlanosParking => Set<PlanoParking>();
     public DbSet<AnuncioVenta> AnunciosVenta => Set<AnuncioVenta>();
     public DbSet<ContactoInteresCompra> ContactosInteresCompra => Set<ContactoInteresCompra>();
+    public DbSet<SolicitudAlquiler> SolicitudesAlquiler => Set<SolicitudAlquiler>();
+    public DbSet<ContratoAlquiler> ContratosAlquiler => Set<ContratoAlquiler>();
+    public DbSet<PagoAlquiler> PagosAlquiler => Set<PagoAlquiler>();
+    public DbSet<Turno> Turnos => Set<Turno>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

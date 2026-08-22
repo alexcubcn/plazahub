@@ -25,6 +25,41 @@ public class SpotsController(
     IEmailService emailService,
     IConfiguration configuration) : ControllerBase
 {
+    // GET /api/v1/spots/catalogo  — catálogo público (AllowAnonymous)
+    [AllowAnonymous]
+    [HttpGet("catalogo")]
+    [ProducesResponseType(typeof(ApiResponse<List<SpotCatalogoResponse>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCatalogo(
+        [FromQuery] string? estado,
+        [FromQuery] int? planta,
+        [FromQuery] string? tipoVehiculo,
+        CancellationToken ct)
+    {
+        var parkingId = parkingContext.ParkingId;
+        if (parkingId is null)
+            return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var query = dbContext.PlazasParking
+            .AsNoTracking()
+            .Include(s => s.Caracteristicas)
+            .Include(s => s.Fotos.OrderBy(f => f.Orden))
+            .Include(s => s.AnunciosVenta.Where(a => a.Estado == EstadoAnuncio.Activo))
+            .Where(s => s.ParkingId == parkingId.Value);
+
+        if (!string.IsNullOrWhiteSpace(estado))
+            query = query.Where(s => s.Estado == estado.ToUpperInvariant());
+        if (planta.HasValue)
+            query = query.Where(s => s.Caracteristicas != null && s.Caracteristicas.Planta == planta.Value);
+        if (!string.IsNullOrWhiteSpace(tipoVehiculo))
+            query = query.Where(s => s.Caracteristicas != null &&
+                s.Caracteristicas.TiposVehiculoAceptados != null &&
+                s.Caracteristicas.TiposVehiculoAceptados.Contains(tipoVehiculo.ToUpperInvariant()));
+
+        var spots = await query.OrderBy(s => s.NumeroPlaza).ToListAsync(ct);
+        var result = spots.Select(MapToCatalogo).ToList();
+        return Ok(ApiResponse<List<SpotCatalogoResponse>>.Ok(result));
+    }
+
     // POST /api/v1/spots
     [Authorize(Roles = "ADMIN,SUPER_ADMIN")]
     [HttpPost]
@@ -116,12 +151,35 @@ public class SpotsController(
         return Ok(ApiResponse<List<SpotSummaryResponse>>.Ok(spots));
     }
 
-    // GET /api/v1/spots/{id}
+    // GET /api/v1/spots/{id}  — detalle público (AllowAnonymous)
+    [AllowAnonymous]
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse<SpotCatalogoResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+    {
+        var parkingId = parkingContext.ParkingId;
+
+        var spot = await dbContext.PlazasParking
+            .AsNoTracking()
+            .Include(s => s.Caracteristicas)
+            .Include(s => s.Fotos.OrderBy(f => f.Orden))
+            .Include(s => s.AnunciosVenta.Where(a => a.Estado == EstadoAnuncio.Activo))
+            .FirstOrDefaultAsync(s => s.Id == id && (parkingId == null || s.ParkingId == parkingId.Value), ct);
+
+        if (spot is null)
+            return NotFound(ApiResponse.Fail("Plaza no encontrada."));
+
+        return Ok(ApiResponse<SpotCatalogoResponse>.Ok(MapToCatalogo(spot)));
+    }
+
+    // GET /api/v1/spots/{id}/admin — detalle completo (requiere autenticación)
+    [HttpGet("{id:guid}/admin")]
+    [Authorize(Roles = "ADMIN,GESTOR,SUPER_ADMIN,PROPIETARIO")]
     [ProducesResponseType(typeof(ApiResponse<SpotResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+    public async Task<IActionResult> GetByIdAdmin(Guid id, CancellationToken ct)
     {
         var spot = await dbContext.PlazasParking
             .AsNoTracking()
@@ -137,6 +195,35 @@ public class SpotsController(
             return StatusCode(403, ApiResponse.Fail("No tienes acceso a esta plaza."));
 
         return Ok(ApiResponse<SpotResponse>.Ok(MapToResponse(spot)));
+    }
+
+    // PATCH /api/v1/spots/{id}/owner — asignar/reasignar propietario (ADMIN)
+    [HttpPatch("{id:guid}/owner")]
+    [Authorize(Roles = "ADMIN,SUPER_ADMIN")]
+    [ProducesResponseType(typeof(ApiResponse<SpotSummaryResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> AssignOwner(Guid id, [FromBody] AssignOwnerRequest request, CancellationToken ct)
+    {
+        var parkingId = parkingContext.ParkingId!.Value;
+
+        var spot = await dbContext.PlazasParking
+            .Include(s => s.Propietario)
+            .FirstOrDefaultAsync(s => s.Id == id && s.ParkingId == parkingId, ct);
+
+        if (spot is null)
+            return NotFound(ApiResponse.Fail("Plaza no encontrada."));
+
+        var propietario = await dbContext.Propietarios
+            .FirstOrDefaultAsync(p => p.Id == request.PropietarioId && p.ParkingId == parkingId, ct);
+
+        if (propietario is null)
+            return UnprocessableEntity(ApiResponse.Fail("El propietario no existe en este parking."));
+
+        spot.PropietarioId = request.PropietarioId;
+        await dbContext.SaveChangesAsync(ct);
+
+        return Ok(ApiResponse<SpotSummaryResponse>.Ok(MapToSummary(spot, propietario.NombreCompleto)));
     }
 
     // DELETE /api/v1/spots/{id}
@@ -180,6 +267,15 @@ public class SpotsController(
             return StatusCode(403, ApiResponse.Fail("No tienes permiso para cambiar el estado de esta plaza."));
 
         var nuevoEstado = request.Estado.ToUpperInvariant();
+
+        if (nuevoEstado == EstadoPlaza.Alquilada)
+            return UnprocessableEntity(ApiResponse.Fail(
+                "Este estado solo lo gestiona el sistema al crear un contrato de alquiler."));
+
+        if (spot.Estado == EstadoPlaza.Alquilada)
+            return UnprocessableEntity(ApiResponse.Fail(
+                "Una plaza alquilada solo puede cambiar de estado finalizando o cancelando el contrato activo."));
+
         if (!EstadoPlaza.EsTransicionValida(spot.Estado, nuevoEstado))
             return UnprocessableEntity(ApiResponse.Fail(
                 $"La transición de {spot.Estado} a {nuevoEstado} no está permitida."));
@@ -660,6 +756,24 @@ public class SpotsController(
     }
 
     // --- Mappers ---
+
+    private static SpotCatalogoResponse MapToCatalogo(PlazaParking s)
+    {
+        var c = s.Caracteristicas;
+        var tipos = c?.TiposVehiculoAceptados?
+            .Split('|', StringSplitOptions.RemoveEmptyEntries) ?? [];
+        var fotos = s.Fotos.Select(f => f.Url).ToArray();
+        var fotoUrl = fotos.FirstOrDefault();
+        var anuncio = s.AnunciosVenta.FirstOrDefault();
+        return new SpotCatalogoResponse(
+            s.Id, s.NumeroPlaza, s.Estado,
+            c?.Planta, c?.LargoCm, c?.AnchoCm, c?.AltoCm,
+            tipos, c?.TipoAcceso, c?.DescripcionAdicional,
+            fotoUrl, fotos,
+            anuncio?.VisibilidadPrecio == EstadoAnuncio.VisibilidadPublico ? anuncio.PrecioVenta : null,
+            anuncio?.VisibilidadPrecio,
+            anuncio?.Id);
+    }
 
     private static SpotSummaryResponse MapToSummary(PlazaParking s, string nombrePropietario) =>
         new(s.Id, s.NumeroPlaza, s.Estado, s.FlexHabilitada, s.DelegadaAGestor,

@@ -23,7 +23,7 @@ public class DatabaseSeeder(
         await SeedRolesAsync();
         await SeedSuperAdminAsync();
         await SeedDefaultParkingAsync();
-        await SeedDefaultPropietarioAsync();
+        await SeedDefaultPropietariosAsync();
     }
 
     private async Task SeedRolesAsync()
@@ -89,82 +89,178 @@ public class DatabaseSeeder(
         {
             Slug = "barcelona",
             Plan = "ESTANDAR",
-            AdminId = adminId
+            AdminId = adminId,
+            Plantas = [-2, -1, 0]
         });
 
         await dbContext.SaveChangesAsync();
         logger.LogInformation("Parking por defecto 'barcelona' sembrado.");
     }
 
-    private async Task SeedDefaultPropietarioAsync()
+    private async Task SeedDefaultPropietariosAsync()
     {
         var parking = await dbContext.Parkings.FirstOrDefaultAsync(p => p.Slug == "barcelona");
         if (parking is null) return;
 
-        if (await dbContext.Propietarios.AnyAsync(p => p.ParkingId == parking.Id && p.Nif == "B12345678"))
+        // Idempotency: skip if data already seeded
+        if (await dbContext.PlazasParking.AnyAsync(p => p.ParkingId == parking.Id))
             return;
 
+        var superAdmin = (await userManager.GetUsersInRoleAsync("SUPER_ADMIN")).First();
+
+        // ── Propietarios ────────────────────────────────────────────────────────
+        var prop1 = CreatePropietario(parking.Id,
+            "Joan Puig Roca", "B12345678", "+34 600 000 001", "joan.puig@example.com",
+            "Propietario principal. Planta -1.");
+
+        var prop2 = CreatePropietario(parking.Id,
+            "Marta Solà Ferrer", "47312456C", "+34 600 000 002", "marta.sola@example.com",
+            "Propietaria planta -2.");
+
+        var prop3 = CreatePropietario(parking.Id,
+            "Carles Vidal Mas", "38765432X", "+34 600 000 003", "carles.vidal@example.com",
+            "Propietario planta baja.");
+
+        await dbContext.SaveChangesAsync();
+
+        // ── Planos (uno por planta) ─────────────────────────────────────────────
+        dbContext.PlanosParking.AddRange(
+            new PlanoParking(Guid.NewGuid()) { ParkingId = parking.Id, Planta = -2, UrlImagen = "https://placehold.co/1200x800/e8e8e8/999?text=Planta+-2", SubidoPorId = superAdmin.Id },
+            new PlanoParking(Guid.NewGuid()) { ParkingId = parking.Id, Planta = -1, UrlImagen = "https://placehold.co/1200x800/e8e8e8/999?text=Planta+-1", SubidoPorId = superAdmin.Id },
+            new PlanoParking(Guid.NewGuid()) { ParkingId = parking.Id, Planta = 0,  UrlImagen = "https://placehold.co/1200x800/e8e8e8/999?text=Planta+0",  SubidoPorId = superAdmin.Id }
+        );
+
+        // ── Plazas ─────────────────────────────────────────────────────────────
+        // Planta -1 (prop1): 4 plazas — DISPONIBLE×2, EN_VENTA, ALQUILADA
+        var a01 = AddPlaza(parking.Id, prop1.Id, "A-01", EstadoPlaza.Disponible, flex: true);
+        var a02 = AddPlaza(parking.Id, prop1.Id, "A-02", EstadoPlaza.Disponible, flex: true);
+        var a03 = AddPlaza(parking.Id, prop1.Id, "A-03", EstadoPlaza.EnVenta, flex: false);
+        var a04 = AddPlaza(parking.Id, prop1.Id, "A-04", EstadoPlaza.Alquilada, flex: true);
+
+        // Planta -2 (prop2): 4 plazas — DISPONIBLE×2, EN_VENTA, USO_PROPIO
+        var b01 = AddPlaza(parking.Id, prop2.Id, "B-01", EstadoPlaza.Disponible, flex: false);
+        var b02 = AddPlaza(parking.Id, prop2.Id, "B-02", EstadoPlaza.Disponible, flex: true);
+        var b03 = AddPlaza(parking.Id, prop2.Id, "B-03", EstadoPlaza.EnVenta, flex: false);
+        var b04 = AddPlaza(parking.Id, prop2.Id, "B-04", EstadoPlaza.UsoPropio, flex: false);
+
+        // Planta 0 (prop3): 4 plazas — DISPONIBLE, EN_VENTA, MANTENIMIENTO, DISPONIBLE
+        var c01 = AddPlaza(parking.Id, prop3.Id, "C-01", EstadoPlaza.Disponible, flex: true);
+        var c02 = AddPlaza(parking.Id, prop3.Id, "C-02", EstadoPlaza.Disponible, flex: false);
+        var c03 = AddPlaza(parking.Id, prop3.Id, "C-03", EstadoPlaza.EnVenta, flex: false);
+        var c04 = AddPlaza(parking.Id, prop3.Id, "C-04", EstadoPlaza.Mantenimiento, flex: false);
+
+        await dbContext.SaveChangesAsync();
+
+        // ── Características ────────────────────────────────────────────────────
+        dbContext.CaracteristicasPlaza.AddRange(
+            Caract(a01.Id, -1, 480, 230, 200, "PEQUEÑO|MEDIANO|GRANDE", "INTERIOR", "Plaza amplia. Ideal para turismo grande.", "Primera rampa a la derecha."),
+            Caract(a02.Id, -1, 460, 210, 190, "PEQUEÑO|MEDIANO",        "INTERIOR", "Plaza estándar.", null),
+            Caract(a03.Id, -1, 480, 230, 200, "PEQUEÑO|MEDIANO|GRANDE", "INTERIOR", "Plaza en venta.", null),
+            Caract(a04.Id, -1, 460, 210, 190, "PEQUEÑO|MEDIANO",        "INTERIOR", "Plaza alquilada actualmente.", null),
+            Caract(b01.Id, -2, 500, 250, 200, "MEDIANO|GRANDE|FURGONETA","INTERIOR", "Plaza extra grande. Furgoneta pequeña cabe.", "Planta -2, sector izquierdo."),
+            Caract(b02.Id, -2, 480, 230, 200, "PEQUEÑO|MEDIANO|GRANDE", "INTERIOR", "Buena plaza para SUV.", null),
+            Caract(b03.Id, -2, 460, 210, 190, "PEQUEÑO|MEDIANO",        "INTERIOR", "En venta. Precio negociable.", null),
+            Caract(b04.Id, -2, 480, 230, 200, "MOTO|PEQUEÑO",           "INTERIOR", "Uso propio del propietario.", null),
+            Caract(c01.Id,  0, 460, 210, 210, "PEQUEÑO|MEDIANO",        "EXTERIOR", "Plaza exterior planta baja. Fácil acceso.", "Entrada principal, sector norte."),
+            Caract(c02.Id,  0, 460, 210, 210, "PEQUEÑO|MEDIANO",        "EXTERIOR", "Plaza exterior.", null),
+            Caract(c03.Id,  0, 480, 230, 210, "PEQUEÑO|MEDIANO|GRANDE", "EXTERIOR", "En venta. Vista a la calle.", null),
+            Caract(c04.Id,  0, 400, 200, 200, "MOTO",                   "EXTERIOR", "Plaza para moto. En mantenimiento.", null)
+        );
+
+        // ── Fotos (placeholder) para 6 plazas ────────────────────────────────
+        var fotoSeed = new (Guid PlazaId, string Label)[]
+        {
+            (a01.Id, "A-01"), (a02.Id, "A-02"),
+            (b01.Id, "B-01"), (b02.Id, "B-02"),
+            (c01.Id, "C-01"), (c02.Id, "C-02"),
+        };
+
+        foreach (var (plazaId, label) in fotoSeed)
+        {
+            dbContext.FotosPlaza.Add(new FotoPlaza(Guid.NewGuid())
+            {
+                PlazaId = plazaId,
+                Url = $"https://placehold.co/800x600/cccccc/555555?text={Uri.EscapeDataString($"Plaza {label}")}",
+                Orden = 1
+            });
+        }
+
+        // ── AnuncioVenta para plazas EN_VENTA ─────────────────────────────────
+        dbContext.AnunciosVenta.AddRange(
+            new AnuncioVenta(Guid.NewGuid())
+            {
+                PlazaId = a03.Id,
+                PrecioVenta = 18500m,
+                VisibilidadPrecio = EstadoAnuncio.VisibilidadPublico,
+                DescripcionVenta = "Plaza interior planta -1. Ideal para SUV. Precio negociable.",
+                Estado = EstadoAnuncio.Activo
+            },
+            new AnuncioVenta(Guid.NewGuid())
+            {
+                PlazaId = b03.Id,
+                PrecioVenta = null,
+                VisibilidadPrecio = EstadoAnuncio.VisibilidadConsultar,
+                DescripcionVenta = "Plaza planta -2. Consultar precio al propietario.",
+                Estado = EstadoAnuncio.Activo
+            },
+            new AnuncioVenta(Guid.NewGuid())
+            {
+                PlazaId = c03.Id,
+                PrecioVenta = 16000m,
+                VisibilidadPrecio = EstadoAnuncio.VisibilidadPublico,
+                DescripcionVenta = "Plaza exterior planta baja. Muy accesible.",
+                Estado = EstadoAnuncio.Activo
+            }
+        );
+
+        await dbContext.SaveChangesAsync();
+        logger.LogInformation("Seed completo: 3 propietarios, 12 plazas, 3 planos, 6 fotos, 3 anuncios para 'barcelona'.");
+    }
+
+    private PropietarioProfile CreatePropietario(
+        Guid parkingId, string nombre, string nif, string telefono, string email, string? notas)
+    {
         var propietario = new PropietarioProfile(Guid.NewGuid())
         {
-            ParkingId = parking.Id,
-            NombreCompleto = "Joan Puig Roca",
-            Nif = "B12345678",
-            Telefono = "+34 600 000 001",
-            Email = "propietario@example.com",
-            Notas = "Propietario de prueba — seed inicial"
+            ParkingId = parkingId,
+            NombreCompleto = nombre,
+            Nif = nif,
+            Telefono = telefono,
+            Email = email,
+            Notas = notas
         };
         dbContext.Propietarios.Add(propietario);
-        await dbContext.SaveChangesAsync();
-
-        // Plaza 1 — DISPONIBLE con características completas
-        var plaza1 = new PlazaParking(Guid.NewGuid())
-        {
-            ParkingId = parking.Id,
-            PropietarioId = propietario.Id,
-            NumeroPlaza = "A-01",
-            Estado = EstadoPlaza.Disponible,
-            FlexHabilitada = true,
-            DelegadaAGestor = false
-        };
-        dbContext.PlazasParking.Add(plaza1);
-        await dbContext.SaveChangesAsync();
-
-        dbContext.CaracteristicasPlaza.Add(new CaracteristicasPlaza(Guid.NewGuid())
-        {
-            PlazaId = plaza1.Id,
-            LargoCm = 480,
-            AnchoCm = 230,
-            AltoCm = 200,
-            TiposVehiculoAceptados = "PEQUEÑO|MEDIANO|GRANDE",
-            TipoAcceso = "INTERIOR",
-            Planta = -1,
-            DescripcionAdicional = "Plaza amplia, ideal para SUV.",
-            IndicacionesUbicacion = "Acceso por rampa principal, primera a la derecha."
-        });
-
-        // Plaza 2 — EN_VENTA con AnuncioVenta activo
-        var plaza2 = new PlazaParking(Guid.NewGuid())
-        {
-            ParkingId = parking.Id,
-            PropietarioId = propietario.Id,
-            NumeroPlaza = "A-02",
-            Estado = EstadoPlaza.EnVenta,
-            FlexHabilitada = false,
-            DelegadaAGestor = false
-        };
-        dbContext.PlazasParking.Add(plaza2);
-        await dbContext.SaveChangesAsync();
-
-        dbContext.AnunciosVenta.Add(new AnuncioVenta(Guid.NewGuid())
-        {
-            PlazaId = plaza2.Id,
-            PrecioVenta = 18000m,
-            VisibilidadPrecio = EstadoAnuncio.VisibilidadPublico,
-            DescripcionVenta = "Plaza en venta. Buen estado. Planta -1.",
-            Estado = EstadoAnuncio.Activo
-        });
-
-        await dbContext.SaveChangesAsync();
-        logger.LogInformation("Propietario de prueba y plazas sembrados para 'barcelona'.");
+        return propietario;
     }
+
+    private PlazaParking AddPlaza(Guid parkingId, Guid propietarioId, string numero, string estado, bool flex)
+    {
+        var plaza = new PlazaParking(Guid.NewGuid())
+        {
+            ParkingId = parkingId,
+            PropietarioId = propietarioId,
+            NumeroPlaza = numero,
+            Estado = estado,
+            FlexHabilitada = flex,
+            DelegadaAGestor = false
+        };
+        dbContext.PlazasParking.Add(plaza);
+        return plaza;
+    }
+
+    private static CaracteristicasPlaza Caract(
+        Guid plazaId, int planta, int largo, int ancho, int alto,
+        string tipos, string acceso, string? descripcion, string? indicaciones) =>
+        new(Guid.NewGuid())
+        {
+            PlazaId = plazaId,
+            Planta = planta,
+            LargoCm = largo,
+            AnchoCm = ancho,
+            AltoCm = alto,
+            TiposVehiculoAceptados = tipos,
+            TipoAcceso = acceso,
+            DescripcionAdicional = descripcion,
+            IndicacionesUbicacion = indicaciones
+        };
 }

@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using QuestPDF.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -8,6 +9,8 @@ using PlazaHub.Infrastructure.Persistence;
 using PlazaHub.Infrastructure.Tenancy;
 using Serilog;
 using System.Reflection;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -150,3 +153,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

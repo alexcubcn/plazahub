@@ -2,6 +2,26 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PlazaHub.Application.Contracts;
 
+// DTO aplanado para el catálogo público (AllowAnonymous).
+// Incluye características físicas y, para plazas EN_VENTA, los datos del anuncio inline.
+public record SpotCatalogoResponse(
+    Guid Id,
+    string Numero,
+    string Estado,
+    int? Planta,
+    int? LargoCm,
+    int? AnchoCm,
+    int? AltoCm,
+    string[] TiposVehiculo,
+    string? TipoAcceso,
+    string? Descripcion,
+    string? FotoUrl,
+    string[] Fotos,
+    decimal? PrecioVenta,
+    string? VisibilidadPrecio,
+    Guid? AnuncioId
+);
+
 public record CreateSpotRequest(
     [Required] Guid PropietarioId,
     [Required, MaxLength(20)] string NumeroPlaza,
@@ -19,6 +39,10 @@ public record UpdateSpotEstadoRequest(
 
 public record UpdateDelegacionRequest(
     bool DelegadaAGestor
+);
+
+public record AssignOwnerRequest(
+    [Required] Guid PropietarioId
 );
 
 public record SpotResponse(
