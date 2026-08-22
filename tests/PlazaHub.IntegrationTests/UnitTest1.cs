@@ -1,10 +1,1 @@
-namespace PlazaHub.IntegrationTests;
-
-public class UnitTest1
-{
-    [Fact]
-    public void Test1()
-    {
-
-    }
-}
+// Placeholder removed — tests are in subdirectories by feature
