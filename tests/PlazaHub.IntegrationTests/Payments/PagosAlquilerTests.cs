@@ -5,6 +5,7 @@ using System.Net.Http.Headers;
 
 namespace PlazaHub.IntegrationTests.Payments;
 
+[Collection("Integration")]
 public class PagosAlquilerTests(PlazaHubWebApplicationFactory factory)
     : IntegrationTestBase(factory)
 {

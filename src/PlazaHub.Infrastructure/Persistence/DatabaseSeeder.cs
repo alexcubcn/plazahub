@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using PlazaHub.Domain.Community;
 using PlazaHub.Domain.Parkings;
 using PlazaHub.Domain.Spots;
 using PlazaHub.Infrastructure.Auth;
@@ -24,6 +25,7 @@ public class DatabaseSeeder(
         await SeedSuperAdminAsync();
         await SeedDefaultParkingAsync();
         await SeedDefaultPropietariosAsync();
+        await SeedConfiguracionComunidadAsync();
     }
 
     private async Task SeedRolesAsync()
@@ -215,6 +217,25 @@ public class DatabaseSeeder(
 
         await dbContext.SaveChangesAsync();
         logger.LogInformation("Seed completo: 3 propietarios, 12 plazas, 3 planos, 6 fotos, 3 anuncios para 'barcelona'.");
+    }
+
+    private async Task SeedConfiguracionComunidadAsync()
+    {
+        var parking = await dbContext.Parkings.FirstOrDefaultAsync(p => p.Slug == "barcelona");
+        if (parking is null) return;
+
+        if (await dbContext.ConfiguracionesComunidad.AnyAsync(c => c.ParkingId == parking.Id))
+            return;
+
+        dbContext.ConfiguracionesComunidad.Add(new ConfiguracionComunidad(Guid.NewGuid())
+        {
+            ParkingId = parking.Id,
+            DiasGraciaMoroso = 5,
+            IbanComunidad = null
+        });
+
+        await dbContext.SaveChangesAsync();
+        logger.LogInformation("ConfiguracionComunidad sembrada para 'barcelona'.");
     }
 
     private PropietarioProfile CreatePropietario(

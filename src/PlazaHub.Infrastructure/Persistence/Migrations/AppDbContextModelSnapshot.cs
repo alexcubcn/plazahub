@@ -242,6 +242,155 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("PlazaHub.Domain.Community.ConceptoComunidad", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("FechaFin")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Importe")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Periodicidad")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId")
+                        .HasDatabaseName("IX_ConceptosComunidad_ParkingId");
+
+                    b.ToTable("ConceptosComunidad", (string)null);
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.ConfiguracionComunidad", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DiasGraciaMoroso")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(5);
+
+                    b.Property<string>("IbanComunidad")
+                        .HasMaxLength(34)
+                        .HasColumnType("character varying(34)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ConfiguracionComunidad_ParkingId");
+
+                    b.ToTable("ConfiguracionComunidad", (string)null);
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.PagoComunidad", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConceptoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("FechaPago")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("FechaVencimiento")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Importe")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Periodo")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<Guid>("PropietarioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId")
+                        .HasDatabaseName("IX_PagosComunidad_ParkingId");
+
+                    b.HasIndex("PropietarioId");
+
+                    b.HasIndex("ConceptoId", "PropietarioId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PagosComunidad_Concepto_Propietario_Sin_Periodo")
+                        .HasFilter("\"Periodo\" IS NULL");
+
+                    b.HasIndex("ConceptoId", "PropietarioId", "Periodo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PagosComunidad_Concepto_Propietario_Periodo")
+                        .HasFilter("\"Periodo\" IS NOT NULL");
+
+                    b.ToTable("PagosComunidad", (string)null);
+                });
+
             modelBuilder.Entity("PlazaHub.Domain.Parkings.ConfiguracionTurnos", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1099,6 +1248,43 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.ConceptoComunidad", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.ConfiguracionComunidad", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.PagoComunidad", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Community.ConceptoComunidad", "Concepto")
+                        .WithMany()
+                        .HasForeignKey("ConceptoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PlazaHub.Domain.Spots.PropietarioProfile", "Propietario")
+                        .WithMany()
+                        .HasForeignKey("PropietarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Concepto");
+
+                    b.Navigation("Propietario");
                 });
 
             modelBuilder.Entity("PlazaHub.Domain.Parkings.ConfiguracionTurnos", b =>

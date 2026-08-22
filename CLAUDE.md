@@ -140,21 +140,30 @@ FASE 3 — CATÁLOGO, ALQUILER Y VENTA
 
 FASE 4 — PAGOS Y TURNOS
   ✅ 9. gestor-shifts            → Turno, CierreTurno, cuadre de caja
-  🔲 10. payment-control         → PagoAlquiler (efectivo + Bizum), estados, recibos PDF
-  🔲 11. community-finances      → Cuotas, derramas, morosos (configurables por parking)
+  ✅ 10. payment-control         → PagoAlquiler (efectivo + Bizum), estados, recibos PDF
+  ✅ 11. community-finances      → Cuotas, derramas, morosos (configurables por parking)
 
-FASE 5 — MÓDULO FLEX (premium)
-  🔲 12. flex-parking            → SesionParking, anónimos, session_token, comisión, liquidación
+FASE 4B — TRANSVERSAL (fuera de secuencia de dominio)
+  🔲 reporting-dashboard        → Endpoints de datos agregados, exportación Excel (ClosedXML),
+                                   gráficas Angular (Chart.js / ng2-charts): fondo económico,
+                                   morosos, ocupación de plazas, resumen de turnos
 
-FASE 6 — COMUNIDAD
-  🔲 13. community-communications → Comunicados, reuniones, actas, documentos, estatutos
-  🔲 14. community-incidents      → Incidencias, quejas, sugerencias
+FASE 5 — COMUNIDAD
+  🔲 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos
+  🔲 13. community-incidents      → Incidencias, quejas, sugerencias
+                                    ⚠️ Incluir: notificación a admin/gestor al crear incidencia,
+                                       campo urgencia, roles: propietario+inquilino pueden crear
 
-FASE 7 — PORTALES
-  🔲 15. owner-portal            → Portal propietario completo
-  🔲 16. tenant-portal           → Portal inquilino completo
-  🔲 17. manager-interface       → Portal gestor completo
-  🔲 18. admin-portal            → Panel admin del parking
-  🔲 19. superadmin-portal       → Panel global SUPER_ADMIN
+FASE 6 — PORTALES
+  🔲 14. owner-portal            → Portal propietario completo
+  🔲 15. tenant-portal           → Portal inquilino completo
+  🔲 16. manager-interface       → Portal gestor completo
+  🔲 17. admin-portal            → Panel admin del parking
+  🔲 18. superadmin-portal       → Panel global SUPER_ADMIN
                                    ⚠️  Ver notas en memoria antes de implementar (cambio AdminId→AdminEmail)
+
+FASE 7 — MÓDULO FLEX (premium, post-MVP)
+  🔲 19. flex-parking            → SesionParking, anónimos, session_token, comisión, liquidación
+                                   ⚠️ Los portales deben incluir placeholder/guard para secciones
+                                      flex (flag FLEX en ModuloParking), activables sin rediseño
 ```

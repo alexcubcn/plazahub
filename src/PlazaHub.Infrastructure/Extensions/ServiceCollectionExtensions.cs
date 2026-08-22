@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using PlazaHub.Application.Contracts;
 using PlazaHub.Infrastructure.Auth;
+using PlazaHub.Infrastructure.Community;
+using PlazaHub.Infrastructure.Reporting;
 using PlazaHub.Infrastructure.Email;
 using PlazaHub.Infrastructure.Persistence;
 using PlazaHub.Infrastructure.Tenancy;
@@ -68,6 +70,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICurrentParkingContext>(sp => sp.GetRequiredService<CurrentParkingContext>());
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<DatabaseSeeder>();
+        services.AddScoped<ComunidadFinanzasService>();
+        services.AddScoped<ReportingService>();
+        services.AddScoped<ExcelExportService>();
+        services.AddHostedService<ComunidadFinanzasBackgroundService>();
 
         var sendGridApiKey = configuration["Email:SendGridApiKey"];
         if (!string.IsNullOrWhiteSpace(sendGridApiKey))

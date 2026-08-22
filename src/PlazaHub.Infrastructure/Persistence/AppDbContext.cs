@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PlazaHub.Domain.Auth;
+using PlazaHub.Domain.Community;
 using PlazaHub.Domain.Parkings;
 using PlazaHub.Domain.Spots;
 using PlazaHub.Infrastructure.Auth;
@@ -28,6 +29,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ContratoAlquiler> ContratosAlquiler => Set<ContratoAlquiler>();
     public DbSet<PagoAlquiler> PagosAlquiler => Set<PagoAlquiler>();
     public DbSet<Turno> Turnos => Set<Turno>();
+    public DbSet<ConceptoComunidad> ConceptosComunidad => Set<ConceptoComunidad>();
+    public DbSet<PagoComunidad> PagosComunidad => Set<PagoComunidad>();
+    public DbSet<ConfiguracionComunidad> ConfiguracionesComunidad => Set<ConfiguracionComunidad>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

@@ -10,7 +10,7 @@ using System.Net.Http.Headers;
 
 namespace PlazaHub.IntegrationTests.Infrastructure;
 
-public abstract class IntegrationTestBase : IClassFixture<PlazaHubWebApplicationFactory>
+public abstract class IntegrationTestBase
 {
     protected readonly HttpClient Client;
     protected readonly PlazaHubWebApplicationFactory Factory;
