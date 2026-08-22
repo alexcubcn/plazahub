@@ -1,0 +1,68 @@
+## ADDED Requirements
+
+### Requirement: Apertura de turno por el gestor
+El GESTOR SHALL poder abrir un turno mediante `POST /api/v1/turnos` (`[Authorize(Roles = "GESTOR,ADMIN,SUPER_ADMIN")]`). Solo puede existir un `Turno` en estado `ACTIVO` por parking al mismo tiempo; intentar abrir un segundo turno con otro ya `ACTIVO` SHALL devolver HTTP 422. El turno queda con `Estado = ACTIVO`, `FechaInicio = UTC now`, y `GestorId` del usuario autenticado.
+
+#### Scenario: Apertura exitosa del primer turno del día
+- **WHEN** un GESTOR llama a `POST /api/v1/turnos` y no existe ningún `Turno` ACTIVO en el parking
+- **THEN** el sistema SHALL crear el turno con estado `ACTIVO`, `FechaInicio = UTC now`, y devolver HTTP 201 con los datos del turno
+
+#### Scenario: Intento de apertura con turno ya activo
+- **WHEN** un GESTOR llama a `POST /api/v1/turnos` y ya existe un `Turno` con estado `ACTIVO` en el parking
+- **THEN** el sistema SHALL devolver HTTP 422 con mensaje indicando que ya hay un turno activo
+
+#### Scenario: ADMIN puede abrir turno en nombre del parking
+- **WHEN** un ADMIN autenticado llama a `POST /api/v1/turnos`
+- **THEN** el sistema SHALL crear el turno correctamente con el userId del ADMIN como GestorId
+
+### Requirement: Consulta del turno activo
+`GET /api/v1/turnos/activo` (`[Authorize(Roles = "GESTOR,ADMIN,SUPER_ADMIN")]`) SHALL devolver el turno con estado `ACTIVO` del parking resuelto por el tenant. Si no hay turno activo, SHALL devolver HTTP 404.
+
+#### Scenario: Turno activo encontrado
+- **WHEN** existe un `Turno` ACTIVO en el parking y el GESTOR llama a `GET /api/v1/turnos/activo`
+- **THEN** el sistema SHALL devolver HTTP 200 con los datos del turno activo
+
+#### Scenario: Sin turno activo
+- **WHEN** no existe ningún `Turno` ACTIVO en el parking
+- **THEN** `GET /api/v1/turnos/activo` SHALL devolver HTTP 404
+
+### Requirement: Listado e historial de turnos
+`GET /api/v1/turnos` (`[Authorize]`) SHALL devolver los turnos del parking paginados, ordenados por `FechaInicio` DESC. ADMIN/SUPER_ADMIN ven todos los turnos. GESTOR solo ve sus propios turnos (filtro por `GestorId`). Parámetros opcionales: `estado` (ACTIVO|CERRADO), `gestorId`, `desde` (DateTime), `hasta` (DateTime).
+
+#### Scenario: ADMIN lista todos los turnos
+- **WHEN** un ADMIN llama a `GET /api/v1/turnos`
+- **THEN** el sistema SHALL devolver todos los turnos del parking (ACTIVOS y CERRADOS) ordenados por FechaInicio DESC
+
+#### Scenario: GESTOR solo ve sus propios turnos
+- **WHEN** un GESTOR llama a `GET /api/v1/turnos`
+- **THEN** el sistema SHALL devolver únicamente los turnos cuyo `GestorId` coincide con el userId del GESTOR autenticado
+
+#### Scenario: Filtro por estado
+- **WHEN** se llama a `GET /api/v1/turnos?estado=CERRADO`
+- **THEN** el sistema SHALL devolver únicamente los turnos con `Estado = CERRADO`
+
+### Requirement: Detalle de un turno
+`GET /api/v1/turnos/{id}` (`[Authorize]`) SHALL devolver el detalle del turno si pertenece al parking del tenant. GESTOR solo puede ver sus propios turnos; ADMIN/SUPER_ADMIN pueden ver cualquiera. HTTP 404 si no existe o no tiene acceso.
+
+#### Scenario: Gestor consulta su propio turno
+- **WHEN** un GESTOR llama a `GET /api/v1/turnos/{id}` con el Id de un turno propio
+- **THEN** el sistema SHALL devolver HTTP 200 con el detalle completo del turno
+
+#### Scenario: Gestor intenta ver turno de otro gestor
+- **WHEN** un GESTOR llama a `GET /api/v1/turnos/{id}` con el Id de un turno de otro usuario
+- **THEN** el sistema SHALL devolver HTTP 404
+
+### Requirement: Cierre de turno con cuadre de caja
+`PATCH /api/v1/turnos/{id}/cierre` (`[Authorize(Roles = "GESTOR,ADMIN,SUPER_ADMIN")]`) SHALL cerrar el turno e introducir los datos del cuadre de caja: `EfectivoCobrado` (decimal, requerido), `EfectivoEntregadoPropietarios` (decimal, requerido), `NotasCierre` (string?, maxlength 1000). El sistema SHALL calcular y persistir `EfectivoEnCajaCierre = EfectivoCobrado - EfectivoEntregadoPropietarios`. Solo se puede cerrar un turno en estado `ACTIVO`. GESTOR solo puede cerrar su propio turno; ADMIN/SUPER_ADMIN pueden cerrar cualquiera. Al cerrar: `Estado = CERRADO`, `FechaFin = UTC now`.
+
+#### Scenario: Cierre exitoso con cuadre de caja
+- **WHEN** el GESTOR llama a `PATCH /api/v1/turnos/{id}/cierre` con `EfectivoCobrado = 350.00` y `EfectivoEntregadoPropietarios = 200.00`
+- **THEN** el sistema SHALL actualizar el turno a `Estado = CERRADO`, `FechaFin = UTC now`, `EfectivoEnCajaCierre = 150.00` y devolver HTTP 200
+
+#### Scenario: Intento de cerrar turno ya cerrado
+- **WHEN** se llama a `PATCH /api/v1/turnos/{id}/cierre` sobre un turno con `Estado = CERRADO`
+- **THEN** el sistema SHALL devolver HTTP 422 con mensaje indicando que el turno ya está cerrado
+
+#### Scenario: Gestor intenta cerrar turno de otro gestor
+- **WHEN** un GESTOR llama a `PATCH /api/v1/turnos/{id}/cierre` con el Id de un turno que no le pertenece
+- **THEN** el sistema SHALL devolver HTTP 403

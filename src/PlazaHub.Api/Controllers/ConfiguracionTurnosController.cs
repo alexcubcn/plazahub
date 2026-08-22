@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -45,20 +46,22 @@ public class ConfiguracionTurnosController(
         var existing = await dbContext.ConfiguracionesTurnos
             .FirstOrDefaultAsync(c => c.ParkingId == parkingId);
 
+        var horariosJson = JsonSerializer.Serialize(request.Horarios);
+
         if (existing is null)
         {
             existing = new ConfiguracionTurnos(Guid.NewGuid())
             {
                 ParkingId = parkingId,
                 NumTurnos = request.NumTurnos,
-                HorariosJson = request.HorariosJson
+                HorariosJson = horariosJson
             };
             dbContext.ConfiguracionesTurnos.Add(existing);
         }
         else
         {
             existing.NumTurnos = request.NumTurnos;
-            existing.HorariosJson = request.HorariosJson;
+            existing.HorariosJson = horariosJson;
         }
 
         await dbContext.SaveChangesAsync();
@@ -73,6 +76,11 @@ public class ConfiguracionTurnosController(
         return parkingContext.ParkingId == parkingId;
     }
 
-    private static ConfiguracionTurnosResponse MapToResponse(ConfiguracionTurnos c) =>
-        new(c.Id, c.ParkingId, c.NumTurnos, c.HorariosJson, c.CreatedAt, c.UpdatedAt);
+    private static ConfiguracionTurnosResponse MapToResponse(ConfiguracionTurnos c)
+    {
+        var horarios = string.IsNullOrWhiteSpace(c.HorariosJson)
+            ? []
+            : JsonSerializer.Deserialize<List<HorarioTurnoDto>>(c.HorariosJson) ?? [];
+        return new(c.Id, c.ParkingId, c.NumTurnos, horarios, c.CreatedAt, c.UpdatedAt);
+    }
 }
