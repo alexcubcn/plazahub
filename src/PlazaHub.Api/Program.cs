@@ -17,6 +17,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Serilog
 builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configuration));
 
+// Kestrel: aumentar límite para upload de documentos
+var maxFileSizeMb = builder.Configuration.GetValue<int>("FileStorage:MaxFileSizeMb", 20);
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = maxFileSizeMb * 1024L * 1024L + 65536);
+
 // Controllers + XML docs for Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

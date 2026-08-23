@@ -32,6 +32,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ConceptoComunidad> ConceptosComunidad => Set<ConceptoComunidad>();
     public DbSet<PagoComunidad> PagosComunidad => Set<PagoComunidad>();
     public DbSet<ConfiguracionComunidad> ConfiguracionesComunidad => Set<ConfiguracionComunidad>();
+    public DbSet<Comunicado> Comunicados => Set<Comunicado>();
+    public DbSet<LecturaComunicado> LecturasComunicado => Set<LecturaComunicado>();
+    public DbSet<Reunion> Reuniones => Set<Reunion>();
+    public DbSet<AsistenciaReunion> AsistenciasReunion => Set<AsistenciaReunion>();
+    public DbSet<DocumentoComunidad> DocumentosComunidad => Set<DocumentoComunidad>();
+    public DbSet<VersionDocumento> VersionesDocumento => Set<VersionDocumento>();
+    public DbSet<DirectorioContacto> DirectorioContactos => Set<DirectorioContacto>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

@@ -11,6 +11,7 @@ using PlazaHub.Infrastructure.Community;
 using PlazaHub.Infrastructure.Reporting;
 using PlazaHub.Infrastructure.Email;
 using PlazaHub.Infrastructure.Persistence;
+using PlazaHub.Infrastructure.Storage;
 using PlazaHub.Infrastructure.Tenancy;
 
 namespace PlazaHub.Infrastructure.Extensions;
@@ -73,6 +74,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ComunidadFinanzasService>();
         services.AddScoped<ReportingService>();
         services.AddScoped<ExcelExportService>();
+        services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        services.AddScoped<ComunicadosService>();
+        services.AddScoped<ReunionesService>();
+        services.AddScoped<DocumentosService>();
+        services.AddScoped<DirectorioService>();
         services.AddHostedService<ComunidadFinanzasBackgroundService>();
 
         var sendGridApiKey = configuration["Email:SendGridApiKey"];
