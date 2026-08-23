@@ -79,6 +79,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ReunionesService>();
         services.AddScoped<DocumentosService>();
         services.AddScoped<DirectorioService>();
+        services.AddScoped<IncidenciasService>();
+        services.AddScoped<SugerenciasService>();
         services.AddHostedService<ComunidadFinanzasBackgroundService>();
 
         var sendGridApiKey = configuration["Email:SendGridApiKey"];

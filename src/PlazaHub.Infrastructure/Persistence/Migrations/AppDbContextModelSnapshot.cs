@@ -242,6 +242,44 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("PlazaHub.Domain.Community.AdjuntoIncidencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("IncidenciaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NombreFicheroOriginal")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("RutaFichero")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("SubidoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("TamanioBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IncidenciaId");
+
+                    b.ToTable("adjuntos_incidencia", (string)null);
+                });
+
             modelBuilder.Entity("PlazaHub.Domain.Community.AsistenciaReunion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -273,6 +311,41 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("asistencias_reunion", (string)null);
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.ComentarioIncidencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AutorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("IncidenciaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IncidenciaId");
+
+                    b.ToTable("comentarios_incidencia", (string)null);
                 });
 
             modelBuilder.Entity("PlazaHub.Domain.Community.Comunicado", b =>
@@ -501,6 +574,67 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                     b.ToTable("documentos_comunidad", (string)null);
                 });
 
+            modelBuilder.Entity("PlazaHub.Domain.Community.Incidencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AsignadaAId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("AutorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Urgencia")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId");
+
+                    b.HasIndex("ParkingId", "Estado");
+
+                    b.ToTable("incidencias", (string)null);
+                });
+
             modelBuilder.Entity("PlazaHub.Domain.Community.LecturaComunicado", b =>
                 {
                     b.Property<Guid>("Id")
@@ -646,6 +780,59 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                     b.HasIndex("ParkingId");
 
                     b.ToTable("reuniones", (string)null);
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.SugerenciaQueja", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Anonima")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("AutorId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Contenido")
+                        .IsRequired()
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
+
+                    b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("NotaRespuesta")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId");
+
+                    b.HasIndex("ParkingId", "Estado");
+
+                    b.ToTable("sugerencias_quejas", (string)null);
                 });
 
             modelBuilder.Entity("PlazaHub.Domain.Community.VersionDocumento", b =>
@@ -1554,6 +1741,17 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PlazaHub.Domain.Community.AdjuntoIncidencia", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Community.Incidencia", "Incidencia")
+                        .WithMany("Adjuntos")
+                        .HasForeignKey("IncidenciaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Incidencia");
+                });
+
             modelBuilder.Entity("PlazaHub.Domain.Community.AsistenciaReunion", b =>
                 {
                     b.HasOne("PlazaHub.Domain.Community.Reunion", "Reunion")
@@ -1563,6 +1761,17 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Reunion");
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.ComentarioIncidencia", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Community.Incidencia", "Incidencia")
+                        .WithMany("Comentarios")
+                        .HasForeignKey("IncidenciaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Incidencia");
                 });
 
             modelBuilder.Entity("PlazaHub.Domain.Community.ConceptoComunidad", b =>
@@ -1575,6 +1784,15 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("PlazaHub.Domain.Community.ConfiguracionComunidad", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.Incidencia", b =>
                 {
                     b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
                         .WithMany()
@@ -1611,6 +1829,15 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
                     b.Navigation("Concepto");
 
                     b.Navigation("Propietario");
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.SugerenciaQueja", b =>
+                {
+                    b.HasOne("PlazaHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PlazaHub.Domain.Community.VersionDocumento", b =>
@@ -1787,6 +2014,13 @@ namespace PlazaHub.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PlazaHub.Domain.Community.DocumentoComunidad", b =>
                 {
                     b.Navigation("Versiones");
+                });
+
+            modelBuilder.Entity("PlazaHub.Domain.Community.Incidencia", b =>
+                {
+                    b.Navigation("Adjuntos");
+
+                    b.Navigation("Comentarios");
                 });
 
             modelBuilder.Entity("PlazaHub.Domain.Community.Reunion", b =>
