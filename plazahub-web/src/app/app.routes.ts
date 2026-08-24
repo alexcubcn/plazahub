@@ -30,6 +30,8 @@ export const routes: Routes = [
     data: { roles: ['INQUILINO', 'PROPIETARIO', 'ADMIN', 'SUPER_ADMIN'] },
     loadComponent: () =>
       import('./inquilino/inquilino-shell').then((m) => m.InquilinoShellComponent),
+    loadChildren: () =>
+      import('./inquilino/inquilino.routes').then((m) => m.inquilinoRoutes),
   },
   {
     path: 'gestor',

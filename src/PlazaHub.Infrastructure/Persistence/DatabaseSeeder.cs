@@ -26,6 +26,7 @@ public class DatabaseSeeder(
         await SeedDefaultParkingAsync();
         await SeedDefaultPropietariosAsync();
         await SeedConfiguracionComunidadAsync();
+        await SeedInquilinoContratoAsync();
     }
 
     private async Task SeedRolesAsync()
@@ -108,6 +109,9 @@ public class DatabaseSeeder(
         var userProp1 = await EnsurePropietarioUserAsync("joan.puig@example.com", "Joan Puig Roca", parking.Id);
         var userProp2 = await EnsurePropietarioUserAsync("marta.sola@example.com", "Marta Solà Ferrer", parking.Id);
         var userProp3 = await EnsurePropietarioUserAsync("carles.vidal@example.com", "Carles Vidal Mas", parking.Id);
+
+        // Usuario inquilino de prueba — idempotente
+        var userInquilino = await EnsureUserWithRoleAsync("inquilino1@example.com", "Pere Garriga Font", parking.Id, "INQUILINO", "Inquilino123!");
 
         // Idempotency: skip plazas/perfiles si ya están sembrados
         if (await dbContext.PlazasParking.AnyAsync(p => p.ParkingId == parking.Id))
@@ -243,7 +247,42 @@ public class DatabaseSeeder(
         logger.LogInformation("ConfiguracionComunidad sembrada para 'barcelona'.");
     }
 
-    private async Task<ApplicationUser> EnsurePropietarioUserAsync(string email, string fullName, Guid parkingId)
+    private async Task SeedInquilinoContratoAsync()
+    {
+        var parking = await dbContext.Parkings.FirstOrDefaultAsync(p => p.Slug == "barcelona");
+        if (parking is null) return;
+
+        // Idempotente: solo si no existe ya un contrato activo para el parking
+        if (await dbContext.ContratosAlquiler.AnyAsync(c => c.ParkingId == parking.Id))
+            return;
+
+        var a04 = await dbContext.PlazasParking
+            .FirstOrDefaultAsync(p => p.ParkingId == parking.Id && p.NumeroPlaza == "A-04");
+        if (a04 is null) return;
+
+        var userInquilino = await userManager.FindByEmailAsync("inquilino1@example.com");
+        if (userInquilino is null) return;
+
+        dbContext.ContratosAlquiler.Add(new ContratoAlquiler(Guid.NewGuid())
+        {
+            ParkingId = parking.Id,
+            PlazaId = a04.Id,
+            InquilinoId = userInquilino.Id,
+            FechaInicio = new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc),
+            FechaFin = null,
+            PrecioMensual = 120m,
+            Estado = EstadoContrato.Activo,
+            MetodoPagoConfigurado = MetodoPago.BizumPropietario
+        });
+        await dbContext.SaveChangesAsync();
+        logger.LogInformation("ContratoAlquiler sembrado para A-04 con inquilino '{Email}'.", "inquilino1@example.com");
+    }
+
+    private Task<ApplicationUser> EnsurePropietarioUserAsync(string email, string fullName, Guid parkingId) =>
+        EnsureUserWithRoleAsync(email, fullName, parkingId, "PROPIETARIO", "Propietario123!");
+
+    private async Task<ApplicationUser> EnsureUserWithRoleAsync(
+        string email, string fullName, Guid parkingId, string role, string password)
     {
         var existing = await userManager.FindByEmailAsync(email);
         if (existing is not null) return existing;
@@ -259,16 +298,16 @@ public class DatabaseSeeder(
             EmailConfirmed = true
         };
 
-        var result = await userManager.CreateAsync(user, "Propietario123!");
+        var result = await userManager.CreateAsync(user, password);
         if (!result.Succeeded)
         {
             var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-            logger.LogError("Error creando propietario '{Email}': {Errors}", email, errors);
+            logger.LogError("Error creando usuario '{Email}': {Errors}", email, errors);
         }
         else
         {
-            await userManager.AddToRoleAsync(user, "PROPIETARIO");
-            logger.LogInformation("Usuario PROPIETARIO '{Email}' creado.", email);
+            await userManager.AddToRoleAsync(user, role);
+            logger.LogInformation("Usuario {Role} '{Email}' creado.", role, email);
         }
 
         return user;

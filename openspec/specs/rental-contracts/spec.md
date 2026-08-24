@@ -117,6 +117,17 @@ El sistema SHALL permitir a ADMIN, PROPIETARIO (de la plaza) y GESTOR (si `deleg
 - **WHEN** un PROPIETARIO cambia `MetodoPagoConfigurado` de `EFECTIVO` a `BIZUM_PROPIETARIO`
 - **THEN** los `PagoAlquiler` ya existentes del contrato SHALL conservar su `Metodo = EFECTIVO` original, y solo los nuevos pagos creados después del cambio usarán `BIZUM_PROPIETARIO`
 
+### Requirement: Endpoint para contrato activo del inquilino autenticado
+El sistema SHALL exponer `GET /api/v1/inquilino/mi-contrato` que devuelve el contrato activo del inquilino autenticado sin necesidad de conocer el ID del contrato. Si no existe contrato activo, devuelve 404.
+
+#### Scenario: Inquilino obtiene su contrato activo
+- **WHEN** el inquilino hace `GET /api/v1/inquilino/mi-contrato`
+- **THEN** el sistema devuelve el contrato activo con: id, plazaNumero, planta, propietarioNombre, fechaInicio, fechaFin (nullable), importeMensual, metodoPago, estado
+
+#### Scenario: Sin contrato activo
+- **WHEN** el inquilino hace `GET /api/v1/inquilino/mi-contrato` y no tiene contrato activo
+- **THEN** el sistema devuelve HTTP 404
+
 ### Requirement: Finalización y cancelación del contrato
 
 El sistema SHALL permitir a ADMIN, PROPIETARIO (de la plaza) y GESTOR (si `delegada_a_gestor = true`) finalizar o cancelar un contrato en estado `ACTIVO` mediante `PATCH /api/v1/contratos/{id}/estado`. Transiciones permitidas: `ACTIVO → FINALIZADO` y `ACTIVO → CANCELADO`. Al realizar cualquiera de estas transiciones, el sistema SHALL cambiar automáticamente el estado de la `PlazaParking` a `DISPONIBLE`.
