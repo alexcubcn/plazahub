@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["angular:styles/component:css;4d75230797238d10e19603438ffab923303bb8e145ef68cec4478ecee5a7a824;/Users/alexandermolinaperez/Proyecto personal PCM/src/PlazaHub.Web/src/app/public/aparcar-ahora/aparcar-ahora.component.ts"],
-  "sourcesContent": ["\n    .placeholder {\n      display: flex; flex-direction: column; align-items: center;\n      justify-content: center; padding: 80px 24px; gap: 16px; text-align: center;\n    }\n    .icon { font-size: 72px; color: #bdbdbd; }\n    h1 { margin: 0; color: #424242; }\n    p { color: #757575; margin: 0; }\n  "],
-  "mappings": ";AACI,CAAC;AACC,WAAS;AAAM,kBAAgB;AAAQ,eAAa;AACpD,mBAAiB;AAAQ,WAAS,KAAK;AAAM,OAAK;AAAM,cAAY;AACtE;AACA,CAAC;AAAO,aAAW;AAAM,SAAO;AAAS;AACzC;AAAK,UAAQ;AAAG,SAAO;AAAS;AAChC;AAAI,SAAO;AAAS,UAAQ;AAAG;",
-  "names": []
-}

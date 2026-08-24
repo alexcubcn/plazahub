@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["angular:styles/component:css;25a53d54ef5b4ba29c6db06e7b298bf1463b6f980703a0a49df98679dec53687;/Users/alexandermolinaperez/Proyecto personal PCM/src/PlazaHub.Web/src/app/public/catalog/alquiler/alquiler-ficha.component.ts"],
-  "sourcesContent": ["\n    .spinner-wrapper, .error-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px; gap: 16px; text-align: center; }\n    .error-state .material-icons { font-size: 64px; color: #bdbdbd; }\n    .ficha { max-width: 720px; }\n    .back-link { margin-bottom: 16px; display: inline-flex; }\n    .detalle { margin: 16px 0; }\n    .detalle h1 { margin-top: 0; }\n    .divider { margin: 16px 0; }\n    .formulario-placeholder { background: #f9fbe7; }\n    .proximamente { color: #757575; font-style: italic; }\n  "],
-  "mappings": ";AACI,CAAC;AAAiB,CAAC;AAAc,WAAS;AAAM,kBAAgB;AAAQ,eAAa;AAAQ,mBAAiB;AAAQ,WAAS;AAAM,OAAK;AAAM,cAAY;AAAQ;AACpK,CADmB,YACN,CAAC;AAAiB,aAAW;AAAM,SAAO;AAAS;AAChE,CAAC;AAAQ,aAAW;AAAO;AAC3B,CAAC;AAAY,iBAAe;AAAM,WAAS;AAAa;AACxD,CAAC;AAAU,UAAQ,KAAK;AAAG;AAC3B,CADC,QACQ;AAAK,cAAY;AAAG;AAC7B,CAAC;AAAU,UAAQ,KAAK;AAAG;AAC3B,CAAC;AAAyB,cAAY;AAAS;AAC/C,CAAC;AAAe,SAAO;AAAS,cAAY;AAAQ;",
-  "names": []
-}

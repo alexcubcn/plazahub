@@ -52,7 +52,7 @@ export class ComprarListadoComponent implements OnInit {
   loading = true;
 
   ngOnInit(): void {
-    const parkingName = this.parking.info?.slug ?? 'PlazaHub';
+    const parkingName = this.parking.info?.slug ?? 'ParkingHub';
     this.title.setTitle(`Plazas en venta — ${parkingName}`);
     this.meta.updateTag({ property: 'og:title', content: `Plazas en venta — ${parkingName}` });
     this.meta.updateTag({ property: 'og:description', content: `Encuentra plazas de parking en venta en ${parkingName}.` });

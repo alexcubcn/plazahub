@@ -1,6 +1,6 @@
 @use '@angular/material' as mat;
 
-$plazahub-theme: mat.define-theme((
+$parkinghub-theme: mat.define-theme((
   color: (
     theme-type: light,
     primary: mat.$blue-palette,
@@ -17,5 +17,5 @@ $plazahub-theme: mat.define-theme((
 ));
 
 html {
-  @include mat.all-component-themes($plazahub-theme);
+  @include mat.all-component-themes($parkinghub-theme);
 }

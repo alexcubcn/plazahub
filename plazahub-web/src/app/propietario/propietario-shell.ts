@@ -78,7 +78,7 @@ interface NavItem {
               <mat-icon>menu</mat-icon>
             </button>
           }
-          <span class="toolbar-title">PlazaHub — Propietario</span>
+          <span class="toolbar-title">ParkingHub — Propietario</span>
         </mat-toolbar>
 
         <div class="page-wrapper">

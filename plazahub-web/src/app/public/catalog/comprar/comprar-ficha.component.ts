@@ -149,7 +149,7 @@ export class ComprarFichaComponent implements OnInit {
       if (!spot || spot.estado !== 'EN_VENTA') { this.error = true; this.loading = false; return; }
       this.spot = spot;
       this.loading = false;
-      const parkingName = this.parking.info?.slug ?? 'PlazaHub';
+      const parkingName = this.parking.info?.slug ?? 'ParkingHub';
       this.title.setTitle(`Plaza ${spot.numero} en venta — ${parkingName}`);
       this.meta.updateTag({ property: 'og:title', content: `Plaza ${spot.numero} en venta — ${parkingName}` });
       this.meta.updateTag({ property: 'og:description', content: `Plaza de parking en venta. Planta ${spot.planta}.` });

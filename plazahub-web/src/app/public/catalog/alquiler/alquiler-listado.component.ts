@@ -52,7 +52,7 @@ export class AlquilerListadoComponent implements OnInit {
   loading = true;
 
   ngOnInit(): void {
-    const parkingName = this.parking.info?.slug ?? 'PlazaHub';
+    const parkingName = this.parking.info?.slug ?? 'ParkingHub';
     this.title.setTitle(`Plazas en alquiler — ${parkingName}`);
     this.meta.updateTag({ property: 'og:title', content: `Plazas en alquiler — ${parkingName}` });
     this.meta.updateTag({ property: 'og:description', content: `Descubre plazas de parking disponibles para alquilar en ${parkingName}.` });

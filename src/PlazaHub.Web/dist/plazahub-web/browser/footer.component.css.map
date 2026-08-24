@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["angular:styles/component:css;1cf7fcad9de0eca24a94992cb65ad1287b23dc8c79d6d352e9124cdc9bd0fe08;/Users/alexandermolinaperez/Proyecto personal PCM/src/PlazaHub.Web/src/app/public/layout/footer.component.ts"],
-  "sourcesContent": ["\n    footer {\n      background: #f5f5f5;\n      border-top: 1px solid #e0e0e0;\n      padding: 16px;\n      text-align: center;\n      color: #757575;\n      font-size: 0.85rem;\n      margin-top: auto;\n    }\n  "],
-  "mappings": ";AACI;AACE,cAAY;AACZ,cAAY,IAAI,MAAM;AACtB,WAAS;AACT,cAAY;AACZ,SAAO;AACP,aAAW;AACX,cAAY;AACd;",
-  "names": []
-}

@@ -24,7 +24,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="login-container">
       <div class="login-card">
-        <h1>PlazaHub</h1>
+        <h1>ParkingHub</h1>
         <h2>Accede a tu cuenta</h2>
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()">

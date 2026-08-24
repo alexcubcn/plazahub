@@ -58,6 +58,9 @@ plazahub-web/node_modules/
 plazahub-web/.angular/
 plazahub-web/dist/
 plazahub-web/.sass-cache/
+src/ParkingHub.Web/node_modules/
+src/ParkingHub.Web/.angular/
+src/ParkingHub.Web/dist/
 
 ## OS
 .DS_Store

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**PlazaHub** es una plataforma SaaS multi-tenant para gestión integral de comunidades de propietarios de plazas de parking. Desarrollo guiado por el workflow **OpenSpec spec-driven** (propose → design → implement).
+**ParkingHub** es una plataforma SaaS multi-tenant para gestión integral de comunidades de propietarios de plazas de parking. Desarrollo guiado por el workflow **OpenSpec spec-driven** (propose → design → implement).
 
 Stack: .NET 9 + ASP.NET Core Web API + Entity Framework Core + PostgreSQL + Angular + SendGrid.
 Arquitectura: modular monolith. Hosting MVP: Hetzner VPS + Coolify.
@@ -18,18 +18,18 @@ Arquitectura: modular monolith. Hosting MVP: Hetzner VPS + Coolify.
 ./scripts/dev-down.sh        # Para todos los servicios locales
 ```
 
-Logs en `.dev/logs/`. Credenciales del superadmin de seed: `superadmin@plazahub.com` / `SuperAdmin123!`.
+Logs en `.dev/logs/`. Credenciales del superadmin de seed: `superadmin@parkinghub.com` / `SuperAdmin123!`.
 
 ### Backend (.NET)
 ```bash
 dotnet build                                                        # Compilar solución completa
-dotnet run --project src/PlazaHub.Api                              # Arrancar API (puerto 5001)
+dotnet run --project src/ParkingHub.Api                              # Arrancar API (puerto 5001)
 dotnet ef database update \
-  --project src/PlazaHub.Infrastructure \
-  --startup-project src/PlazaHub.Api                              # Aplicar migraciones EF Core
+  --project src/ParkingHub.Infrastructure \
+  --startup-project src/ParkingHub.Api                              # Aplicar migraciones EF Core
 dotnet ef migrations add <Nombre> \
-  --project src/PlazaHub.Infrastructure \
-  --startup-project src/PlazaHub.Api                              # Crear nueva migración
+  --project src/ParkingHub.Infrastructure \
+  --startup-project src/ParkingHub.Api                              # Crear nueva migración
 ```
 
 ### Frontend (Angular)
@@ -43,7 +43,7 @@ ng build                     # Build de producción
 ## Architecture
 
 ### Multi-tenancy
-`Parking` es la entidad raíz. Todos los datos se filtran por `parking_id`. El tenant se identifica por subdominio en el Host header (`barcelona.plazahub.com`). Un middleware .NET inyecta el `parking_id` en el contexto de cada request.
+`Parking` es la entidad raíz. Todos los datos se filtran por `parking_id`. El tenant se identifica por subdominio en el Host header (`barcelona.parkinghub.com`). Un middleware .NET inyecta el `parking_id` en el contexto de cada request.
 
 ### Roles (5)
 `SUPER_ADMIN` → `ADMIN` → `GESTOR` | `PROPIETARIO` | `INQUILINO` + usuarios anónimos.

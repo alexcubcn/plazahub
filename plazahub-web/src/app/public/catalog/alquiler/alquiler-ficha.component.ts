@@ -81,7 +81,7 @@ export class AlquilerFichaComponent implements OnInit {
         if (spot.estado !== 'DISPONIBLE') { this.error = true; this.loading = false; return; }
         this.spot = spot;
         this.loading = false;
-        const parkingName = this.parking.info?.slug ?? 'PlazaHub';
+        const parkingName = this.parking.info?.slug ?? 'ParkingHub';
         this.title.setTitle(`Plaza ${spot.numero} en alquiler — ${parkingName}`);
         this.meta.updateTag({ property: 'og:title', content: `Plaza ${spot.numero} en alquiler — ${parkingName}` });
         this.meta.updateTag({ property: 'og:description', content: `Plaza de parking en alquiler. Planta ${spot.planta}.` });

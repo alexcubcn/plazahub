@@ -26,7 +26,7 @@ import { InvitationDetails, LoginResponse } from '../../core/models/auth.models'
   template: `
     <div class="invite-container">
       <div class="invite-card">
-        <h1>PlazaHub</h1>
+        <h1>ParkingHub</h1>
 
         @if (loadingValidation()) {
           <div class="centered"><mat-spinner /></div>
@@ -161,7 +161,7 @@ export class AcceptInvitePageComponent implements OnInit {
       })
       .subscribe({
         next: (res) => {
-          localStorage.setItem('plazahub_access_token', res.data.accessToken);
+          localStorage.setItem('parkinghub_access_token', res.data.accessToken);
           this.router.navigate([this.auth.getRolePortal()]);
         },
         error: (err) => {

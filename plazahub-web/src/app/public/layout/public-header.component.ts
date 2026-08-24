@@ -11,7 +11,7 @@ import { FeatureService } from '../../core/services/feature.service';
   template: `
     <header [class.scrolled]="scrolled()">
       <div class="ph-container header-inner">
-        <a class="brand" routerLink="/plazas/alquiler">PlazaHub</a>
+        <a class="brand" routerLink="/plazas/alquiler">ParkingHub</a>
         <nav>
           <a mat-button routerLink="/plazas/alquiler" routerLinkActive="active">Alquiler</a>
           <a mat-button routerLink="/plazas/comprar" routerLinkActive="active">Comprar</a>

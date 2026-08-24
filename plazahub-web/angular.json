@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "plazahub-web": {
+    "parkinghub-web": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -67,10 +67,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "plazahub-web:build:production"
+              "buildTarget": "parkinghub-web:build:production"
             },
             "development": {
-              "buildTarget": "plazahub-web:build:development"
+              "buildTarget": "parkinghub-web:build:development"
             }
           },
           "defaultConfiguration": "development",

@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.plazahub.com',
+  apiUrl: 'https://api.parkinghub.com',
 };
