@@ -18,6 +18,7 @@ import { FeatureService } from '../../core/services/feature.service';
           @if (feature.isActive('FLEX')) {
             <a mat-button routerLink="/aparcar-ahora" routerLinkActive="active">Aparcar ahora</a>
           }
+          <a mat-flat-button color="primary" routerLink="/auth/login">Acceder</a>
         </nav>
       </div>
     </header>

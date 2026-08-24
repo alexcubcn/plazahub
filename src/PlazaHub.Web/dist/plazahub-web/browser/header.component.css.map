@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["angular:styles/component:css;4f65e89737c4223067597b4868872d7c67bf0fbec1ec3be5dcc12a932c133231;/Users/alexandermolinaperez/Proyecto personal PCM/src/PlazaHub.Web/src/app/public/layout/header.component.ts"],
+  "sourcesContent": ["\n    .brand { font-weight: 600; cursor: pointer; font-size: 1.1rem; }\n    .spacer { flex: 1 1 auto; }\n    .active-link { background: rgba(255,255,255,0.15); border-radius: 4px; }\n  "],
+  "mappings": ";AACI,CAAC;AAAQ,eAAa;AAAK,UAAQ;AAAS,aAAW;AAAQ;AAC/D,CAAC;AAAS,QAAM,EAAE,EAAE;AAAM;AAC1B,CAAC;AAAc,cAAY,KAAK,GAAG,EAAC,GAAG,EAAC,GAAG,EAAC;AAAO,iBAAe;AAAK;",
+  "names": []
+}

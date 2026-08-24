@@ -104,7 +104,12 @@ public class DatabaseSeeder(
         var parking = await dbContext.Parkings.FirstOrDefaultAsync(p => p.Slug == "barcelona");
         if (parking is null) return;
 
-        // Idempotency: skip if data already seeded
+        // Usuarios de propietario — siempre idempotente (EnsurePropietarioUserAsync lo gestiona)
+        var userProp1 = await EnsurePropietarioUserAsync("joan.puig@example.com", "Joan Puig Roca", parking.Id);
+        var userProp2 = await EnsurePropietarioUserAsync("marta.sola@example.com", "Marta Solà Ferrer", parking.Id);
+        var userProp3 = await EnsurePropietarioUserAsync("carles.vidal@example.com", "Carles Vidal Mas", parking.Id);
+
+        // Idempotency: skip plazas/perfiles si ya están sembrados
         if (await dbContext.PlazasParking.AnyAsync(p => p.ParkingId == parking.Id))
             return;
 
@@ -113,15 +118,15 @@ public class DatabaseSeeder(
         // ── Propietarios ────────────────────────────────────────────────────────
         var prop1 = CreatePropietario(parking.Id,
             "Joan Puig Roca", "B12345678", "+34 600 000 001", "joan.puig@example.com",
-            "Propietario principal. Planta -1.");
+            "Propietario principal. Planta -1.", userProp1.Id);
 
         var prop2 = CreatePropietario(parking.Id,
             "Marta Solà Ferrer", "47312456C", "+34 600 000 002", "marta.sola@example.com",
-            "Propietaria planta -2.");
+            "Propietaria planta -2.", userProp2.Id);
 
         var prop3 = CreatePropietario(parking.Id,
             "Carles Vidal Mas", "38765432X", "+34 600 000 003", "carles.vidal@example.com",
-            "Propietario planta baja.");
+            "Propietario planta baja.", userProp3.Id);
 
         await dbContext.SaveChangesAsync();
 
@@ -238,8 +243,39 @@ public class DatabaseSeeder(
         logger.LogInformation("ConfiguracionComunidad sembrada para 'barcelona'.");
     }
 
+    private async Task<ApplicationUser> EnsurePropietarioUserAsync(string email, string fullName, Guid parkingId)
+    {
+        var existing = await userManager.FindByEmailAsync(email);
+        if (existing is not null) return existing;
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            FullName = fullName,
+            ParkingId = parkingId,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+            EmailConfirmed = true
+        };
+
+        var result = await userManager.CreateAsync(user, "Propietario123!");
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            logger.LogError("Error creando propietario '{Email}': {Errors}", email, errors);
+        }
+        else
+        {
+            await userManager.AddToRoleAsync(user, "PROPIETARIO");
+            logger.LogInformation("Usuario PROPIETARIO '{Email}' creado.", email);
+        }
+
+        return user;
+    }
+
     private PropietarioProfile CreatePropietario(
-        Guid parkingId, string nombre, string nif, string telefono, string email, string? notas)
+        Guid parkingId, string nombre, string nif, string telefono, string email, string? notas, string? userId = null)
     {
         var propietario = new PropietarioProfile(Guid.NewGuid())
         {
@@ -248,7 +284,8 @@ public class DatabaseSeeder(
             Nif = nif,
             Telefono = telefono,
             Email = email,
-            Notas = notas
+            Notas = notas,
+            UserId = userId
         };
         dbContext.Propietarios.Add(propietario);
         return propietario;

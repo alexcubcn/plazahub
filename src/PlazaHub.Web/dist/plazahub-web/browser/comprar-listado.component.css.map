@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["angular:styles/component:css;66c21fbde6c7c3ab7bbf07c33f114e37a055016cc340d4adf22e89068b7533c3;/Users/alexandermolinaperez/Proyecto personal PCM/src/PlazaHub.Web/src/app/public/catalog/comprar/comprar-listado.component.ts"],
+  "sourcesContent": ["\n    .page-title { margin-bottom: 8px; }\n    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }\n    .spinner-wrapper { display: flex; justify-content: center; padding: 48px; }\n    .empty-msg { color: #757575; font-size: 1.1rem; text-align: center; padding: 48px 0; }\n  "],
+  "mappings": ";AACI,CAAC;AAAa,iBAAe;AAAK;AAClC,CAAC;AAAO,WAAS;AAAM,yBAAuB,OAAO,SAAS,EAAE,OAAO,KAAK,EAAE;AAAO,OAAK;AAAM;AAChG,CAAC;AAAkB,WAAS;AAAM,mBAAiB;AAAQ,WAAS;AAAM;AAC1E,CAAC;AAAY,SAAO;AAAS,aAAW;AAAQ,cAAY;AAAQ,WAAS,KAAK;AAAG;",
+  "names": []
+}

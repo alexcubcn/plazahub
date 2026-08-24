@@ -6,10 +6,11 @@ import { AppRole, AuthUser, LoginResponse, RefreshResponse } from '../models/aut
 
 const TOKEN_KEY = 'plazahub_access_token';
 
-interface JwtPayload {
+const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+
+interface JwtPayload extends Record<string, unknown> {
   sub: string;
   email: string;
-  role: AppRole;
   parking_id: string;
   exp: number;
 }
@@ -118,10 +119,12 @@ export class AuthService {
     const payload = this.parsePayload(token);
     if (!payload) return null;
     if (Date.now() / 1000 >= payload.exp) return null;
+    const role = (payload[ROLE_CLAIM] ?? payload['role']) as AppRole | undefined;
+    if (!role) return null;
     return {
       id: payload.sub,
       email: payload.email,
-      role: payload.role,
+      role,
       fullName: '',
       parkingId: payload.parking_id || null
     };

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/environments/environment.ts", "src/app/core/parking.service.ts"],
+  "sourcesContent": ["export const environment = {\n  production: false,\n  apiUrl: 'http://localhost:5001/api/v1'\n};\n", "import { Injectable, inject } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { firstValueFrom } from 'rxjs';\nimport { environment } from '../../environments/environment';\n\nexport interface ParkingInfo {\n  id: string;\n  slug: string;\n  modulosActivos: string[];\n}\n\n@Injectable({ providedIn: 'root' })\nexport class ParkingService {\n  private readonly http = inject(HttpClient);\n  private _info: ParkingInfo | null = null;\n\n  get info(): ParkingInfo | null {\n    return this._info;\n  }\n\n  async load(): Promise<void> {\n    const res = await firstValueFrom(\n      this.http.get<{ data: ParkingInfo }>(`${environment.apiUrl}/parkings/current`)\n    );\n    this._info = res.data;\n  }\n}\n"],
+  "mappings": ";;;;;;;;;;;AAAO,IAAM,cAAc;EACzB,YAAY;EACZ,QAAQ;;;;ACUJ,IAAO,iBAAP,MAAO,gBAAc;EAD3B,cAAA;AAEmB,SAAA,OAAO,OAAO,UAAU;AACjC,SAAA,QAA4B;;EAEpC,IAAI,OAAI;AACN,WAAO,KAAK;EACd;EAEM,OAAI;;AACR,YAAM,MAAM,MAAM,eAChB,KAAK,KAAK,IAA2B,GAAG,YAAY,MAAM,mBAAmB,CAAC;AAEhF,WAAK,QAAQ,IAAI;IACnB;;;;uCAbW,iBAAc;IAAA;EAAA;;4EAAd,iBAAc,SAAd,gBAAc,WAAA,YADD,OAAM,CAAA;EAAA;;",
+  "names": []
+}

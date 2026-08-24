@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["angular:styles/component:css;2dd5e19f69e3475fede91b3dea7f0ed8ca5d22f30fc027dd39868ffcc9898570;/Users/alexandermolinaperez/Proyecto personal PCM/src/PlazaHub.Web/src/app/shared/filtros-listado.component.ts"],
+  "sourcesContent": ["\n    .filtros { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 24px; }\n    .filtro { min-width: 180px; }\n  "],
+  "mappings": ";AACI,CAAC;AAAU,WAAS;AAAM,aAAW;AAAM,OAAK;AAAM,eAAa;AAAQ,iBAAe;AAAM;AAChG,CAAC;AAAS,aAAW;AAAO;",
+  "names": []
+}

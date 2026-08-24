@@ -21,6 +21,8 @@ export const routes: Routes = [
     data: { roles: ['PROPIETARIO', 'ADMIN', 'SUPER_ADMIN'] },
     loadComponent: () =>
       import('./propietario/propietario-shell').then((m) => m.PropietarioShellComponent),
+    loadChildren: () =>
+      import('./propietario/propietario.routes').then((m) => m.propietarioRoutes),
   },
   {
     path: 'inquilino',

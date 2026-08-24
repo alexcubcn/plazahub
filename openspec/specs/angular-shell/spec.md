@@ -19,6 +19,10 @@ The Angular project SHALL use standalone components (Angular 17+ API) with a roo
 - **WHEN** a user navigates to a route that does not exist
 - **THEN** the router SHALL redirect to `/` (public home).
 
+#### Scenario: Owner portal has full lazy-loaded children
+- **WHEN** the Angular router resolves the `/propietario` path
+- **THEN** it SHALL load child routes from `propietario.routes.ts` covering dashboard, plazas, contratos, pagos, comunicados, reuniones, documentos, directorio, incidencias and sugerencias.
+
 ### Requirement: Angular Material configured as the UI component library
 Angular Material SHALL be installed and configured with un tema personalizado definido en `theme.scss` e importado en `styles.scss`. El tema SHALL usar la paleta de colores PlazaHub definida en `design-tokens` spec: primary `#1E5FAD`, accent/tertiary `#00A878`. El tema SHALL ser Angular Material 3 (M3). Las variables CSS globales de `design-tokens` SHALL cargarse antes del tema Material para que los componentes puedan referenciarlas. Los módulos `MatSnackBarModule`, `MatDialogModule`, `MatButtonModule`, `MatIconModule` y `MatToolbarModule` SHALL estar disponibles en el shared module.
 
