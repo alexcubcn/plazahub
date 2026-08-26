@@ -29,7 +29,7 @@ El panel debe mostrar qué parkings tienen el admin en estado "invitación pendi
 (aún no ha aceptado) vs "activo".
 
 ### Referencia de implementación
-- Entidad: `src/PlazaHub.Domain/Invitations/InvitacionRegistro.cs`
+- Entidad: `src/ParkingHub.Domain/Invitations/InvitacionRegistro.cs`
 - Endpoints existentes: `InvitationsController.cs`
   - `POST /api/v1/invitations` — crear invitación (ya funciona)
   - `GET /api/v1/invitations/validate/{token}` — validar token

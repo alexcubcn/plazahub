@@ -39,6 +39,8 @@ export const routes: Routes = [
     data: { roles: ['GESTOR', 'ADMIN', 'SUPER_ADMIN'] },
     loadComponent: () =>
       import('./gestor/gestor-shell').then((m) => m.GestorShellComponent),
+    loadChildren: () =>
+      import('./gestor/gestor.routes').then((m) => m.gestorRoutes),
   },
   {
     path: 'admin',

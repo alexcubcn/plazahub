@@ -155,8 +155,8 @@ FASE 5 — COMUNIDAD
                                        campo urgencia, roles: propietario+inquilino pueden crear
 
 FASE 6 — PORTALES
-  🔲 14. owner-portal            → Portal propietario completo
-  🔲 15. tenant-portal           → Portal inquilino completo
+  ✅ 14. owner-portal            → Portal propietario completo
+  ✅ 15. tenant-portal           → Portal inquilino completo
   🔲 16. manager-interface       → Portal gestor completo
   🔲 17. admin-portal            → Panel admin del parking
   🔲 18. superadmin-portal       → Panel global SUPER_ADMIN

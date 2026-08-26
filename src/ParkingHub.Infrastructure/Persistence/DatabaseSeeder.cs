@@ -113,6 +113,9 @@ public class DatabaseSeeder(
         // Usuario inquilino de prueba — idempotente
         var userInquilino = await EnsureUserWithRoleAsync("inquilino1@example.com", "Pere Garriga Font", parking.Id, "INQUILINO", "Inquilino123!");
 
+        // Usuario gestor de prueba — idempotente
+        await EnsureUserWithRoleAsync("gestor1@example.com", "Marc Fonts Riera", parking.Id, "GESTOR", "Gestor123!");
+
         // Idempotency: skip plazas/perfiles si ya están sembrados
         if (await dbContext.PlazasParking.AnyAsync(p => p.ParkingId == parking.Id))
             return;
