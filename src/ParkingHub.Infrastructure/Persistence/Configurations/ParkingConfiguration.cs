@@ -17,6 +17,7 @@ public class ParkingConfiguration : IEntityTypeConfiguration<Parking>
         builder.HasIndex(x => x.Slug).IsUnique();
         builder.Property(x => x.Plan).IsRequired().HasMaxLength(20);
         builder.Property(x => x.AdminId).HasMaxLength(450);
+        builder.Property(x => x.Estado).IsRequired().HasMaxLength(20).HasDefaultValue("ACTIVO");
         builder.Property(x => x.DominioCustom).HasMaxLength(255);
         builder.Property(x => x.Plantas)
             .HasColumnType("jsonb")

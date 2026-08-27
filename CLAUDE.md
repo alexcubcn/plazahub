@@ -123,6 +123,10 @@ Leyenda: ✅ archivado | 🔲 pendiente
 ```
 FASE 0 — TRANSVERSALES (fuera de secuencia de dominio)
   ✅ design-system        → Design tokens CSS, tema Angular Material M3, componentes compartidos
+  🔲 ui-polish            → Rediseño visual de portales: sidenav, densidad, tipografía, componentes
+                             más ricos. A planificar después del change 19 (flex-parking) o antes si
+                             se acuerda con el usuario. Motivación: aspecto demasiado minimalista en
+                             algunos portales, comportamientos visuales a corregir.
 
 FASE 1 — INFRAESTRUCTURA
   ✅ 1. parking-foundation       → Solución .NET, EF Core, PostgreSQL, SendGrid, Swagger
@@ -158,9 +162,8 @@ FASE 6 — PORTALES
   ✅ 14. owner-portal            → Portal propietario completo
   ✅ 15. tenant-portal           → Portal inquilino completo
   🔲 16. manager-interface       → Portal gestor completo
-  🔲 17. admin-portal            → Panel admin del parking
-  🔲 18. superadmin-portal       → Panel global SUPER_ADMIN
-                                   ⚠️  Ver notas en memoria antes de implementar (cambio AdminId→AdminEmail)
+  ✅ 17. admin-portal            → Panel admin del parking
+  ✅ 18. superadmin-portal       → Panel global SUPER_ADMIN
 
 FASE 7 — MÓDULO FLEX (premium, post-MVP)
   🔲 19. flex-parking            → SesionParking, anónimos, session_token, comisión, liquidación

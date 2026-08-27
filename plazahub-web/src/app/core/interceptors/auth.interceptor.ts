@@ -1,5 +1,6 @@
 import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { environment } from '../../../environments/environment';
@@ -9,6 +10,7 @@ const refreshSubject = new BehaviorSubject<string | null>(null);
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
+  const router = inject(Router);
 
   const apiReq = prependBaseUrl(req);
   const token = auth.getAccessToken();
@@ -16,6 +18,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
+      if (error.status === 503 && error.error?.code === 'PARKING_INACTIVE') {
+        router.navigate(['/parking-inactivo']);
+        return throwError(() => error);
+      }
+
       // Only attempt token refresh if we actually sent an auth token with this request.
       // Anonymous endpoints should never trigger the logout/redirect dance.
       const sentToken = !!token && apiReq.url.includes('/api/');

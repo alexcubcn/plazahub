@@ -35,6 +35,14 @@ public class TenantResolutionMiddleware(
             var parking = await GetParkingBySlugAsync(context, slug);
             if (parking is not null)
             {
+                if (parking.Estado == "INACTIVO")
+                {
+                    context.Response.StatusCode = 503;
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsync("""{"success":false,"error":"Parking no disponible.","code":"PARKING_INACTIVE"}""");
+                    return;
+                }
+
                 tenantContext.ParkingId = parking.Id;
                 tenantContext.Slug = parking.Slug;
                 await next(context);

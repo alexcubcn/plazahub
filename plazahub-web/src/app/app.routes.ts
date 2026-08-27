@@ -60,5 +60,10 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./superadmin/superadmin.routes').then((m) => m.superadminRoutes),
   },
+  {
+    path: 'parking-inactivo',
+    loadComponent: () =>
+      import('./shared/parking-inactivo/parking-inactivo.component').then((m) => m.ParkingInactivoComponent),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -63,11 +63,9 @@ interface NavItem {
 
       <mat-sidenav-content class="portal-content">
         <mat-toolbar class="portal-toolbar" color="primary">
-          @if (sidenavMode() === 'over') {
-            <button mat-icon-button (click)="sidenav.toggle()">
-              <mat-icon>menu</mat-icon>
-            </button>
-          }
+          <button mat-icon-button (click)="sidenav.toggle()">
+            <mat-icon>menu</mat-icon>
+          </button>
           <span class="toolbar-title">ParkingHub — Panel Global</span>
         </mat-toolbar>
 
@@ -136,7 +134,7 @@ export class SuperadminShellComponent {
   ];
 
   constructor() {
-    this.breakpoints.observe([Breakpoints.Handset, Breakpoints.Tablet])
+    this.breakpoints.observe([Breakpoints.Handset])
       .subscribe(result => {
         if (result.matches) {
           this.sidenavMode.set('over');
@@ -153,7 +151,6 @@ export class SuperadminShellComponent {
   }
 
   logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/auth/login']);
+    this.auth.logout().subscribe();
   }
 }

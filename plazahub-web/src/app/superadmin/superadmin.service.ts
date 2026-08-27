@@ -7,6 +7,7 @@ export interface ParkingItem {
   slug: string;
   dominioCustom: string | null;
   plan: string;
+  estado: string;
   adminEmail: string | null;
   adminInvitacionPendiente: boolean;
   modulosActivos: string[];
@@ -57,4 +58,9 @@ export class SuperAdminService {
     );
   }
 
+  async updateEstado(parkingId: string, estado: 'ACTIVO' | 'INACTIVO'): Promise<void> {
+    await firstValueFrom(
+      this.http.patch(`${this.base}/parkings/${parkingId}/estado`, { estado })
+    );
+  }
 }

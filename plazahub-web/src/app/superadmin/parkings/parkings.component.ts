@@ -121,6 +121,16 @@ const MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
               </mat-card-header>
 
               <mat-card-content>
+                <!-- Estado parking -->
+                <div class="parking-estado">
+                  <mat-slide-toggle
+                    [checked]="parking.estado === 'ACTIVO'"
+                    [disabled]="toggling()[parking.id + '__estado'] === true"
+                    (change)="toggleEstado(parking, $event.checked)">
+                    {{ parking.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
+                  </mat-slide-toggle>
+                </div>
+
                 <!-- Estado admin -->
                 <div class="admin-status">
                   @if (parking.adminInvitacionPendiente) {
@@ -202,6 +212,7 @@ const MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
 
     .parking-card mat-card-content { padding-top: 8px; }
 
+    .parking-estado { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--ph-gray-200, #eee); }
     .admin-status { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
     .admin-email { font-size: 12px; color: var(--mat-sys-on-surface-variant, #666); margin-top: 2px; }
 
@@ -281,6 +292,26 @@ export class ParkingsSuperadminComponent implements OnInit {
       REPORTING_AVANZADO: 'Reporting avanzado',
     };
     return labels[modulo] ?? modulo;
+  }
+
+  async toggleEstado(parking: ParkingItem, activo: boolean) {
+    const key = parking.id + '__estado';
+    this.toggling.update(t => ({ ...t, [key]: true }));
+    const nuevoEstado = activo ? 'ACTIVO' : 'INACTIVO';
+    try {
+      await this.service.updateEstado(parking.id, nuevoEstado);
+      this.parkings.update(list =>
+        list.map(p => p.id === parking.id ? { ...p, estado: nuevoEstado } : p)
+      );
+      this.snackBar.open(
+        `Parking "${parking.slug}" ${activo ? 'activado' : 'desactivado'}.`,
+        'Cerrar', { duration: 3000 }
+      );
+    } catch {
+      this.snackBar.open('Error al cambiar el estado del parking.', 'Cerrar', { duration: 3000 });
+    } finally {
+      this.toggling.update(t => { const copy = { ...t }; delete copy[key]; return copy; });
+    }
   }
 
   async toggleModulo(parking: ParkingItem, modulo: string, checked: boolean) {

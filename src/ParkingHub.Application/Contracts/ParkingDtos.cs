@@ -14,12 +14,15 @@ public record ParkingResponse(
     string Slug,
     string? DominioCustom,
     string Plan,
+    string Estado,
     string? AdminEmail,
     bool AdminInvitacionPendiente,
     string[] ModulosActivos,
     DateTime CreatedAt,
     DateTime UpdatedAt
 );
+
+public record UpdateParkingEstadoRequest([Required] string Estado);
 
 public record ParkingCurrentResponse(
     Guid Id,

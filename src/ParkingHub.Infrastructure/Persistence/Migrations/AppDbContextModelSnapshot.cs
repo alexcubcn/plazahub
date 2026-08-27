@@ -975,6 +975,13 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("ACTIVO");
+
                     b.Property<string>("Plan")
                         .IsRequired()
                         .HasMaxLength(20)

@@ -110,7 +110,7 @@ public partial class ParkingsController(
 
         var response = new ParkingResponse(
             parking.Id, parking.Slug, parking.DominioCustom, parking.Plan,
-            request.AdminEmail, true, [], parking.CreatedAt, parking.UpdatedAt);
+            parking.Estado, request.AdminEmail, true, [], parking.CreatedAt, parking.UpdatedAt);
 
         return CreatedAtAction(nameof(GetParkings), null, ApiResponse<ParkingResponse>.Ok(response));
     }
@@ -175,10 +175,33 @@ public partial class ParkingsController(
 
             return new ParkingResponse(
                 p.Id, p.Slug, p.DominioCustom, p.Plan,
-                adminEmail, pendiente, modulos, p.CreatedAt, p.UpdatedAt);
+                p.Estado, adminEmail, pendiente, modulos, p.CreatedAt, p.UpdatedAt);
         }).ToList();
 
         return Ok(ApiResponse<List<ParkingResponse>>.Ok(responses));
+    }
+
+    // PATCH /api/v1/parkings/{parkingId}/estado
+    [HttpPatch("{parkingId:guid}/estado")]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> UpdateEstado(Guid parkingId, [FromBody] UpdateParkingEstadoRequest request)
+    {
+        var estado = request.Estado.ToUpperInvariant();
+        if (estado != "ACTIVO" && estado != "INACTIVO")
+            return UnprocessableEntity(ApiResponse.Fail("Estado no válido. Usa ACTIVO o INACTIVO."));
+
+        var parking = await dbContext.Parkings.FirstOrDefaultAsync(p => p.Id == parkingId);
+        if (parking is null)
+            return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        parking.Estado = estado;
+        await dbContext.SaveChangesAsync();
+
+        cache.Remove($"parking_slug_{parking.Slug}");
+
+        return Ok(ApiResponse.Ok());
     }
 
     // POST /api/v1/parkings/{parkingId}/modulos/{modulo}
