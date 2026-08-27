@@ -57,6 +57,8 @@ export const routes: Routes = [
     data: { roles: ['SUPER_ADMIN'] },
     loadComponent: () =>
       import('./superadmin/superadmin-shell').then((m) => m.SuperadminShellComponent),
+    loadChildren: () =>
+      import('./superadmin/superadmin.routes').then((m) => m.superadminRoutes),
   },
   { path: '**', redirectTo: '' },
 ];

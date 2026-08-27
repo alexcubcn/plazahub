@@ -6,7 +6,7 @@ public record CreateParkingRequest(
     [Required] string Slug,
     string? DominioCustom,
     [Required] string Plan,
-    [Required] string AdminId
+    [Required] string AdminEmail
 );
 
 public record ParkingResponse(
@@ -14,7 +14,9 @@ public record ParkingResponse(
     string Slug,
     string? DominioCustom,
     string Plan,
-    string AdminId,
+    string? AdminEmail,
+    bool AdminInvitacionPendiente,
+    string[] ModulosActivos,
     DateTime CreatedAt,
     DateTime UpdatedAt
 );

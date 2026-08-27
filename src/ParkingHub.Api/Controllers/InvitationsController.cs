@@ -161,6 +161,15 @@ public class InvitationsController(
                 perfil.UserId = user.Id;
         }
 
+        // Si el rol es ADMIN, vincular como admin del parking
+        if (invitation.RolDestino == "ADMIN" && invitation.ParkingId != Guid.Empty)
+        {
+            var parking = await dbContext.Parkings
+                .FirstOrDefaultAsync(p => p.Id == invitation.ParkingId, ct);
+            if (parking is not null)
+                parking.AdminId = user.Id;
+        }
+
         await dbContext.SaveChangesAsync(ct);
 
         // Auto-login after acceptance

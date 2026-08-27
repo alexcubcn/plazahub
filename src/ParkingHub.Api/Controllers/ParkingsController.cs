@@ -5,8 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ParkingHub.Api.Models;
 using ParkingHub.Application.Contracts;
+using ParkingHub.Domain.Auth;
 using ParkingHub.Domain.Parkings;
 using ParkingHub.Domain.Spots;
+using ParkingHub.Infrastructure.Email;
 using ParkingHub.Infrastructure.Persistence;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
@@ -20,7 +22,9 @@ namespace ParkingHub.Api.Controllers;
 public partial class ParkingsController(
     AppDbContext dbContext,
     IMemoryCache cache,
-    ICurrentParkingContext parkingContext) : ControllerBase
+    ICurrentParkingContext parkingContext,
+    IEmailService emailService,
+    IConfiguration configuration) : ControllerBase
 {
     [GeneratedRegex(@"^[a-z0-9][a-z0-9\-]*[a-z0-9]$|^[a-z0-9]$")]
     private static partial Regex SlugRegex();
@@ -72,15 +76,43 @@ public partial class ParkingsController(
             Slug = slug,
             DominioCustom = request.DominioCustom,
             Plan = request.Plan,
-            AdminId = request.AdminId
+            AdminId = null
         };
 
         dbContext.Parkings.Add(parking);
+
+        // Create admin invitation
+        var inviterId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
+        var token = Guid.NewGuid();
+        var invitation = new InvitacionRegistro(Guid.NewGuid())
+        {
+            EmailDestino = request.AdminEmail,
+            RolDestino = "ADMIN",
+            ParkingId = parking.Id,
+            InvitadoPorId = inviterId,
+            Token = token,
+            ExpiraEn = DateTime.UtcNow.AddHours(72)
+        };
+        dbContext.InvitacionesRegistro.Add(invitation);
         await dbContext.SaveChangesAsync();
 
         cache.Remove($"parking_slug_{slug}");
 
-        return CreatedAtAction(nameof(GetParkings), null, ApiResponse<ParkingResponse>.Ok(MapToResponse(parking)));
+        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://parkinghub.com";
+        var email = InvitationEmailBuilder.Build(
+            request.AdminEmail,
+            "ADMIN",
+            "ParkingHub",
+            invitation.ExpiraEn,
+            frontendUrl,
+            token);
+        await emailService.SendAsync(email, HttpContext.RequestAborted);
+
+        var response = new ParkingResponse(
+            parking.Id, parking.Slug, parking.DominioCustom, parking.Plan,
+            request.AdminEmail, true, [], parking.CreatedAt, parking.UpdatedAt);
+
+        return CreatedAtAction(nameof(GetParkings), null, ApiResponse<ParkingResponse>.Ok(response));
     }
 
     // GET /api/v1/parkings
@@ -91,10 +123,62 @@ public partial class ParkingsController(
         var parkings = await dbContext.Parkings
             .AsNoTracking()
             .OrderBy(p => p.CreatedAt)
-            .Select(p => MapToResponse(p))
             .ToListAsync();
 
-        return Ok(ApiResponse<List<ParkingResponse>>.Ok(parkings));
+        var parkingIds = parkings.Select(p => p.Id).ToList();
+        var adminUserIds = parkings.Where(p => p.AdminId != null).Select(p => p.AdminId!).Distinct().ToList();
+
+        // Active modules per parking
+        var modulosByParking = await dbContext.ModulosParking
+            .AsNoTracking()
+            .Where(m => parkingIds.Contains(m.ParkingId) && m.Activo)
+            .GroupBy(m => m.ParkingId)
+            .ToDictionaryAsync(g => g.Key, g => g.Select(m => m.Modulo).ToArray());
+
+        // Pending ADMIN invitations
+        var pendingInvitations = await dbContext.InvitacionesRegistro
+            .AsNoTracking()
+            .Where(i => parkingIds.Contains(i.ParkingId)
+                     && i.RolDestino == "ADMIN"
+                     && i.UsadoEn == null
+                     && i.ExpiraEn > DateTime.UtcNow)
+            .Select(i => new { i.ParkingId, i.EmailDestino })
+            .ToListAsync();
+
+        // Admin emails for parkings with active admin
+        var adminEmails = adminUserIds.Any()
+            ? await dbContext.Users
+                .AsNoTracking()
+                .Where(u => adminUserIds.Contains(u.Id))
+                .Select(u => new { u.Id, u.Email })
+                .ToDictionaryAsync(u => u.Id, u => u.Email)
+            : new Dictionary<string, string?>();
+
+        var pendingByParking = pendingInvitations
+            .GroupBy(i => i.ParkingId)
+            .ToDictionary(g => g.Key, g => g.First().EmailDestino);
+
+        var responses = parkings.Select(p =>
+        {
+            string? adminEmail = null;
+            bool pendiente = false;
+
+            if (p.AdminId != null && adminEmails.TryGetValue(p.AdminId, out var ae))
+                adminEmail = ae;
+            else if (pendingByParking.TryGetValue(p.Id, out var pe))
+            {
+                adminEmail = pe;
+                pendiente = true;
+            }
+
+            var modulos = modulosByParking.TryGetValue(p.Id, out var m) ? m : [];
+
+            return new ParkingResponse(
+                p.Id, p.Slug, p.DominioCustom, p.Plan,
+                adminEmail, pendiente, modulos, p.CreatedAt, p.UpdatedAt);
+        }).ToList();
+
+        return Ok(ApiResponse<List<ParkingResponse>>.Ok(responses));
     }
 
     // POST /api/v1/parkings/{parkingId}/modulos/{modulo}
@@ -213,9 +297,6 @@ public partial class ParkingsController(
         await dbContext.SaveChangesAsync();
         return NoContent();
     }
-
-    private static ParkingResponse MapToResponse(Parking p) =>
-        new(p.Id, p.Slug, p.DominioCustom, p.Plan, p.AdminId, p.CreatedAt, p.UpdatedAt);
 
     private static PlanoResponse MapPlano(PlanoParking pl) =>
         new(pl.Id, pl.ParkingId, pl.Planta, pl.UrlImagen, pl.SubidoPorId, pl.CreatedAt);

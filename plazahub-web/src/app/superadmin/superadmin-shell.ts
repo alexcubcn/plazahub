@@ -1,10 +1,159 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { AuthService } from '../core/services/auth.service';
+
+interface NavItem {
+  label: string;
+  icon: string;
+  route: string;
+}
 
 @Component({
   selector: 'app-superadmin-shell',
   standalone: true,
-  imports: [RouterOutlet],
-  template: '<router-outlet />',
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatSidenavModule,
+    MatToolbarModule,
+    MatListModule,
+    MatIconModule,
+    MatButtonModule,
+  ],
+  template: `
+    <mat-sidenav-container class="portal-container">
+      <mat-sidenav
+        #sidenav
+        [mode]="sidenavMode()"
+        [opened]="sidenavOpen()"
+        class="portal-sidenav">
+
+        <div class="sidenav-header">
+          <mat-icon class="sidenav-logo">admin_panel_settings</mat-icon>
+          <span class="sidenav-title">Super Admin</span>
+        </div>
+
+        <mat-nav-list>
+          @for (item of navItems; track item.route) {
+            <a mat-list-item
+               [routerLink]="item.route"
+               routerLinkActive="nav-active"
+               (click)="closeSidenavOnMobile()">
+              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label }}</span>
+            </a>
+          }
+        </mat-nav-list>
+
+        <div class="sidenav-footer">
+          <button mat-button (click)="logout()" class="logout-btn">
+            <mat-icon>logout</mat-icon> Cerrar sesión
+          </button>
+        </div>
+      </mat-sidenav>
+
+      <mat-sidenav-content class="portal-content">
+        <mat-toolbar class="portal-toolbar" color="primary">
+          @if (sidenavMode() === 'over') {
+            <button mat-icon-button (click)="sidenav.toggle()">
+              <mat-icon>menu</mat-icon>
+            </button>
+          }
+          <span class="toolbar-title">ParkingHub — Panel Global</span>
+        </mat-toolbar>
+
+        <div class="page-wrapper">
+          <router-outlet />
+        </div>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+  `,
+  styles: [`
+    .portal-container { height: 100vh; }
+
+    .portal-sidenav {
+      width: 240px;
+      background: var(--ph-surface);
+      border-right: 1px solid var(--ph-gray-200);
+    }
+
+    .sidenav-header {
+      display: flex;
+      align-items: center;
+      gap: var(--ph-space-2);
+      padding: var(--ph-space-4);
+      border-bottom: 1px solid var(--ph-gray-200);
+    }
+
+    .sidenav-logo { color: var(--ph-primary); }
+    .sidenav-title { font-weight: 700; font-size: 1rem; color: var(--ph-text-primary); }
+
+    .nav-active {
+      background: color-mix(in srgb, var(--ph-primary) 10%, white) !important;
+      color: var(--ph-primary) !important;
+      border-left: 3px solid var(--ph-primary);
+    }
+
+    .sidenav-footer {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      padding: var(--ph-space-3);
+      border-top: 1px solid var(--ph-gray-200);
+    }
+
+    .logout-btn { width: 100%; color: var(--ph-gray-600); }
+
+    .portal-toolbar { position: sticky; top: 0; z-index: 100; }
+    .toolbar-title { font-size: 1rem; font-weight: 600; }
+
+    .page-wrapper {
+      padding: var(--ph-space-6);
+      max-width: 1400px;
+    }
+  `],
 })
-export class SuperadminShellComponent {}
+export class SuperadminShellComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  readonly sidenavMode = signal<'side' | 'over'>('side');
+  readonly sidenavOpen = signal(true);
+
+  readonly navItems: NavItem[] = [
+    { label: 'Dashboard', icon: 'dashboard',        route: 'dashboard' },
+    { label: 'Parkings',  icon: 'local_parking',    route: 'parkings'  },
+  ];
+
+  constructor() {
+    this.breakpoints.observe([Breakpoints.Handset, Breakpoints.Tablet])
+      .subscribe(result => {
+        if (result.matches) {
+          this.sidenavMode.set('over');
+          this.sidenavOpen.set(false);
+        } else {
+          this.sidenavMode.set('side');
+          this.sidenavOpen.set(true);
+        }
+      });
+  }
+
+  closeSidenavOnMobile(): void {
+    if (this.sidenavMode() === 'over') this.sidenavOpen.set(false);
+  }
+
+  logout(): void {
+    this.auth.logout();
+    this.router.navigate(['/auth/login']);
+  }
+}
