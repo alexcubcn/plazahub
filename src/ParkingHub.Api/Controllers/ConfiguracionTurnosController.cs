@@ -73,7 +73,13 @@ public class ConfiguracionTurnosController(
         if (User.IsInRole("SUPER_ADMIN"))
             return true;
 
-        return parkingContext.ParkingId == parkingId;
+        // Tenant resolved from subdomain
+        if (parkingContext.ParkingId.HasValue)
+            return parkingContext.ParkingId == parkingId;
+
+        // Fallback for paths excluded from tenant middleware (e.g. /parkings/{id}/*)
+        var claimVal = User.FindFirst("parking_id")?.Value;
+        return claimVal != null && Guid.TryParse(claimVal, out var jwtParkingId) && jwtParkingId == parkingId;
     }
 
     private static ConfiguracionTurnosResponse MapToResponse(ConfiguracionTurnos c)

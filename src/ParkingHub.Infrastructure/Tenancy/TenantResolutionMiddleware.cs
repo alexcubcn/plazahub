@@ -113,8 +113,21 @@ public class TenantResolutionMiddleware(
                 return true;
 
         foreach (var prefix in TenantExcludedPrefixes)
-            if (path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase))
-                return false;
+        {
+            if (!path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            // Paths like /api/v1/parkings/{guid}/sub-resource still need tenant resolution
+            var remaining = path.Value![prefix.Length..];
+            if (remaining.StartsWith('/'))
+            {
+                var segment = remaining.TrimStart('/').Split('/')[0];
+                if (Guid.TryParse(segment, out _))
+                    return true;
+            }
+
+            return false;
+        }
 
         return true;
     }
