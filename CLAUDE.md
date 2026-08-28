@@ -148,20 +148,21 @@ FASE 4 — PAGOS Y TURNOS
   ✅ 11. community-finances      → Cuotas, derramas, morosos (configurables por parking)
 
 FASE 4B — TRANSVERSAL (fuera de secuencia de dominio)
-  🔲 reporting-dashboard        → Endpoints de datos agregados, exportación Excel (ClosedXML),
+  ✅ reporting-dashboard        → Endpoints de datos agregados, exportación Excel (ClosedXML),
                                    gráficas Angular (Chart.js / ng2-charts): fondo económico,
                                    morosos, ocupación de plazas, resumen de turnos
+  🔲 community-expenses         → Gastos de la comunidad (luz, reparaciones, mantenimiento, etc.)
+                                   con categorías configurables por ADMIN. Entidades: CategoriaGasto,
+                                   GastoComunidad. KPI de gastos y saldo del fondo en el dashboard.
 
 FASE 5 — COMUNIDAD
-  🔲 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos
-  🔲 13. community-incidents      → Incidencias, quejas, sugerencias
-                                    ⚠️ Incluir: notificación a admin/gestor al crear incidencia,
-                                       campo urgencia, roles: propietario+inquilino pueden crear
+  ✅ 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos
+  ✅ 13. community-incidents      → Incidencias, quejas, sugerencias
 
 FASE 6 — PORTALES
   ✅ 14. owner-portal            → Portal propietario completo
   ✅ 15. tenant-portal           → Portal inquilino completo
-  🔲 16. manager-interface       → Portal gestor completo
+  ✅ 16. manager-interface       → Portal gestor completo
   ✅ 17. admin-portal            → Panel admin del parking
   ✅ 18. superadmin-portal       → Panel global SUPER_ADMIN
 

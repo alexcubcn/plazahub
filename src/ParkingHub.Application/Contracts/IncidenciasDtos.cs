@@ -19,7 +19,8 @@ public record IncidenciaListItemDto(
     string Urgencia,
     string Estado,
     DateTime CreadaEn,
-    int TotalAdjuntos);
+    int TotalAdjuntos,
+    string ReportadaPor = "");
 
 public record AdjuntoIncidenciaDto(
     Guid Id,

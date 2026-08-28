@@ -1,12 +1,13 @@
 import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
+import { Subject, catchError, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { environment } from '../../../environments/environment';
 
 let isRefreshing = false;
-const refreshSubject = new BehaviorSubject<string | null>(null);
+// Emits the new token on success, errors on failure — so waiting requests don't hang.
+let refreshSubject = new Subject<string>();
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
@@ -56,25 +57,27 @@ function handle401(
 ) {
   if (!isRefreshing) {
     isRefreshing = true;
-    refreshSubject.next(null);
+    refreshSubject = new Subject<string>(); // fresh subject for this refresh cycle
 
     return auth.refreshToken().pipe(
       switchMap(newToken => {
         isRefreshing = false;
         refreshSubject.next(newToken);
+        refreshSubject.complete();
         return next(addAuthHeader(req, newToken));
       }),
       catchError(err => {
         isRefreshing = false;
-        refreshSubject.next(null);
+        refreshSubject.error(err); // unblocks all waiting requests so they fail too
         auth.logout().subscribe();
         return throwError(() => err);
       })
     );
   }
 
+  // Another refresh is already in progress — wait for it to resolve.
+  // refreshSubject will either emit the new token (proceed) or error (propagate).
   return refreshSubject.pipe(
-    filter(token => token !== null),
     take(1),
     switchMap(token => next(addAuthHeader(req, token)))
   );

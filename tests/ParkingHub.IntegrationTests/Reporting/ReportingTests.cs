@@ -31,6 +31,27 @@ public class ReportingTests(ParkingHubWebApplicationFactory factory)
         Assert.True(data.TryGetProperty("totalMorosos", out _));
         Assert.True(data.TryGetProperty("importeMorosos", out _));
         Assert.True(data.TryGetProperty("contratosActivos", out _));
+        Assert.True(data.TryGetProperty("pagosComunidadPendientes", out _));
+        Assert.True(data.TryGetProperty("pagosComunidadPagados", out _));
+        Assert.True(data.TryGetProperty("pagosComunidadMorosos", out _));
+    }
+
+    // -------------------------------------------------------------------------
+    // GET /reporting/turnos/resumen
+    // -------------------------------------------------------------------------
+
+    [Fact]
+    public async Task GetUltimosTurnos_Admin_Returns200ConArray()
+    {
+        var token = await LoginSuperAdminAsync();
+        var (status, body) = await SendWithStatusAsync(
+            Req(HttpMethod.Get, "/api/v1/reporting/turnos/resumen", token: token));
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.True(body.GetProperty("success").GetBoolean());
+        // Devuelve un array (puede estar vacío si no hay turnos cerrados en seed)
+        var data = body.GetProperty("data");
+        Assert.Equal(JsonValueKind.Array, data.ValueKind);
     }
 
     [Fact]

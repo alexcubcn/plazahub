@@ -9,6 +9,9 @@ export interface ResumenFinanciero {
   importeMorosos: number;
   contratosActivos: number;
   ibanComunidad: string | null;
+  pagosComunidadPendientes: number;
+  pagosComunidadPagados: number;
+  pagosComunidadMorosos: number;
 }
 
 export interface OcupacionPlazas {
@@ -33,12 +36,13 @@ export interface SerieTemporalResponse {
 }
 
 export interface TurnoResumen {
-  gestor: string;
-  apertura: string;
-  cierre: string;
+  id: string;
+  gestorNombre: string;
+  fechaInicio: string;
+  fechaFin: string;
   efectivoCobrado: number;
-  entregadoPropietarios: number;
-  enCajaCierre: number;
+  efectivoEntregadoPropietarios: number;
+  efectivoEnCajaCierre: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -64,6 +68,13 @@ export class ReportingService {
       this.http.get<{ data: SerieTemporalResponse }>(
         `/api/v1/reporting/series?tipo=${tipo}&meses=${meses}`
       )
+    );
+    return res.data;
+  }
+
+  async getUltimosTurnos(): Promise<TurnoResumen[]> {
+    const res = await firstValueFrom(
+      this.http.get<{ data: TurnoResumen[] }>('/api/v1/reporting/turnos/resumen')
     );
     return res.data;
   }

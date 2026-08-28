@@ -127,6 +127,18 @@ public class ReportingController(
         return File(stream, ExcelContentType, filename);
     }
 
+    // GET /reporting/turnos/resumen
+    [HttpGet("turnos/resumen")]
+    [ProducesResponseType(typeof(ApiResponse<List<TurnoResumenResponse>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUltimosTurnos(CancellationToken ct)
+    {
+        var parkingId = parkingContext.ParkingId;
+        if (parkingId is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var turnos = await reportingService.GetUltimosTurnosAsync(parkingId.Value, ct);
+        return Ok(ApiResponse<List<TurnoResumenResponse>>.Ok(turnos));
+    }
+
     private async Task<string> GetSlugAsync(Guid parkingId, CancellationToken ct)
     {
         using var scope = HttpContext.RequestServices.CreateScope();

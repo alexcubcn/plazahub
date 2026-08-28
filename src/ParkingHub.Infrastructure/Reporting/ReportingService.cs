@@ -25,11 +25,14 @@ public class ReportingService(AppDbContext db)
                         p.Estado == EstadoPagoComunidad.Pagada)
             .SumAsync(p => p.Importe, ct);
 
-        var morosos = await db.PagosComunidad
-            .Where(p => p.ParkingId == parkingId && p.Estado == EstadoPagoComunidad.Moroso)
-            .GroupBy(_ => 1)
-            .Select(g => new { Count = g.Count(), Total = g.Sum(p => p.Importe) })
-            .FirstOrDefaultAsync(ct);
+        var pagosComunidadPorEstado = await db.PagosComunidad
+            .Where(p => p.ParkingId == parkingId)
+            .GroupBy(p => p.Estado)
+            .Select(g => new { Estado = g.Key, Count = g.Count(), Total = g.Sum(p => p.Importe) })
+            .ToListAsync(ct);
+
+        int GetConteo(string estado) => pagosComunidadPorEstado.FirstOrDefault(x => x.Estado == estado)?.Count ?? 0;
+        var morososEntry = pagosComunidadPorEstado.FirstOrDefault(x => x.Estado == EstadoPagoComunidad.Moroso);
 
         var contratosActivos = await db.ContratosAlquiler
             .CountAsync(p => p.ParkingId == parkingId && p.Estado == EstadoContrato.Activo, ct);
@@ -41,10 +44,13 @@ public class ReportingService(AppDbContext db)
         return new ResumenFinancieroResponse(
             IngresosAlquilerMesActual: ingresosAlquiler,
             CuotasRecaudadasMesActual: cuotasRecaudadas,
-            TotalMorosos: morosos?.Count ?? 0,
-            ImporteMorosos: morosos?.Total ?? 0m,
+            TotalMorosos: morososEntry?.Count ?? 0,
+            ImporteMorosos: morososEntry?.Total ?? 0m,
             ContratosActivos: contratosActivos,
-            IbanComunidad: config?.IbanComunidad);
+            IbanComunidad: config?.IbanComunidad,
+            PagosComunidadPendientes: GetConteo(EstadoPagoComunidad.Pendiente),
+            PagosComunidadPagados: GetConteo(EstadoPagoComunidad.Pagada),
+            PagosComunidadMorosos: morososEntry?.Count ?? 0);
     }
 
     public async Task<OcupacionPlazasResponse> GetOcupacionAsync(Guid parkingId, CancellationToken ct)
@@ -142,5 +148,34 @@ public class ReportingService(AppDbContext db)
         }
 
         return new SerieTemporalResponse(tipo, puntos);
+    }
+
+    public async Task<List<TurnoResumenResponse>> GetUltimosTurnosAsync(Guid parkingId, CancellationToken ct)
+    {
+        var turnos = await db.Turnos
+            .Where(t => t.ParkingId == parkingId && t.Estado == EstadoTurno.Cerrado && t.FechaFin != null)
+            .OrderByDescending(t => t.FechaFin)
+            .Take(5)
+            .ToListAsync(ct);
+
+        var gestorIds = turnos.Select(t => t.GestorId).Distinct().ToList();
+        var gestores = await db.Users
+            .Where(u => gestorIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.UserName, u.Email })
+            .ToListAsync(ct);
+
+        return turnos.Select(t =>
+        {
+            var gestor = gestores.FirstOrDefault(g => g.Id == t.GestorId);
+            var nombre = gestor?.UserName ?? gestor?.Email ?? t.GestorId;
+            return new TurnoResumenResponse(
+                Id: t.Id,
+                GestorNombre: nombre,
+                FechaInicio: t.FechaInicio,
+                FechaFin: t.FechaFin!.Value,
+                EfectivoCobrado: t.EfectivoCobrado ?? 0m,
+                EfectivoEntregadoPropietarios: t.EfectivoEntregadoPropietarios ?? 0m,
+                EfectivoEnCajaCierre: t.EfectivoEnCajaCierre ?? 0m);
+        }).ToList();
     }
 }

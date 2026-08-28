@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -109,10 +110,11 @@ export class LoginPageComponent implements OnInit {
     this.errorMessage = '';
 
     const { email, password } = this.form.getRawValue();
-    this.auth.login(email!, password!).subscribe({
+    this.auth.login(email!, password!).pipe(
+      finalize(() => (this.loading = false))
+    ).subscribe({
       next: () => this.router.navigate([this.auth.getRolePortal()]),
       error: (err) => {
-        this.loading = false;
         this.errorMessage = err?.error?.error ?? 'Error al iniciar sesión.';
       },
     });

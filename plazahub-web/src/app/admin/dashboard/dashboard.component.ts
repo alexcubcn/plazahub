@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule, CurrencyPipe } from '@angular/common';
+import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
 import { MatCardModule } from '@angular/material/card';
@@ -11,6 +11,7 @@ import {
   ReportingService,
   ResumenFinanciero,
   OcupacionPlazas,
+  TurnoResumen,
 } from '../services/reporting.service';
 
 @Component({
@@ -25,6 +26,7 @@ import {
     MatTableModule,
     MatIconModule,
     CurrencyPipe,
+    DatePipe,
   ],
   template: `
     <div class="dashboard-container">
@@ -105,6 +107,45 @@ import {
           </mat-card>
         </div>
 
+        <!-- Últimos turnos -->
+        <mat-card class="turnos-card">
+          <mat-card-header><mat-card-title>Últimos turnos cerrados</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @if (turnos().length === 0) {
+              <p class="empty-turnos">No hay turnos cerrados registrados.</p>
+            } @else {
+              <table mat-table [dataSource]="turnos()" class="turnos-table">
+                <ng-container matColumnDef="gestor">
+                  <th mat-header-cell *matHeaderCellDef>Gestor</th>
+                  <td mat-cell *matCellDef="let t">{{ t.gestorNombre }}</td>
+                </ng-container>
+                <ng-container matColumnDef="apertura">
+                  <th mat-header-cell *matHeaderCellDef>Apertura</th>
+                  <td mat-cell *matCellDef="let t">{{ t.fechaInicio | date:'dd/MM/yy HH:mm' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="cierre">
+                  <th mat-header-cell *matHeaderCellDef>Cierre</th>
+                  <td mat-cell *matCellDef="let t">{{ t.fechaFin | date:'dd/MM/yy HH:mm' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="cobrado">
+                  <th mat-header-cell *matHeaderCellDef>Cobrado</th>
+                  <td mat-cell *matCellDef="let t">{{ t.efectivoCobrado | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="entregado">
+                  <th mat-header-cell *matHeaderCellDef>Entregado</th>
+                  <td mat-cell *matCellDef="let t">{{ t.efectivoEntregadoPropietarios | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="caja">
+                  <th mat-header-cell *matHeaderCellDef>En caja</th>
+                  <td mat-cell *matCellDef="let t">{{ t.efectivoEnCajaCierre | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="turnoColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: turnoColumns;"></tr>
+              </table>
+            }
+          </mat-card-content>
+        </mat-card>
+
         <!-- Exportaciones -->
         <mat-card class="exports-card">
           <mat-card-header><mat-card-title>Exportar a Excel</mat-card-title></mat-card-header>
@@ -137,6 +178,9 @@ import {
     .kpi-alert { color: var(--mat-sys-error, #c62828); }
     .kpi-sub { font-size: 12px; color: var(--mat-sys-on-surface-variant, #666); margin-top: 4px; }
     .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .turnos-card { margin-bottom: 24px; }
+    .turnos-table { width: 100%; }
+    .empty-turnos { color: var(--mat-sys-on-surface-variant, #666); padding: 16px 0; margin: 0; }
     .exports-card { margin-bottom: 24px; }
     .exports-grid { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 8px; }
     canvas { max-height: 250px; }
@@ -152,6 +196,9 @@ export class DashboardComponent implements OnInit {
   cargando = signal(true);
   financiero = signal<ResumenFinanciero | null>(null);
   ocupacion = signal<OcupacionPlazas | null>(null);
+  turnos = signal<TurnoResumen[]>([]);
+
+  readonly turnoColumns = ['gestor', 'apertura', 'cierre', 'cobrado', 'entregado', 'caja'];
 
   ingresosChartData: ChartData<'bar'> = { labels: [], datasets: [] };
   pagosChartData: ChartData<'doughnut'> = { labels: ['Pendiente', 'Pagada', 'Moroso'], datasets: [] };
@@ -170,14 +217,16 @@ export class DashboardComponent implements OnInit {
 
   async ngOnInit() {
     try {
-      const [fin, ocup, series] = await Promise.all([
+      const [fin, ocup, series, ultimosTurnos] = await Promise.all([
         this.reporting.getResumenFinanciero(),
         this.reporting.getOcupacion(),
         this.reporting.getSeries('INGRESOS_ALQUILER', 6),
+        this.reporting.getUltimosTurnos(),
       ]);
 
       this.financiero.set(fin);
       this.ocupacion.set(ocup);
+      this.turnos.set(ultimosTurnos);
 
       this.ingresosChartData = {
         labels: series.puntos.map(p => p.periodo),
@@ -191,7 +240,7 @@ export class DashboardComponent implements OnInit {
       this.pagosChartData = {
         labels: ['Pendiente', 'Pagada', 'Moroso'],
         datasets: [{
-          data: [0, 0, fin.totalMorosos],
+          data: [fin.pagosComunidadPendientes, fin.pagosComunidadPagados, fin.pagosComunidadMorosos],
           backgroundColor: ['#FFC107', '#4CAF50', '#F44336'],
         }],
       };

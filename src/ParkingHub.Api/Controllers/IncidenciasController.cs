@@ -1,9 +1,11 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using ParkingHub.Api.Models;
 using ParkingHub.Application.Contracts;
 using ParkingHub.Domain.Community;
+using ParkingHub.Infrastructure.Auth;
 using ParkingHub.Infrastructure.Community;
 using ParkingHub.Infrastructure.Tenancy;
 using System.Security.Claims;
@@ -16,7 +18,8 @@ namespace ParkingHub.Api.Controllers;
 [Authorize]
 public class IncidenciasController(
     CurrentParkingContext parkingContext,
-    IncidenciasService incidenciasService) : ControllerBase
+    IncidenciasService incidenciasService,
+    UserManager<ApplicationUser> userManager) : ControllerBase
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private string UserRole => User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
@@ -30,9 +33,10 @@ public class IncidenciasController(
         if (parkingId is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
 
         var incidencia = await incidenciasService.CrearAsync(parkingId.Value, UserId, request, ct);
+        var autorNombre = await GetDisplayNameAsync(UserId);
 
         return CreatedAtAction(nameof(GetDetalle), new { id = incidencia.Id },
-            ApiResponse<IncidenciaListItemDto>.Ok(ToListItem(incidencia)));
+            ApiResponse<IncidenciaListItemDto>.Ok(ToListItem(incidencia, autorNombre)));
     }
 
     // GET /incidencias [todos autenticados]
@@ -49,7 +53,14 @@ public class IncidenciasController(
         var lista = await incidenciasService.GetListadoAsync(
             parkingId.Value, UserId, EsGestor, estado, categoria, urgencia, ct);
 
-        return Ok(ApiResponse<IEnumerable<IncidenciaListItemDto>>.Ok(lista.Select(ToListItem)));
+        // Batch-resolve author names to avoid N+1
+        var autorIds = lista.Select(i => i.AutorId).Distinct().ToList();
+        var nombres = new Dictionary<string, string>();
+        foreach (var id in autorIds)
+            nombres[id] = await GetDisplayNameAsync(id);
+
+        return Ok(ApiResponse<IEnumerable<IncidenciaListItemDto>>.Ok(
+            lista.Select(i => ToListItem(i, nombres.GetValueOrDefault(i.AutorId, "")))));
     }
 
     // GET /incidencias/{id} [todos autenticados]
@@ -96,7 +107,8 @@ public class IncidenciasController(
         var incidencia = await incidenciasService.ActualizarEstadoAsync(id, parkingId.Value, request, ct);
         if (incidencia is null) return NotFound(ApiResponse.Fail("Incidencia no encontrada."));
 
-        return Ok(ApiResponse<IncidenciaListItemDto>.Ok(ToListItem(incidencia)));
+        var autorNombre = await GetDisplayNameAsync(incidencia.AutorId);
+        return Ok(ApiResponse<IncidenciaListItemDto>.Ok(ToListItem(incidencia, autorNombre)));
     }
 
     // POST /incidencias/{id}/adjuntos [todos autenticados]
@@ -146,6 +158,13 @@ public class IncidenciasController(
                 comentario.Id, comentario.AutorId, comentario.Texto, comentario.CreadoEn)));
     }
 
-    private static IncidenciaListItemDto ToListItem(Incidencia i) =>
-        new(i.Id, i.Titulo, i.Categoria, i.Urgencia, i.Estado, i.CreadaEn, i.Adjuntos.Count);
+    private static IncidenciaListItemDto ToListItem(Incidencia i, string autorNombre = "") =>
+        new(i.Id, i.Titulo, i.Categoria, i.Urgencia, i.Estado, i.CreadaEn, i.Adjuntos.Count, autorNombre);
+
+    private async Task<string> GetDisplayNameAsync(string userId)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user is null) return string.Empty;
+        return !string.IsNullOrWhiteSpace(user.FullName) ? user.FullName : user.Email ?? string.Empty;
+    }
 }

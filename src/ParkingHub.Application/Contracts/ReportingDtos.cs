@@ -6,7 +6,20 @@ public record ResumenFinancieroResponse(
     int TotalMorosos,
     decimal ImporteMorosos,
     int ContratosActivos,
-    string? IbanComunidad
+    string? IbanComunidad,
+    int PagosComunidadPendientes,
+    int PagosComunidadPagados,
+    int PagosComunidadMorosos
+);
+
+public record TurnoResumenResponse(
+    Guid Id,
+    string GestorNombre,
+    DateTime FechaInicio,
+    DateTime FechaFin,
+    decimal EfectivoCobrado,
+    decimal EfectivoEntregadoPropietarios,
+    decimal EfectivoEnCajaCierre
 );
 
 public record OcupacionPlazasResponse(
