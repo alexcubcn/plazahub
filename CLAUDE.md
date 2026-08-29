@@ -151,9 +151,12 @@ FASE 4B — TRANSVERSAL (fuera de secuencia de dominio)
   ✅ reporting-dashboard        → Endpoints de datos agregados, exportación Excel (ClosedXML),
                                    gráficas Angular (Chart.js / ng2-charts): fondo económico,
                                    morosos, ocupación de plazas, resumen de turnos
-  🔲 community-expenses         → Gastos de la comunidad (luz, reparaciones, mantenimiento, etc.)
+  ✅ community-expenses         → Gastos de la comunidad (luz, reparaciones, mantenimiento, etc.)
                                    con categorías configurables por ADMIN. Entidades: CategoriaGasto,
                                    GastoComunidad. KPI de gastos y saldo del fondo en el dashboard.
+                                   Integridad financiera: edición/borrado solo en mes en curso.
+  ✅ parking-fisica             → Altura y ancho máximo de acceso configurables por ADMIN.
+                                   Visibles en catálogo público (listados y fichas).
 
 FASE 5 — COMUNIDAD
   ✅ 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos
