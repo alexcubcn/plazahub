@@ -12,6 +12,10 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./plazas/plazas.component').then(m => m.PlazasAdminComponent),
   },
   {
+    path: 'propietarios/:id',
+    loadComponent: () => import('./propietarios/ficha/propietario-ficha.component').then(m => m.PropietarioFichaComponent),
+  },
+  {
     path: 'propietarios',
     loadComponent: () => import('./propietarios/propietarios.component').then(m => m.PropietariosAdminComponent),
   },

@@ -68,5 +68,7 @@ public record SpotSummaryResponse(
     bool DelegadaAGestor,
     Guid PropietarioId,
     string NombrePropietario,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    string? InquilinoId = null,
+    string? NombreInquilino = null
 );

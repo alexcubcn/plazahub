@@ -119,12 +119,25 @@ public class SpotsController(
         if (flexHabilitada.HasValue)
             query = query.Where(s => s.FlexHabilitada == flexHabilitada.Value);
 
-        var spots = await query
-            .OrderBy(s => s.NumeroPlaza)
-            .Select(s => MapToSummary(s, s.Propietario.NombreCompleto))
-            .ToListAsync(ct);
+        var spots = await query.OrderBy(s => s.NumeroPlaza).ToListAsync(ct);
 
-        return Ok(ApiResponse<List<SpotSummaryResponse>>.Ok(spots));
+        var spotIds = spots.ConvertAll(s => s.Id);
+        var inquilinosPorPlaza = await dbContext.ContratosAlquiler
+            .AsNoTracking()
+            .Where(c => spotIds.Contains(c.PlazaId) && c.Estado == EstadoContrato.Activo)
+            .Join(dbContext.Users,
+                  c => c.InquilinoId,
+                  u => u.Id,
+                  (c, u) => new { c.PlazaId, InquilinoId = c.InquilinoId, NombreInquilino = u.FullName != "" ? u.FullName : u.Email })
+            .ToDictionaryAsync(x => x.PlazaId, ct);
+
+        var result = spots.Select(s =>
+        {
+            inquilinosPorPlaza.TryGetValue(s.Id, out var inq);
+            return MapToSummary(s, s.Propietario.NombreCompleto, inq?.InquilinoId, inq?.NombreInquilino);
+        }).ToList();
+
+        return Ok(ApiResponse<List<SpotSummaryResponse>>.Ok(result));
     }
 
     // GET /api/v1/spots/mias
@@ -141,13 +154,13 @@ public class SpotsController(
         if (propietario is null)
             return Ok(ApiResponse<List<SpotSummaryResponse>>.Ok([]));
 
-        var spots = await dbContext.PlazasParking
+        var rawSpots = await dbContext.PlazasParking
             .AsNoTracking()
             .Where(s => s.PropietarioId == propietario.Id)
             .OrderBy(s => s.NumeroPlaza)
-            .Select(s => MapToSummary(s, propietario.NombreCompleto))
             .ToListAsync(ct);
 
+        var spots = rawSpots.Select(s => MapToSummary(s, propietario.NombreCompleto)).ToList();
         return Ok(ApiResponse<List<SpotSummaryResponse>>.Ok(spots));
     }
 
@@ -775,9 +788,9 @@ public class SpotsController(
             anuncio?.Id);
     }
 
-    private static SpotSummaryResponse MapToSummary(PlazaParking s, string nombrePropietario) =>
+    private static SpotSummaryResponse MapToSummary(PlazaParking s, string nombrePropietario, string? inquilinoId = null, string? nombreInquilino = null) =>
         new(s.Id, s.NumeroPlaza, s.Estado, s.FlexHabilitada, s.DelegadaAGestor,
-            s.PropietarioId, nombrePropietario, s.CreatedAt);
+            s.PropietarioId, nombrePropietario, s.CreatedAt, inquilinoId, nombreInquilino);
 
     private static SpotResponse MapToResponse(PlazaParking s) =>
         new(s.Id, s.ParkingId, s.PropietarioId, s.Propietario?.NombreCompleto ?? string.Empty,

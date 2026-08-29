@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,9 +22,21 @@ import { AdminService, PropietarioAdmin } from '../services/admin.service';
   template: `
     <div class="page-header">
       <h1 class="page-title">Propietarios</h1>
-      <button mat-raised-button color="primary" (click)="mostrarFormInvitar.set(!mostrarFormInvitar())">
-        <mat-icon>person_add</mat-icon> Invitar propietario
-      </button>
+      <div class="header-actions">
+        <mat-form-field appearance="outline" class="filtro-busqueda">
+          <mat-label>Buscar propietario</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [ngModel]="filtroTexto()" (ngModelChange)="filtroTexto.set($event)" placeholder="Nombre o apellidos" />
+          @if (filtroTexto()) {
+            <button matSuffix mat-icon-button (click)="filtroTexto.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+        <button mat-raised-button color="primary" (click)="mostrarFormInvitar.set(!mostrarFormInvitar())">
+          <mat-icon>person_add</mat-icon> Invitar
+        </button>
+      </div>
     </div>
 
     @if (mostrarFormInvitar()) {
@@ -50,11 +63,11 @@ import { AdminService, PropietarioAdmin } from '../services/admin.service';
 
     @if (cargando()) {
       <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
-    } @else if (propietarios().length === 0) {
-      <p class="empty-state">No hay propietarios registrados.</p>
+    } @else if (propietariosFiltrados().length === 0) {
+      <p class="empty-state">No hay propietarios con ese criterio.</p>
     } @else {
       <div class="propietarios-grid">
-        @for (prop of propietarios(); track prop.id) {
+        @for (prop of propietariosFiltrados(); track prop.id) {
           <mat-card class="prop-card">
             <mat-card-content>
               <div class="prop-header">
@@ -64,7 +77,9 @@ import { AdminService, PropietarioAdmin } from '../services/admin.service';
                   <span class="prop-tel">{{ prop.telefono }}</span>
                 </div>
                 <div class="prop-meta">
-                  <mat-chip class="plazas-chip">{{ prop.numPlazas }} plazas</mat-chip>
+                  <mat-chip class="plazas-chip plazas-chip-link" (click)="verPlazas(prop.id)">
+                    {{ prop.numPlazas }} plazas
+                  </mat-chip>
                   @if (prop.tieneCuenta) {
                     <mat-chip class="cuenta-chip">Con cuenta</mat-chip>
                   } @else {
@@ -99,8 +114,12 @@ import { AdminService, PropietarioAdmin } from '../services/admin.service';
     }
   `,
   styles: [`
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--ph-space-6); }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--ph-space-6); flex-wrap: wrap; gap: var(--ph-space-3); }
     .page-title { font-size: 1.5rem; font-weight: 700; margin: 0; }
+    .header-actions { display: flex; align-items: flex-start; gap: var(--ph-space-3); flex-wrap: wrap; }
+    .filtro-busqueda { min-width: 240px; }
+    .plazas-chip-link { cursor: pointer; }
+    .plazas-chip-link:hover { opacity: 0.8; }
     .spinner-wrap { display: flex; justify-content: center; padding: var(--ph-space-8); }
     .empty-state { color: var(--ph-gray-500); }
 
@@ -129,6 +148,7 @@ import { AdminService, PropietarioAdmin } from '../services/admin.service';
 export class PropietariosAdminComponent implements OnInit {
   private readonly adminService = inject(AdminService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
 
   readonly cargando = signal(true);
   readonly propietarios = signal<PropietarioAdmin[]>([]);
@@ -136,6 +156,13 @@ export class PropietariosAdminComponent implements OnInit {
   readonly enviandoInvitacion = signal(false);
   readonly eliminando = signal<Record<string, boolean>>({});
   readonly confirmando = signal<PropietarioAdmin | null>(null);
+
+  readonly filtroTexto = signal('');
+  readonly propietariosFiltrados = computed(() => {
+    const texto = this.filtroTexto().toLowerCase().trim();
+    if (!texto) return this.propietarios();
+    return this.propietarios().filter(p => p.nombreCompleto.toLowerCase().includes(texto));
+  });
 
   emailInvitar = '';
   parkingId = '';
@@ -168,6 +195,10 @@ export class PropietariosAdminComponent implements OnInit {
         this.snackBar.open('Error al enviar la invitación', 'OK', { duration: 4000 });
       },
     });
+  }
+
+  verPlazas(propietarioId: string): void {
+    this.router.navigate(['/admin/plazas'], { queryParams: { propietarioId } });
   }
 
   confirmarBaja(prop: PropietarioAdmin): void {
