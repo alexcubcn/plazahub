@@ -41,6 +41,15 @@ public class ReportingService(AppDbContext db)
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.ParkingId == parkingId, ct);
 
+        var mesDesde = new DateTime(ahora.Year, ahora.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var mesFin = mesDesde.AddMonths(1).AddTicks(-1);
+
+        var totalGastosMes = await db.GastosComunidad
+            .Where(g => g.ParkingId == parkingId && g.Fecha >= mesDesde && g.Fecha <= mesFin)
+            .SumAsync(g => g.Importe, ct);
+
+        var saldoFondo = cuotasRecaudadas - totalGastosMes;
+
         return new ResumenFinancieroResponse(
             IngresosAlquilerMesActual: ingresosAlquiler,
             CuotasRecaudadasMesActual: cuotasRecaudadas,
@@ -50,7 +59,9 @@ public class ReportingService(AppDbContext db)
             IbanComunidad: config?.IbanComunidad,
             PagosComunidadPendientes: GetConteo(EstadoPagoComunidad.Pendiente),
             PagosComunidadPagados: GetConteo(EstadoPagoComunidad.Pagada),
-            PagosComunidadMorosos: morososEntry?.Count ?? 0);
+            PagosComunidadMorosos: morososEntry?.Count ?? 0,
+            TotalGastosMesActual: totalGastosMes,
+            SaldoFondoMesActual: saldoFondo);
     }
 
     public async Task<OcupacionPlazasResponse> GetOcupacionAsync(Guid parkingId, CancellationToken ct)

@@ -18,6 +18,21 @@ import { PageHeaderComponent } from '../../../shared/page-header.component';
     <app-page-header title="Plazas en venta" />
     <app-filtros-listado />
 
+    @if (parkingInfo?.alturaMaximaMetros != null || parkingInfo?.anchoMaximoMetros != null) {
+      <div class="parking-restrictions">
+        <span class="material-icons restrict-icon">straighten</span>
+        <span>Restricciones de acceso:
+          @if (parkingInfo?.alturaMaximaMetros != null) {
+            <strong>Altura máx. {{ parkingInfo!.alturaMaximaMetros }} m</strong>
+          }
+          @if (parkingInfo?.alturaMaximaMetros != null && parkingInfo?.anchoMaximoMetros != null) { · }
+          @if (parkingInfo?.anchoMaximoMetros != null) {
+            <strong>Ancho máx. {{ parkingInfo!.anchoMaximoMetros }} m</strong>
+          }
+        </span>
+      </div>
+    }
+
     @if (loading) {
       <div class="spinner-wrapper"><mat-spinner diameter="48" /></div>
     } @else if (spots.length === 0) {
@@ -37,6 +52,8 @@ import { PageHeaderComponent } from '../../../shared/page-header.component';
   styles: [`
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ph-space-6); }
     .spinner-wrapper { display: flex; justify-content: center; padding: var(--ph-space-12); }
+    .parking-restrictions { display: flex; align-items: center; gap: 8px; background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px 16px; margin-bottom: var(--ph-space-4); font-size: 0.9rem; color: #795548; }
+    .restrict-icon { font-size: 1.1rem; color: #f57c00; }
   `]
 })
 export class ComprarListadoComponent implements OnInit {
@@ -50,6 +67,7 @@ export class ComprarListadoComponent implements OnInit {
 
   spots: Spot[] = [];
   loading = true;
+  parkingInfo = this.parking.info;
 
   ngOnInit(): void {
     const parkingName = this.parking.info?.slug ?? 'ParkingHub';

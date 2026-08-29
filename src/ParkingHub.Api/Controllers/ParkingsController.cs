@@ -54,7 +54,39 @@ public partial class ParkingsController(
             .ToListAsync();
 
         return Ok(ApiResponse<ParkingCurrentResponse>.Ok(
-            new ParkingCurrentResponse(parking.Id, parking.Slug, modulos.ToArray(), parking.Plantas.ToArray())));
+            new ParkingCurrentResponse(parking.Id, parking.Slug, modulos.ToArray(), parking.Plantas.ToArray(),
+                parking.AlturaMaximaMetros, parking.AnchoMaximoMetros)));
+    }
+
+    // PATCH /api/v1/parkings/current  [ADMIN]
+    [HttpPatch("current")]
+    [Authorize(Roles = "ADMIN")]
+    [ProducesResponseType(typeof(ApiResponse<ParkingCurrentResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UpdateCurrentParking(
+        [FromBody] UpdateParkingFisicaRequest request,
+        CancellationToken ct)
+    {
+        var parkingId = parkingContext.ParkingId;
+        if (parkingId is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var parking = await dbContext.Parkings.FirstOrDefaultAsync(p => p.Id == parkingId, ct);
+        if (parking is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        if (request.AlturaMaximaMetros.HasValue) parking.AlturaMaximaMetros = request.AlturaMaximaMetros;
+        if (request.AnchoMaximoMetros.HasValue) parking.AnchoMaximoMetros = request.AnchoMaximoMetros;
+        if (request.Plantas is not null && request.Plantas.Count > 0) parking.Plantas = request.Plantas;
+
+        await dbContext.SaveChangesAsync(ct);
+        cache.Remove($"parking_slug_{parking.Slug}");
+
+        var modulos = await dbContext.ModulosParking
+            .Where(m => m.ParkingId == parking.Id && m.Activo)
+            .Select(m => m.Modulo)
+            .ToListAsync(ct);
+
+        return Ok(ApiResponse<ParkingCurrentResponse>.Ok(
+            new ParkingCurrentResponse(parking.Id, parking.Slug, modulos.ToArray(), parking.Plantas.ToArray(),
+                parking.AlturaMaximaMetros, parking.AnchoMaximoMetros)));
     }
 
     // POST /api/v1/parkings

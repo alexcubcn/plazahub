@@ -55,6 +55,20 @@ import { MatInputModule } from '@angular/material/input';
           @if (spot.descripcion) {
             <p>{{ spot.descripcion }}</p>
           }
+          @if (parkingInfo?.alturaMaximaMetros != null || parkingInfo?.anchoMaximoMetros != null) {
+            <div class="parking-restrictions">
+              <span class="material-icons restrict-icon">straighten</span>
+              <span>Acceso:
+                @if (parkingInfo?.alturaMaximaMetros != null) {
+                  altura máx. <strong>{{ parkingInfo!.alturaMaximaMetros }} m</strong>
+                }
+                @if (parkingInfo?.alturaMaximaMetros != null && parkingInfo?.anchoMaximoMetros != null) { · }
+                @if (parkingInfo?.anchoMaximoMetros != null) {
+                  ancho máx. <strong>{{ parkingInfo!.anchoMaximoMetros }} m</strong>
+                }
+              </span>
+            </div>
+          }
         </div>
         <mat-divider class="divider" />
         <mat-card class="formulario-card">
@@ -119,6 +133,8 @@ import { MatInputModule } from '@angular/material/input';
     .exito { display: flex; align-items: center; gap: 12px; color: #2e7d32; padding: 16px 0; }
     .exito .material-icons { font-size: 36px; }
     .submit-error { color: #c62828; font-size: 0.9rem; }
+    .parking-restrictions { display: inline-flex; align-items: center; gap: 6px; background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 6px 12px; font-size: 0.88rem; color: #795548; margin-top: 8px; }
+    .restrict-icon { font-size: 1rem; color: #f57c00; }
   `]
 })
 export class ComprarFichaComponent implements OnInit {
@@ -135,6 +151,7 @@ export class ComprarFichaComponent implements OnInit {
   enviando = false;
   enviado = false;
   submitError = false;
+  parkingInfo = this.parking.info;
 
   form = this.fb.group({
     nombre: ['', Validators.required],

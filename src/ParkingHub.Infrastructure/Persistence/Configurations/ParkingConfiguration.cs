@@ -25,5 +25,7 @@ public class ParkingConfiguration : IEntityTypeConfiguration<Parking>
                 v => JsonSerializer.Serialize(v, JsonOpts),
                 v => JsonSerializer.Deserialize<List<int>>(v, JsonOpts) ?? new List<int>())
             .HasDefaultValueSql("'[]'::jsonb");
+        builder.Property(x => x.AlturaMaximaMetros).HasPrecision(4, 2);
+        builder.Property(x => x.AnchoMaximoMetros).HasPrecision(4, 2);
     }
 }

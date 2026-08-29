@@ -28,5 +28,13 @@ public record ParkingCurrentResponse(
     Guid Id,
     string Slug,
     string[] ModulosActivos,
-    int[] Plantas
+    int[] Plantas,
+    decimal? AlturaMaximaMetros,
+    decimal? AnchoMaximoMetros
+);
+
+public record UpdateParkingFisicaRequest(
+    decimal? AlturaMaximaMetros,
+    decimal? AnchoMaximoMetros,
+    List<int>? Plantas
 );

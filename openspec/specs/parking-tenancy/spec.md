@@ -49,6 +49,19 @@ The system SHALL persist parkings in a `Parkings` table with columns: `id: Guid`
 - **WHEN** an authenticated `SUPER_ADMIN` calls `GET /api/v1/parkings`
 - **THEN** the response SHALL be HTTP 200 with all 3 parkings.
 
+### Requirement: Características físicas del parking
+El sistema SHALL permitir al ADMIN configurar `AlturaMaximaMetros (decimal?, precisión 4,2)` y `AnchoMaximoMetros (decimal?, precisión 4,2)` del parking mediante `PATCH /api/v1/parkings/current` [ADMIN]. Ambos campos son opcionales (null si no configurados) y se devuelven en `GET /api/v1/parkings/current` junto con el resto de la información del parking. Estas medidas son visibles en el catálogo público para que los clientes potenciales puedan descartar parkings incompatibles con su vehículo.
+
+#### Scenario: ADMIN actualiza altura máxima
+- **WHEN** un ADMIN llama a `PATCH /api/v1/parkings/current` con `{ "alturaMaximaMetros": 2.10 }`
+- **THEN** el sistema SHALL guardar el valor y devolverlo en la respuesta; `GET /api/v1/parkings/current` SHALL incluir `alturaMaximaMetros: 2.10`
+
+#### Scenario: Catálogo público muestra restricciones
+- **WHEN** un visitante accede al listado de plazas en alquiler o compra
+- **THEN** si el parking tiene `alturaMaximaMetros` o `anchoMaximoMetros` configurados, SHALL mostrarse un banner de restricciones de acceso
+
+---
+
 ### Requirement: Estado de invitación en respuesta de parkings
 `GET /api/v1/parkings` SHALL incluir en cada parking los campos `adminEmail: string?` y `adminInvitacionPendiente: bool`. `adminInvitacionPendiente` SHALL ser `true` cuando `AdminId` es null y existe una `InvitacionRegistro` activa (no expirada, no usada) con `rolDestino = ADMIN` para ese parking.
 

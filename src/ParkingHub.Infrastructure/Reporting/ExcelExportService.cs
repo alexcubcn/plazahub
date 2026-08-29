@@ -210,6 +210,67 @@ public class ExcelExportService(AppDbContext db, UserManager<ApplicationUser> us
         return ToStream(wb);
     }
 
+    public async Task<Stream> ExportGastosAsync(
+        Guid parkingId, DateTime? desde, DateTime? hasta, Guid? categoriaId, CancellationToken ct)
+    {
+        var query = db.GastosComunidad
+            .AsNoTracking()
+            .Include(g => g.Categoria)
+            .Where(g => g.ParkingId == parkingId);
+
+        if (desde.HasValue) query = query.Where(g => g.Fecha >= desde.Value);
+        if (hasta.HasValue) query = query.Where(g => g.Fecha <= hasta.Value);
+        if (categoriaId.HasValue) query = query.Where(g => g.CategoriaId == categoriaId.Value);
+
+        var gastos = await query.OrderByDescending(g => g.Fecha).ToListAsync(ct);
+
+        var creadorIds = gastos.Where(g => g.CreadoPorId != null).Select(g => g.CreadoPorId!).Distinct().ToList();
+        var nombres = new Dictionary<string, string>();
+        foreach (var id in creadorIds)
+        {
+            var u = await userManager.FindByIdAsync(id);
+            if (u is not null) nombres[id] = !string.IsNullOrWhiteSpace(u.FullName) ? u.FullName : u.Email ?? id;
+        }
+
+        var wb = new XLWorkbook();
+        var ws = wb.Worksheets.Add("Gastos Comunidad");
+
+        var headers = new[] { "Fecha", "Categoría", "Descripción", "Proveedor", "Importe", "Recurrente", "Registrado por" };
+        for (int i = 0; i < headers.Length; i++)
+        {
+            ws.Cell(1, i + 1).Value = headers[i];
+            ws.Cell(1, i + 1).Style.Font.Bold = true;
+            ws.Cell(1, i + 1).Style.Fill.BackgroundColor = XLColor.LightGray;
+        }
+
+        for (int i = 0; i < gastos.Count; i++)
+        {
+            var g = gastos[i];
+            var row = 2 + i;
+            ws.Cell(row, 1).Value = g.Fecha.ToString("dd/MM/yyyy");
+            ws.Cell(row, 2).Value = g.Categoria?.Nombre ?? "—";
+            ws.Cell(row, 3).Value = g.Descripcion;
+            ws.Cell(row, 4).Value = g.Proveedor ?? "—";
+            ws.Cell(row, 5).Value = g.Importe;
+            ws.Cell(row, 5).Style.NumberFormat.Format = "#,##0.00 €";
+            ws.Cell(row, 6).Value = g.EsRecurrente ? "Sí" : "No";
+            ws.Cell(row, 7).Value = g.CreadoPorId != null ? nombres.GetValueOrDefault(g.CreadoPorId, "—") : "—";
+        }
+
+        if (gastos.Count > 0)
+        {
+            var totalRow = 2 + gastos.Count;
+            ws.Cell(totalRow, 4).Value = "TOTAL";
+            ws.Cell(totalRow, 4).Style.Font.Bold = true;
+            ws.Cell(totalRow, 5).Value = gastos.Sum(g => g.Importe);
+            ws.Cell(totalRow, 5).Style.Font.Bold = true;
+            ws.Cell(totalRow, 5).Style.NumberFormat.Format = "#,##0.00 €";
+        }
+
+        ws.Columns().AdjustToContents();
+        return ToStream(wb);
+    }
+
     private static Stream ToStream(XLWorkbook wb)
     {
         var ms = new MemoryStream();

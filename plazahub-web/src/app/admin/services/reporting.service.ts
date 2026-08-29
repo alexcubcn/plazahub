@@ -12,6 +12,20 @@ export interface ResumenFinanciero {
   pagosComunidadPendientes: number;
   pagosComunidadPagados: number;
   pagosComunidadMorosos: number;
+  totalGastosMesActual: number;
+  saldoFondoMesActual: number;
+}
+
+export interface GastosPorCategoria {
+  categoriaId: string;
+  nombre: string;
+  total: number;
+  porcentaje: number;
+}
+
+export interface ResumenGastos {
+  totalGastos: number;
+  porCategoria: GastosPorCategoria[];
 }
 
 export interface OcupacionPlazas {
@@ -75,6 +89,13 @@ export class ReportingService {
   async getUltimosTurnos(): Promise<TurnoResumen[]> {
     const res = await firstValueFrom(
       this.http.get<{ data: TurnoResumen[] }>('/api/v1/reporting/turnos/resumen')
+    );
+    return res.data;
+  }
+
+  async getResumenGastos(): Promise<ResumenGastos> {
+    const res = await firstValueFrom(
+      this.http.get<{ data: ResumenGastos }>('/api/v1/comunidad/gastos/resumen')
     );
     return res.data;
   }

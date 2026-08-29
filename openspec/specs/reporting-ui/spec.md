@@ -7,7 +7,7 @@
 ## Requirements
 
 ### Requirement: Dashboard de administración con gráficas
-El sistema SHALL proveer una vista Angular en la ruta `/admin/dashboard` accesible para ADMIN y SUPER_ADMIN con las siguientes secciones: (1) tarjetas KPI (ingresos del mes, cuotas recaudadas, nº morosos, % ocupación), (2) gráfica de barras de ingresos de alquiler por mes (últimos 6 meses), (3) gráfica de tarta de distribución de estados de pago de comunidad (PENDIENTE / PAGADA / MOROSO), (4) gráfica de tarta de ocupación de plazas por estado, (5) tabla resumen de los últimos 5 turnos cerrados. Las gráficas se renderizan con Chart.js via ng2-charts.
+El sistema SHALL proveer una vista Angular en la ruta `/admin/dashboard` accesible para ADMIN y SUPER_ADMIN con las siguientes secciones: (1) tarjetas KPI (ingresos del mes, cuotas recaudadas, nº morosos, % ocupación, gastos del mes, saldo del fondo), (2) gráfica de barras de ingresos de alquiler por mes (últimos 6 meses), (3) gráfica de tarta de distribución de estados de pago de comunidad (PENDIENTE / PAGADA / MOROSO), (4) gráfica de tarta de ocupación de plazas por estado, (5) tabla resumen de los últimos 5 turnos cerrados, (6) gráfica de tarta de distribución de gastos por categoría del mes actual. Las gráficas se renderizan con Chart.js via ng2-charts.
 
 #### Scenario: ADMIN accede al dashboard y ve las KPIs del mes actual
 - **WHEN** un ADMIN navega a `/admin/dashboard`

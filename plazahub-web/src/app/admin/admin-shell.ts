@@ -139,6 +139,7 @@ export class AdminShellComponent {
     { label: 'Turnos',        icon: 'schedule',            route: 'turnos'       },
     { label: 'Comunicados',   icon: 'campaign',            route: 'comunicados'  },
     { label: 'Incidencias',   icon: 'report_problem',      route: 'incidencias'  },
+    { label: 'Gastos',        icon: 'receipt_long',        route: 'gastos'       },
     { label: 'Configuración', icon: 'settings',            route: 'configuracion'},
   ];
 

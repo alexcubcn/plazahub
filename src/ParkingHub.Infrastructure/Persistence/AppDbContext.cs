@@ -43,6 +43,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AdjuntoIncidencia> AdjuntosIncidencia => Set<AdjuntoIncidencia>();
     public DbSet<ComentarioIncidencia> ComentariosIncidencia => Set<ComentarioIncidencia>();
     public DbSet<SugerenciaQueja> SugerenciasQuejas => Set<SugerenciaQueja>();
+    public DbSet<CategoriaGasto> CategoriasGasto => Set<CategoriaGasto>();
+    public DbSet<GastoComunidad> GastosComunidad => Set<GastoComunidad>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

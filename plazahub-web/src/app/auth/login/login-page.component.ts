@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -52,13 +52,13 @@ import { AuthService } from '../../core/services/auth.service';
             </mat-error>
           </mat-form-field>
 
-          @if (errorMessage) {
-            <div class="error-message">{{ errorMessage }}</div>
+          @if (errorMessage()) {
+            <div class="error-message">{{ errorMessage() }}</div>
           }
 
           <button mat-flat-button color="primary" type="submit"
-                  [disabled]="form.invalid || loading">
-            @if (loading) {
+                  [disabled]="form.invalid || loading()">
+            @if (loading()) {
               <mat-spinner diameter="20" />
             } @else {
               Entrar
@@ -95,8 +95,8 @@ export class LoginPageComponent implements OnInit {
   });
 
   showPassword = false;
-  loading = false;
-  errorMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
 
   ngOnInit(): void {
     if (this.auth.isAuthenticated()) {
@@ -106,16 +106,16 @@ export class LoginPageComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.invalid) return;
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     const { email, password } = this.form.getRawValue();
     this.auth.login(email!, password!).pipe(
-      finalize(() => (this.loading = false))
+      finalize(() => this.loading.set(false))
     ).subscribe({
       next: () => this.router.navigate([this.auth.getRolePortal()]),
       error: (err) => {
-        this.errorMessage = err?.error?.error ?? 'Error al iniciar sesión.';
+        this.errorMessage.set(err?.error?.error ?? 'Error al iniciar sesión.');
       },
     });
   }

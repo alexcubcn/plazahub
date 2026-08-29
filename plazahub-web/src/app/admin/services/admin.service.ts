@@ -8,6 +8,8 @@ export interface ParkingActual {
   slug: string;
   modulosActivos: string[];
   plantas: number[];
+  alturaMaximaMetros: number | null;
+  anchoMaximoMetros: number | null;
 }
 
 export interface PropietarioAdmin {
@@ -82,6 +84,29 @@ export interface ComunicadoAdmin {
   leido: boolean;
 }
 
+export interface CategoriaGasto {
+  id: string;
+  nombre: string;
+  descripcion?: string;
+  activa: boolean;
+  createdAt: string;
+}
+
+export interface GastoComunidad {
+  id: string;
+  categoriaId: string;
+  categoriaNombre: string;
+  importe: number;
+  fecha: string;
+  descripcion: string;
+  proveedor?: string;
+  esRecurrente: boolean;
+  documentoUrl?: string;
+  creadoPorId?: string;
+  creadoPorNombre?: string;
+  createdAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly http = inject(HttpClient);
@@ -89,6 +114,12 @@ export class AdminService {
   getParkingActual(): Observable<ParkingActual> {
     return this.http
       .get<{ data: ParkingActual }>('/api/v1/parkings/current')
+      .pipe(map(r => r.data));
+  }
+
+  updateParkingFisica(req: { alturaMaximaMetros?: number | null; anchoMaximoMetros?: number | null; plantas?: number[] }): Observable<ParkingActual> {
+    return this.http
+      .patch<{ data: ParkingActual }>('/api/v1/parkings/current', req)
       .pipe(map(r => r.data));
   }
 
@@ -148,5 +179,65 @@ export class AdminService {
 
   crearComunicado(req: { titulo: string; cuerpo: string; tipo: string; destinatarios: string }): Observable<void> {
     return this.http.post<void>('/api/v1/comunicados', req);
+  }
+
+  // ── Categorías de gasto ─────────────────────────────────────────
+  getCategorias(): Observable<CategoriaGasto[]> {
+    return this.http
+      .get<{ data: CategoriaGasto[] }>('/api/v1/comunidad/gastos/categorias')
+      .pipe(map(r => r.data ?? []));
+  }
+
+  createCategoria(req: { nombre: string; descripcion?: string }): Observable<CategoriaGasto> {
+    return this.http
+      .post<{ data: CategoriaGasto }>('/api/v1/comunidad/gastos/categorias', req)
+      .pipe(map(r => r.data));
+  }
+
+  updateCategoria(id: string, req: { nombre?: string; descripcion?: string; activa?: boolean }): Observable<CategoriaGasto> {
+    return this.http
+      .patch<{ data: CategoriaGasto }>(`/api/v1/comunidad/gastos/categorias/${id}`, req)
+      .pipe(map(r => r.data));
+  }
+
+  // ── Gastos ──────────────────────────────────────────────────────
+  getGastos(params?: { desde?: string; hasta?: string; categoriaId?: string }): Observable<GastoComunidad[]> {
+    let p = new HttpParams();
+    if (params?.desde) p = p.set('desde', params.desde);
+    if (params?.hasta) p = p.set('hasta', params.hasta);
+    if (params?.categoriaId) p = p.set('categoriaId', params.categoriaId);
+    return this.http
+      .get<{ data: GastoComunidad[] }>('/api/v1/comunidad/gastos', { params: p })
+      .pipe(map(r => r.data ?? []));
+  }
+
+  createGasto(req: {
+    categoriaId: string; importe: number; fecha: string;
+    descripcion: string; proveedor?: string; esRecurrente: boolean; documentoUrl?: string;
+  }): Observable<GastoComunidad> {
+    return this.http
+      .post<{ data: GastoComunidad }>('/api/v1/comunidad/gastos', req)
+      .pipe(map(r => r.data));
+  }
+
+  updateGasto(id: string, req: {
+    categoriaId?: string; importe?: number; fecha?: string;
+    descripcion?: string; proveedor?: string; esRecurrente?: boolean;
+  }): Observable<GastoComunidad> {
+    return this.http
+      .patch<{ data: GastoComunidad }>(`/api/v1/comunidad/gastos/${id}`, req)
+      .pipe(map(r => r.data));
+  }
+
+  deleteGasto(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/v1/comunidad/gastos/${id}`);
+  }
+
+  exportarGastos(params?: { desde?: string; hasta?: string; categoriaId?: string }): Observable<Blob> {
+    let p = new HttpParams();
+    if (params?.desde) p = p.set('desde', params.desde);
+    if (params?.hasta) p = p.set('hasta', params.hasta);
+    if (params?.categoriaId) p = p.set('categoriaId', params.categoriaId);
+    return this.http.get('/api/v1/comunidad/gastos/export', { params: p, responseType: 'blob' });
   }
 }

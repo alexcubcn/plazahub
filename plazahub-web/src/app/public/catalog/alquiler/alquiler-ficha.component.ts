@@ -40,6 +40,20 @@ import { MatCardModule } from '@angular/material/card';
           @if (spot.descripcion) {
             <p>{{ spot.descripcion }}</p>
           }
+          @if (parkingInfo?.alturaMaximaMetros != null || parkingInfo?.anchoMaximoMetros != null) {
+            <div class="parking-restrictions">
+              <span class="material-icons restrict-icon">straighten</span>
+              <span>Acceso:
+                @if (parkingInfo?.alturaMaximaMetros != null) {
+                  altura máx. <strong>{{ parkingInfo!.alturaMaximaMetros }} m</strong>
+                }
+                @if (parkingInfo?.alturaMaximaMetros != null && parkingInfo?.anchoMaximoMetros != null) { · }
+                @if (parkingInfo?.anchoMaximoMetros != null) {
+                  ancho máx. <strong>{{ parkingInfo!.anchoMaximoMetros }} m</strong>
+                }
+              </span>
+            </div>
+          }
         </div>
         <mat-divider class="divider" />
         <mat-card class="formulario-placeholder">
@@ -61,6 +75,8 @@ import { MatCardModule } from '@angular/material/card';
     .divider { margin: 16px 0; }
     .formulario-placeholder { background: #f9fbe7; }
     .proximamente { color: #757575; font-style: italic; }
+    .parking-restrictions { display: inline-flex; align-items: center; gap: 6px; background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 6px 12px; font-size: 0.88rem; color: #795548; margin-top: 8px; }
+    .restrict-icon { font-size: 1rem; color: #f57c00; }
   `]
 })
 export class AlquilerFichaComponent implements OnInit {
@@ -73,6 +89,7 @@ export class AlquilerFichaComponent implements OnInit {
   spot?: Spot;
   loading = true;
   error = false;
+  parkingInfo = this.parking.info;
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;

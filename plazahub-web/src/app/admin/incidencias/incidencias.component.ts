@@ -17,6 +17,7 @@ import { finalize } from 'rxjs';
 interface IncidenciaAdmin {
   id: string;
   titulo: string;
+  descripcion: string;
   categoria: string;
   urgencia: string;
   estado: string;

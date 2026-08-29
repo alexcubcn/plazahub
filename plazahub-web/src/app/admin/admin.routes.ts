@@ -44,6 +44,10 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./incidencias/incidencias.component').then(m => m.IncidenciasAdminComponent),
   },
   {
+    path: 'gastos',
+    loadComponent: () => import('./gastos/gastos.component').then(m => m.GastosAdminComponent),
+  },
+  {
     path: 'configuracion',
     loadComponent: () => import('./configuracion/configuracion.component').then(m => m.ConfiguracionAdminComponent),
   },

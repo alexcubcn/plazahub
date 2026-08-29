@@ -14,4 +14,6 @@ public class Parking : AuditableEntity
     public string? AdminId { get; set; }
     public string Estado { get; set; } = "ACTIVO";
     public List<int> Plantas { get; set; } = [];
+    public decimal? AlturaMaximaMetros { get; set; }
+    public decimal? AnchoMaximoMetros { get; set; }
 }

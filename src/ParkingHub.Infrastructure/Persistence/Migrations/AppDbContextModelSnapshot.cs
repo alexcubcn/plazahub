@@ -313,6 +313,42 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.ToTable("asistencias_reunion", (string)null);
                 });
 
+            modelBuilder.Entity("ParkingHub.Domain.Community.CategoriaGasto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId", "Nombre")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CategoriaGasto_ParkingId_Nombre");
+
+                    b.ToTable("CategoriaGasto", (string)null);
+                });
+
             modelBuilder.Entity("ParkingHub.Domain.Community.ComentarioIncidencia", b =>
                 {
                     b.Property<Guid>("Id")
@@ -572,6 +608,64 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.HasIndex("ParkingId");
 
                     b.ToTable("documentos_comunidad", (string)null);
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Community.GastoComunidad", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoriaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreadoPorId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("DocumentoUrl")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("EsRecurrente")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Importe")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Proveedor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId")
+                        .HasDatabaseName("IX_GastoComunidad_CategoriaId");
+
+                    b.HasIndex("CreadoPorId");
+
+                    b.HasIndex("ParkingId")
+                        .HasDatabaseName("IX_GastoComunidad_ParkingId");
+
+                    b.ToTable("GastoComunidad", (string)null);
                 });
 
             modelBuilder.Entity("ParkingHub.Domain.Community.Incidencia", b =>
@@ -964,6 +1058,14 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.Property<string>("AdminId")
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
+
+                    b.Property<decimal?>("AlturaMaximaMetros")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)");
+
+                    b.Property<decimal?>("AnchoMaximoMetros")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1769,6 +1871,15 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.Navigation("Reunion");
                 });
 
+            modelBuilder.Entity("ParkingHub.Domain.Community.CategoriaGasto", b =>
+                {
+                    b.HasOne("ParkingHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ParkingHub.Domain.Community.ComentarioIncidencia", b =>
                 {
                     b.HasOne("ParkingHub.Domain.Community.Incidencia", "Incidencia")
@@ -1796,6 +1907,28 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ParkingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Community.GastoComunidad", b =>
+                {
+                    b.HasOne("ParkingHub.Domain.Community.CategoriaGasto", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ParkingHub.Infrastructure.Auth.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreadoPorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ParkingHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("ParkingHub.Domain.Community.Incidencia", b =>

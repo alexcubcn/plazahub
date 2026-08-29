@@ -7,6 +7,8 @@ export interface ParkingInfo {
   slug: string;
   modulosActivos: string[];
   plantas: number[];
+  alturaMaximaMetros: number | null;
+  anchoMaximoMetros: number | null;
 }
 
 @Injectable({ providedIn: 'root' })

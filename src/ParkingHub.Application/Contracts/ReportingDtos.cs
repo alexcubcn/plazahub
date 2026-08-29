@@ -9,7 +9,9 @@ public record ResumenFinancieroResponse(
     string? IbanComunidad,
     int PagosComunidadPendientes,
     int PagosComunidadPagados,
-    int PagosComunidadMorosos
+    int PagosComunidadMorosos,
+    decimal TotalGastosMesActual,
+    decimal SaldoFondoMesActual
 );
 
 public record TurnoResumenResponse(

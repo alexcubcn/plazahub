@@ -10,9 +10,11 @@ import { MatIconModule } from '@angular/material/icon';
 import {
   ReportingService,
   ResumenFinanciero,
+  ResumenGastos,
   OcupacionPlazas,
   TurnoResumen,
 } from '../services/reporting.service';
+import { AdminService } from '../services/admin.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -66,6 +68,21 @@ import {
               <div class="kpi-sub">{{ ocupacion()?.alquiladas }}/{{ ocupacion()?.total }} plazas</div>
             </mat-card-content>
           </mat-card>
+          <mat-card>
+            <mat-card-content>
+              <div class="kpi-label">Gastos del mes</div>
+              <div class="kpi-value">{{ financiero()?.totalGastosMesActual | currency:'EUR':'symbol':'1.2-2':'es' }}</div>
+            </mat-card-content>
+          </mat-card>
+          <mat-card [class.kpi-saldo-negativo]="(financiero()?.saldoFondoMesActual ?? 0) < 0">
+            <mat-card-content>
+              <div class="kpi-label">Saldo del fondo (mes)</div>
+              <div class="kpi-value" [class.kpi-alert]="(financiero()?.saldoFondoMesActual ?? 0) < 0">
+                {{ financiero()?.saldoFondoMesActual | currency:'EUR':'symbol':'1.2-2':'es' }}
+              </div>
+              <div class="kpi-sub">Cuotas − gastos</div>
+            </mat-card-content>
+          </mat-card>
         </div>
 
         <!-- Gráficas -->
@@ -103,6 +120,22 @@ import {
                 type="doughnut"
                 aria-label="Gráfica de ocupación de plazas por estado">
               </canvas>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card>
+            <mat-card-header><mat-card-title>Gastos por categoría (mes)</mat-card-title></mat-card-header>
+            <mat-card-content>
+              @if (resumenGastos()?.porCategoria?.length) {
+                <canvas baseChart
+                  [data]="gastosChartData"
+                  [options]="doughnutOptions"
+                  type="doughnut"
+                  aria-label="Gráfica de distribución de gastos por categoría del mes actual">
+                </canvas>
+              } @else {
+                <p class="empty-turnos">Sin gastos registrados este mes.</p>
+              }
             </mat-card-content>
           </mat-card>
         </div>
@@ -162,6 +195,9 @@ import {
             <button mat-stroked-button (click)="descargar('turnos/export', 'turnos.xlsx')">
               <mat-icon>download</mat-icon> Turnos gestor
             </button>
+            <button mat-stroked-button (click)="exportarGastos()">
+              <mat-icon>download</mat-icon> Gastos comunidad
+            </button>
           </mat-card-content>
         </mat-card>
 
@@ -183,6 +219,7 @@ import {
     .empty-turnos { color: var(--mat-sys-on-surface-variant, #666); padding: 16px 0; margin: 0; }
     .exports-card { margin-bottom: 24px; }
     .exports-grid { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 8px; }
+    .kpi-saldo-negativo { border-left: 3px solid var(--mat-sys-error, #c62828); }
     canvas { max-height: 250px; }
     @media (max-width: 768px) {
       .dashboard-container { padding: 16px; }
@@ -192,17 +229,20 @@ import {
 })
 export class DashboardComponent implements OnInit {
   private readonly reporting = inject(ReportingService);
+  private readonly adminService = inject(AdminService);
 
   cargando = signal(true);
   financiero = signal<ResumenFinanciero | null>(null);
   ocupacion = signal<OcupacionPlazas | null>(null);
   turnos = signal<TurnoResumen[]>([]);
+  resumenGastos = signal<ResumenGastos | null>(null);
 
   readonly turnoColumns = ['gestor', 'apertura', 'cierre', 'cobrado', 'entregado', 'caja'];
 
   ingresosChartData: ChartData<'bar'> = { labels: [], datasets: [] };
   pagosChartData: ChartData<'doughnut'> = { labels: ['Pendiente', 'Pagada', 'Moroso'], datasets: [] };
   ocupacionChartData: ChartData<'doughnut'> = { labels: ['Disponible', 'Alquilada', 'En venta', 'Uso propio', 'Mantenimiento'], datasets: [] };
+  gastosChartData: ChartData<'doughnut'> = { labels: [], datasets: [] };
 
   barChartOptions: ChartOptions<'bar'> = {
     responsive: true,
@@ -217,16 +257,28 @@ export class DashboardComponent implements OnInit {
 
   async ngOnInit() {
     try {
-      const [fin, ocup, series, ultimosTurnos] = await Promise.all([
+      const [fin, ocup, series, ultimosTurnos, gastosResumen] = await Promise.all([
         this.reporting.getResumenFinanciero(),
         this.reporting.getOcupacion(),
         this.reporting.getSeries('INGRESOS_ALQUILER', 6),
         this.reporting.getUltimosTurnos(),
+        this.reporting.getResumenGastos().catch(() => null),
       ]);
 
       this.financiero.set(fin);
       this.ocupacion.set(ocup);
       this.turnos.set(ultimosTurnos);
+      if (gastosResumen) {
+        this.resumenGastos.set(gastosResumen);
+        const gastoColors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+        this.gastosChartData = {
+          labels: gastosResumen.porCategoria.map(g => `${g.nombre} (${g.porcentaje}%)`),
+          datasets: [{
+            data: gastosResumen.porCategoria.map(g => g.total),
+            backgroundColor: gastoColors.slice(0, gastosResumen.porCategoria.length),
+          }],
+        };
+      }
 
       this.ingresosChartData = {
         labels: series.puntos.map(p => p.periodo),
@@ -259,5 +311,16 @@ export class DashboardComponent implements OnInit {
 
   descargar(endpoint: string, filename: string) {
     this.reporting.downloadExcel(endpoint, filename);
+  }
+
+  exportarGastos() {
+    this.adminService.exportarGastos().subscribe(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gastos-${new Date().toISOString().split('T')[0]}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
   }
 }
