@@ -27,5 +27,8 @@ public class ParkingConfiguration : IEntityTypeConfiguration<Parking>
             .HasDefaultValueSql("'[]'::jsonb");
         builder.Property(x => x.AlturaMaximaMetros).HasPrecision(4, 2);
         builder.Property(x => x.AnchoMaximoMetros).HasPrecision(4, 2);
+        builder.Property(x => x.PrefijoPlaza).HasMaxLength(10);
+        builder.Property(x => x.SeparadorPlaza).HasMaxLength(2);
+        builder.Property(x => x.DigitosPlaza).HasDefaultValue(0);
     }
 }

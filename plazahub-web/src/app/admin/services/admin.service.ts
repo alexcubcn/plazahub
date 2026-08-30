@@ -10,6 +10,9 @@ export interface ParkingActual {
   plantas: number[];
   alturaMaximaMetros: number | null;
   anchoMaximoMetros: number | null;
+  prefijoPlaza: string | null;
+  separadorPlaza: string | null;
+  digitosPlaza: number;
 }
 
 export interface PropietarioAdmin {
@@ -117,9 +120,30 @@ export class AdminService {
       .pipe(map(r => r.data));
   }
 
-  updateParkingFisica(req: { alturaMaximaMetros?: number | null; anchoMaximoMetros?: number | null; plantas?: number[] }): Observable<ParkingActual> {
+  updateParkingFisica(req: {
+    alturaMaximaMetros?: number | null;
+    anchoMaximoMetros?: number | null;
+    plantas?: number[];
+    prefijoPlaza?: string | null;
+    separadorPlaza?: string | null;
+    digitosPlaza?: number | null;
+  }): Observable<ParkingActual> {
     return this.http
       .patch<{ data: ParkingActual }>('/api/v1/parkings/current', req)
+      .pipe(map(r => r.data));
+  }
+
+  previewBulk(desde: number, hasta: number, planta?: number): Observable<{ numerosACrear: string[]; colisiones: string[] }> {
+    let params = new HttpParams().set('desde', desde).set('hasta', hasta);
+    if (planta != null) params = params.set('planta', planta);
+    return this.http
+      .get<{ data: { numerosACrear: string[]; colisiones: string[] } }>('/api/v1/spots/bulk/preview', { params })
+      .pipe(map(r => r.data));
+  }
+
+  crearBulk(desde: number, hasta: number, planta?: number): Observable<{ creadas: number; saltadas: number }> {
+    return this.http
+      .post<{ data: { creadas: number; saltadas: number } }>('/api/v1/spots/bulk', { desde, hasta, planta })
       .pipe(map(r => r.data));
   }
 

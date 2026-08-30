@@ -9,13 +9,13 @@ public class PlazaParking : AuditableEntity
     public PlazaParking(Guid id) => Id = id;
 
     public Guid ParkingId { get; set; }
-    public Guid PropietarioId { get; set; }
+    public Guid? PropietarioId { get; set; }
     public string NumeroPlaza { get; set; } = string.Empty;
     public string Estado { get; set; } = EstadoPlaza.Disponible;
     public bool FlexHabilitada { get; set; } = false;
     public bool DelegadaAGestor { get; set; } = false;
 
-    public PropietarioProfile Propietario { get; set; } = null!;
+    public PropietarioProfile? Propietario { get; set; }
     public CaracteristicasPlaza? Caracteristicas { get; set; }
     public ICollection<FotoPlaza> Fotos { get; set; } = [];
     public ICollection<AnuncioVenta> AnunciosVenta { get; set; } = [];

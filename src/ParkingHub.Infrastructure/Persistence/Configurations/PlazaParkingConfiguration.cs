@@ -19,6 +19,7 @@ public class PlazaParkingConfiguration : IEntityTypeConfiguration<PlazaParking>
         builder.HasOne(x => x.Propietario)
             .WithMany(p => p.Plazas)
             .HasForeignKey(x => x.PropietarioId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Caracteristicas)

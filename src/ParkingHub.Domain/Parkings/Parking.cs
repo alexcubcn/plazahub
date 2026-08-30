@@ -16,4 +16,7 @@ public class Parking : AuditableEntity
     public List<int> Plantas { get; set; } = [];
     public decimal? AlturaMaximaMetros { get; set; }
     public decimal? AnchoMaximoMetros { get; set; }
+    public string? PrefijoPlaza { get; set; }
+    public string? SeparadorPlaza { get; set; }
+    public int DigitosPlaza { get; set; } = 0;
 }

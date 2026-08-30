@@ -55,7 +55,8 @@ public partial class ParkingsController(
 
         return Ok(ApiResponse<ParkingCurrentResponse>.Ok(
             new ParkingCurrentResponse(parking.Id, parking.Slug, modulos.ToArray(), parking.Plantas.ToArray(),
-                parking.AlturaMaximaMetros, parking.AnchoMaximoMetros)));
+                parking.AlturaMaximaMetros, parking.AnchoMaximoMetros,
+                parking.PrefijoPlaza, parking.SeparadorPlaza, parking.DigitosPlaza)));
     }
 
     // PATCH /api/v1/parkings/current  [ADMIN]
@@ -75,6 +76,9 @@ public partial class ParkingsController(
         if (request.AlturaMaximaMetros.HasValue) parking.AlturaMaximaMetros = request.AlturaMaximaMetros;
         if (request.AnchoMaximoMetros.HasValue) parking.AnchoMaximoMetros = request.AnchoMaximoMetros;
         if (request.Plantas is not null && request.Plantas.Count > 0) parking.Plantas = request.Plantas;
+        if (request.PrefijoPlaza is not null) parking.PrefijoPlaza = request.PrefijoPlaza == "" ? null : request.PrefijoPlaza;
+        if (request.SeparadorPlaza is not null) parking.SeparadorPlaza = request.SeparadorPlaza == "" ? null : request.SeparadorPlaza;
+        if (request.DigitosPlaza.HasValue) parking.DigitosPlaza = request.DigitosPlaza.Value;
 
         await dbContext.SaveChangesAsync(ct);
         cache.Remove($"parking_slug_{parking.Slug}");
@@ -86,7 +90,8 @@ public partial class ParkingsController(
 
         return Ok(ApiResponse<ParkingCurrentResponse>.Ok(
             new ParkingCurrentResponse(parking.Id, parking.Slug, modulos.ToArray(), parking.Plantas.ToArray(),
-                parking.AlturaMaximaMetros, parking.AnchoMaximoMetros)));
+                parking.AlturaMaximaMetros, parking.AnchoMaximoMetros,
+                parking.PrefijoPlaza, parking.SeparadorPlaza, parking.DigitosPlaza)));
     }
 
     // POST /api/v1/parkings

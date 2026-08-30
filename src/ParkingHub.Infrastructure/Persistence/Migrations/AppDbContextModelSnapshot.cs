@@ -1073,6 +1073,11 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
+                    b.Property<int>("DigitosPlaza")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("DominioCustom")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
@@ -1094,6 +1099,14 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("jsonb")
                         .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<string>("PrefijoPlaza")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("SeparadorPlaza")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -1502,7 +1515,7 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ParkingId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("PropietarioId")
+                    b.Property<Guid?>("PropietarioId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -2094,8 +2107,7 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.HasOne("ParkingHub.Domain.Spots.PropietarioProfile", "Propietario")
                         .WithMany("Plazas")
                         .HasForeignKey("PropietarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Propietario");
                 });

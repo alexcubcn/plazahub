@@ -134,7 +134,7 @@ public class SpotsController(
         var result = spots.Select(s =>
         {
             inquilinosPorPlaza.TryGetValue(s.Id, out var inq);
-            return MapToSummary(s, s.Propietario.NombreCompleto, inq?.InquilinoId, inq?.NombreInquilino);
+            return MapToSummary(s, s.Propietario?.NombreCompleto ?? "Sin propietario", inq?.InquilinoId, inq?.NombreInquilino);
         }).ToList();
 
         return Ok(ApiResponse<List<SpotSummaryResponse>>.Ok(result));
@@ -321,7 +321,7 @@ public class SpotsController(
         spot.Estado = nuevoEstado;
         await dbContext.SaveChangesAsync(ct);
 
-        return Ok(ApiResponse<SpotSummaryResponse>.Ok(MapToSummary(spot, spot.Propietario.NombreCompleto)));
+        return Ok(ApiResponse<SpotSummaryResponse>.Ok(MapToSummary(spot, spot.Propietario?.NombreCompleto ?? "Sin propietario")));
     }
 
     // PATCH /api/v1/spots/{id}/delegacion
@@ -345,7 +345,7 @@ public class SpotsController(
         spot.DelegadaAGestor = request.DelegadaAGestor;
         await dbContext.SaveChangesAsync(ct);
 
-        return Ok(ApiResponse<SpotSummaryResponse>.Ok(MapToSummary(spot, spot.Propietario.NombreCompleto)));
+        return Ok(ApiResponse<SpotSummaryResponse>.Ok(MapToSummary(spot, spot.Propietario?.NombreCompleto ?? "Sin propietario")));
     }
 
     // PUT /api/v1/spots/{id}/caracteristicas
@@ -788,6 +788,103 @@ public class SpotsController(
             anuncio?.Id);
     }
 
+    // GET /api/v1/spots/bulk/preview?desde&hasta&planta  [ADMIN]
+    [HttpGet("bulk/preview")]
+    [Authorize(Roles = "ADMIN")]
+    [ProducesResponseType(typeof(ApiResponse<BulkPreviewResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> PreviewBulk(
+        [FromQuery] int desde,
+        [FromQuery] int hasta,
+        [FromQuery] int? planta,
+        CancellationToken ct)
+    {
+        var parkingId = parkingContext.ParkingId;
+        if (parkingId is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        if (desde < 1 || hasta < desde)
+            return UnprocessableEntity(ApiResponse.Fail("El rango debe ser válido (desde ≥ 1, hasta ≥ desde)."));
+        if (hasta - desde + 1 > 500)
+            return UnprocessableEntity(ApiResponse.Fail("El rango no puede superar 500 plazas."));
+
+        var parking = await dbContext.Parkings.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == parkingId.Value, ct);
+        if (parking is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var numerosGenerados = Enumerable.Range(desde, hasta - desde + 1)
+            .Select(n => FormatearNumeroPlaza(n, parking))
+            .ToList();
+
+        var existentes = await dbContext.PlazasParking.AsNoTracking()
+            .Where(s => s.ParkingId == parkingId.Value && numerosGenerados.Contains(s.NumeroPlaza))
+            .Select(s => s.NumeroPlaza)
+            .ToListAsync(ct);
+
+        var colisiones = existentes.ToHashSet();
+        var aCrear = numerosGenerados.Where(n => !colisiones.Contains(n)).ToList();
+
+        return Ok(ApiResponse<BulkPreviewResponse>.Ok(new BulkPreviewResponse(aCrear, existentes)));
+    }
+
+    // POST /api/v1/spots/bulk  [ADMIN]
+    [HttpPost("bulk")]
+    [Authorize(Roles = "ADMIN")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> CreateBulk(
+        [FromBody] BulkCreateRequest request,
+        CancellationToken ct)
+    {
+        var parkingId = parkingContext.ParkingId;
+        if (parkingId is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        if (request.Desde < 1 || request.Hasta < request.Desde)
+            return UnprocessableEntity(ApiResponse.Fail("El rango debe ser válido (desde ≥ 1, hasta ≥ desde)."));
+        if (request.Hasta - request.Desde + 1 > 500)
+            return UnprocessableEntity(ApiResponse.Fail("El rango no puede superar 500 plazas."));
+
+        var parking = await dbContext.Parkings.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == parkingId.Value, ct);
+        if (parking is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
+
+        var numerosGenerados = Enumerable.Range(request.Desde, request.Hasta - request.Desde + 1)
+            .Select(n => FormatearNumeroPlaza(n, parking))
+            .ToList();
+
+        var existentesLista = await dbContext.PlazasParking.AsNoTracking()
+            .Where(s => s.ParkingId == parkingId.Value && numerosGenerados.Contains(s.NumeroPlaza))
+            .Select(s => s.NumeroPlaza)
+            .ToListAsync(ct);
+        var existentes = existentesLista.ToHashSet();
+
+        var nuevas = numerosGenerados.Where(n => !existentes.Contains(n)).ToList();
+
+        foreach (var numero in nuevas)
+        {
+            var plaza = new PlazaParking(Guid.NewGuid())
+            {
+                ParkingId = parkingId.Value,
+                NumeroPlaza = numero,
+                Estado = EstadoPlaza.Disponible,
+                FlexHabilitada = false,
+                DelegadaAGestor = false
+            };
+            if (request.Planta.HasValue)
+            {
+                plaza.Caracteristicas = new CaracteristicasPlaza(Guid.NewGuid())
+                {
+                    PlazaId = plaza.Id,
+                    Planta = request.Planta.Value
+                };
+            }
+            dbContext.PlazasParking.Add(plaza);
+        }
+
+        await dbContext.SaveChangesAsync(ct);
+
+        return Ok(ApiResponse<object>.Ok(new { creadas = nuevas.Count, saltadas = existentes.Count }));
+    }
+
     private static SpotSummaryResponse MapToSummary(PlazaParking s, string nombrePropietario, string? inquilinoId = null, string? nombreInquilino = null) =>
         new(s.Id, s.NumeroPlaza, s.Estado, s.FlexHabilitada, s.DelegadaAGestor,
             s.PropietarioId, nombrePropietario, s.CreatedAt, inquilinoId, nombreInquilino);
@@ -810,4 +907,14 @@ public class SpotsController(
     private static AnuncioVentaResponse MapAnuncio(AnuncioVenta a) =>
         new(a.Id, a.PlazaId, a.PrecioVenta, a.VisibilidadPrecio, a.DescripcionVenta,
             a.Estado, a.CreatedAt, a.UpdatedAt);
+
+    internal static string FormatearNumeroPlaza(int numero, ParkingHub.Domain.Parkings.Parking parking)
+    {
+        var prefijo = parking.PrefijoPlaza ?? "";
+        var sep = parking.SeparadorPlaza ?? "";
+        var numStr = parking.DigitosPlaza > 0
+            ? numero.ToString().PadLeft(parking.DigitosPlaza, '0')
+            : numero.ToString();
+        return prefijo == "" ? numStr : $"{prefijo}{sep}{numStr}";
+    }
 }

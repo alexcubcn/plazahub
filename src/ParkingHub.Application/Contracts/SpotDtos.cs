@@ -45,10 +45,21 @@ public record AssignOwnerRequest(
     [Required] Guid PropietarioId
 );
 
+public record BulkPreviewResponse(
+    List<string> NumerosACrear,
+    List<string> Colisiones
+);
+
+public record BulkCreateRequest(
+    [Required, Range(1, 10000)] int Desde,
+    [Required, Range(1, 10000)] int Hasta,
+    int? Planta
+);
+
 public record SpotResponse(
     Guid Id,
     Guid ParkingId,
-    Guid PropietarioId,
+    Guid? PropietarioId,
     string NombrePropietario,
     string NumeroPlaza,
     string Estado,
@@ -66,7 +77,7 @@ public record SpotSummaryResponse(
     string Estado,
     bool FlexHabilitada,
     bool DelegadaAGestor,
-    Guid PropietarioId,
+    Guid? PropietarioId,
     string NombrePropietario,
     DateTime CreatedAt,
     string? InquilinoId = null,

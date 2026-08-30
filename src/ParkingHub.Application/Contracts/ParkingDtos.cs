@@ -30,11 +30,17 @@ public record ParkingCurrentResponse(
     string[] ModulosActivos,
     int[] Plantas,
     decimal? AlturaMaximaMetros,
-    decimal? AnchoMaximoMetros
+    decimal? AnchoMaximoMetros,
+    string? PrefijoPlaza,
+    string? SeparadorPlaza,
+    int DigitosPlaza
 );
 
 public record UpdateParkingFisicaRequest(
     decimal? AlturaMaximaMetros,
     decimal? AnchoMaximoMetros,
-    List<int>? Plantas
+    List<int>? Plantas,
+    string? PrefijoPlaza,
+    string? SeparadorPlaza,
+    int? DigitosPlaza
 );

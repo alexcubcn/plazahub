@@ -95,9 +95,13 @@ const ESTADO_LABELS: Record<string, string> = {
               </div>
               <p class="plaza-propietario">
                 <mat-icon class="inline-icon">person</mat-icon>
-                <a [routerLink]="['/admin/propietarios', plaza.propietarioId]" class="link-propietario">
-                  {{ plaza.nombrePropietario }}
-                </a>
+                @if (plaza.propietarioId && plaza.nombrePropietario) {
+                  <a [routerLink]="['/admin/propietarios', plaza.propietarioId]" class="link-propietario">
+                    {{ plaza.nombrePropietario }}
+                  </a>
+                } @else {
+                  <span class="sin-propietario">Sin propietario</span>
+                }
               </p>
               @if (plaza.estado === 'ALQUILADA' && plaza.nombreInquilino) {
                 <p class="plaza-inquilino">
@@ -160,6 +164,7 @@ const ESTADO_LABELS: Record<string, string> = {
 
     .link-propietario { color: var(--ph-gray-700); text-decoration: none; cursor: pointer; }
     .link-propietario:hover { color: var(--ph-primary); text-decoration: underline; }
+    .sin-propietario { color: var(--ph-gray-400); font-style: italic; }
     .link-inquilino { color: var(--ph-gray-500); text-decoration: none; cursor: pointer; }
     .link-inquilino:hover { color: var(--ph-primary); text-decoration: underline; }
 
