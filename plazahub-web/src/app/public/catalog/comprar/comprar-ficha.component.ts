@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { catchError, of } from 'rxjs';
@@ -122,7 +122,7 @@ import { MatInputModule } from '@angular/material/input';
   styles: [`
     .spinner-wrapper, .error-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px; gap: 16px; text-align: center; }
     .error-state .material-icons { font-size: 64px; color: #bdbdbd; }
-    .ficha { max-width: 720px; }
+    .ficha { max-width: 720px; margin: 0 auto; }
     .back-link { margin-bottom: 16px; display: inline-flex; }
     .detalle { margin: 16px 0; }
     .detalle h1 { margin-top: 0; }
@@ -133,6 +133,8 @@ import { MatInputModule } from '@angular/material/input';
     .exito { display: flex; align-items: center; gap: 12px; color: #2e7d32; padding: 16px 0; }
     .exito .material-icons { font-size: 36px; }
     .submit-error { color: #c62828; font-size: 0.9rem; }
+    button[type="submit"] { color: white !important; }
+    button[type="submit"]:disabled { color: rgba(255,255,255,0.75) !important; }
     .parking-restrictions { display: inline-flex; align-items: center; gap: 6px; background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 6px 12px; font-size: 0.88rem; color: #795548; margin-top: 8px; }
     .restrict-icon { font-size: 1rem; color: #f57c00; }
   `]
@@ -144,6 +146,8 @@ export class ComprarFichaComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+
+  private readonly cdr = inject(ChangeDetectorRef);
 
   spot?: Spot;
   loading = true;
@@ -163,10 +167,11 @@ export class ComprarFichaComponent implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
     this.spotService.getSpot(id).pipe(catchError(() => of(null))).subscribe(spot => {
-      if (!spot || spot.estado !== 'EN_VENTA') { this.error = true; this.loading = false; return; }
+      if (!spot || spot.estado !== 'EN_VENTA') { this.error = true; this.loading = false; this.cdr.detectChanges(); return; }
       this.spot = spot;
       this.loading = false;
-      const parkingName = this.parking.info?.slug ?? 'ParkingHub';
+      this.cdr.detectChanges();
+      const parkingName = this.parking.info?.slug ?? 'Aparkio';
       this.title.setTitle(`Plaza ${spot.numero} en venta — ${parkingName}`);
       this.meta.updateTag({ property: 'og:title', content: `Plaza ${spot.numero} en venta — ${parkingName}` });
       this.meta.updateTag({ property: 'og:description', content: `Plaza de parking en venta. Planta ${spot.planta}.` });
@@ -183,8 +188,8 @@ export class ComprarFichaComponent implements OnInit {
     this.spotService.enviarContactoInteres(this.spot.anuncioId, {
       nombre: nombre!, email: email!, telefono: telefono!, mensaje: mensaje ?? undefined
     }).subscribe({
-      next: () => { this.enviado = true; this.enviando = false; },
-      error: () => { this.submitError = true; this.enviando = false; }
+      next: () => { this.enviado = true; this.enviando = false; this.cdr.detectChanges(); },
+      error: () => { this.submitError = true; this.enviando = false; this.cdr.detectChanges(); }
     });
   }
 

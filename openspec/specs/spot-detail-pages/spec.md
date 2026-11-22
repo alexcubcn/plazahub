@@ -10,12 +10,16 @@ Páginas de detalle del catálogo público: ficha de plaza en alquiler con formu
 
 ### Requirement: Ficha de detalle de plaza en alquiler
 
-El sistema SHALL disponer de una página Angular en `/plazas/alquiler/{id}` que muestre el detalle completo de una plaza disponible. El layout SHALL seguir este orden vertical: galería de fotos (o imagen placeholder), características completas (número, planta, dimensiones, tipos vehículo, descripción), y formulario de solicitud de alquiler **placeholder** (deshabilitado con texto "Disponible próximamente — Change 7").
+El sistema SHALL disponer de una página Angular en `/plazas/alquiler/{id}` que muestre el detalle completo de una plaza disponible. El layout SHALL seguir este orden vertical: galería de fotos (o imagen placeholder), características completas (número, planta, dimensiones, tipos vehículo, descripción), y formulario funcional de solicitud de alquiler (nombre, email, teléfono, mensaje opcional).
 
 #### Scenario: Ficha de alquiler muestra datos completos de la plaza
 
 - **WHEN** el usuario accede a `/plazas/alquiler/{id}`
-- **THEN** la página muestra la galería, las características y el formulario placeholder sin errores
+- **THEN** la página muestra la galería, las características y el formulario funcional sin errores
+
+#### Scenario: Ficha muestra formulario de solicitud en lugar de placeholder
+- **WHEN** un visitante accede a la ficha de una plaza en estado `DISPONIBLE`
+- **THEN** la sección inferior muestra un formulario funcional de solicitud de alquiler (nombre, email, teléfono, mensaje opcional), no el mensaje "Próximamente"
 
 #### Scenario: Plaza no encontrada o no disponible
 

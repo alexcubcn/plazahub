@@ -224,7 +224,7 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
             </div>
             <p class="modulos-nota">
               <mat-icon class="nota-icon">info</mat-icon>
-              Para activar o desactivar módulos, contacta con el administrador de ParkingHub.
+              Para activar o desactivar módulos, contacta con el administrador de Aparkio.
             </p>
           </mat-card-content>
         </mat-card>

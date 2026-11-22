@@ -5,14 +5,14 @@ import { map } from 'rxjs/operators';
 
 export interface PlazaPropia {
   id: string;
-  numero: string;
+  numeroPlaza: string;
   planta?: number;
   estado: string;
   flexHabilitada: boolean;
   delegadaAGestor: boolean;
   largoCm?: number;
   anchoCm?: number;
-  tiposVehiculo: string[];
+  tiposVehiculo?: string[];
 }
 
 @Injectable({ providedIn: 'root' })

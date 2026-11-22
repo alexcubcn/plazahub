@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,6 +17,7 @@ import { GestorService } from '../services/gestor.service';
   imports: [
     CommonModule,
     FormsModule,
+    RouterLink,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
@@ -41,6 +43,13 @@ import { GestorService } from '../services/gestor.service';
         </mat-card-content>
       </mat-card>
     } @else {
+      @if (turnoActivo()!.sinDisponibilidadProximos7Dias) {
+        <div class="alerta-garita">
+          <mat-icon>warning_amber</mat-icon>
+          <span>No hay disponibilidad configurada en garita para los próximos 7 días. Los inquilinos no pueden marcar visitas.</span>
+          <a mat-button color="primary" routerLink="/gestor/garita">Configurar ahora</a>
+        </div>
+      }
       <mat-card class="turno-card">
         <mat-card-header>
           <mat-card-title>Turno en curso</mat-card-title>
@@ -137,6 +146,8 @@ import { GestorService } from '../services/gestor.service';
     .sin-turno-icon { font-size: 3rem; color: var(--ph-gray-400); }
     .sin-turno-titulo { font-size: 1.25rem; font-weight: 700; margin: 0; }
     .sin-turno-sub { color: var(--ph-gray-600); margin: 0; }
+
+    .alerta-garita { display: flex; align-items: center; gap: var(--ph-space-2); padding: var(--ph-space-3) var(--ph-space-4); background: #fef9c3; border: 1px solid #fde047; border-radius: var(--ph-radius-md); margin-bottom: var(--ph-space-4); font-size: 0.875rem; color: #92400e; mat-icon { color: #d97706; flex-shrink: 0; } span { flex: 1; } }
 
     .turno-card { margin-bottom: var(--ph-space-4); }
 

@@ -16,7 +16,11 @@ public class Incidencia : BaseEntity<Guid>
     public string Estado { get; set; } = EstadoIncidencia.Abierta;
     public string AutorId { get; set; } = string.Empty;
     public string? AsignadaAId { get; set; }
+    public string? Zona { get; set; }
     public DateTime CreadaEn { get; set; }
+    public string? MotivoResolucion { get; set; }
+    public DateTime? FechaResolucion { get; set; }
+    public string? CerradoPorId { get; set; }
 
     public ICollection<AdjuntoIncidencia> Adjuntos { get; set; } = new List<AdjuntoIncidencia>();
     public ICollection<ComentarioIncidencia> Comentarios { get; set; } = new List<ComentarioIncidencia>();

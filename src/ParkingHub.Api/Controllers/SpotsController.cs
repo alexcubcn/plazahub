@@ -156,6 +156,7 @@ public class SpotsController(
 
         var rawSpots = await dbContext.PlazasParking
             .AsNoTracking()
+            .Include(s => s.Caracteristicas)
             .Where(s => s.PropietarioId == propietario.Id)
             .OrderBy(s => s.NumeroPlaza)
             .ToListAsync(ct);
@@ -885,9 +886,15 @@ public class SpotsController(
         return Ok(ApiResponse<object>.Ok(new { creadas = nuevas.Count, saltadas = existentes.Count }));
     }
 
-    private static SpotSummaryResponse MapToSummary(PlazaParking s, string nombrePropietario, string? inquilinoId = null, string? nombreInquilino = null) =>
-        new(s.Id, s.NumeroPlaza, s.Estado, s.FlexHabilitada, s.DelegadaAGestor,
-            s.PropietarioId, nombrePropietario, s.CreatedAt, inquilinoId, nombreInquilino);
+    private static SpotSummaryResponse MapToSummary(PlazaParking s, string nombrePropietario, string? inquilinoId = null, string? nombreInquilino = null)
+    {
+        var tipos = s.Caracteristicas?.TiposVehiculoAceptados
+            ?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+        return new(s.Id, s.NumeroPlaza, s.Estado, s.FlexHabilitada, s.DelegadaAGestor,
+            s.PropietarioId, nombrePropietario, s.CreatedAt, inquilinoId, nombreInquilino,
+            s.Caracteristicas?.Planta, s.Caracteristicas?.LargoCm, s.Caracteristicas?.AnchoCm, tipos);
+    }
 
     private static SpotResponse MapToResponse(PlazaParking s) =>
         new(s.Id, s.ParkingId, s.PropietarioId, s.Propietario?.NombreCompleto ?? string.Empty,

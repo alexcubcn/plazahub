@@ -58,4 +58,8 @@ export const propietarioRoutes: Routes = [
     path: 'sugerencias/nueva',
     loadComponent: () => import('./sugerencias/nueva-sugerencia.component').then(m => m.NuevaSugerenciaComponent),
   },
+  {
+    path: 'solicitudes',
+    loadComponent: () => import('./solicitudes/solicitudes.component').then(m => m.SolicitudesPropietarioComponent),
+  },
 ];

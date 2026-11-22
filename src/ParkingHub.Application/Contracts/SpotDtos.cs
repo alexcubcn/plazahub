@@ -81,5 +81,9 @@ public record SpotSummaryResponse(
     string NombrePropietario,
     DateTime CreatedAt,
     string? InquilinoId = null,
-    string? NombreInquilino = null
+    string? NombreInquilino = null,
+    int? Planta = null,
+    int? LargoCm = null,
+    int? AnchoCm = null,
+    List<string>? TiposVehiculo = null
 );

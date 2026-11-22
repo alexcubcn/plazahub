@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ParkingHub.Domain.Auth;
 using ParkingHub.Domain.Community;
+using ParkingHub.Domain.Garita;
 using ParkingHub.Domain.Parkings;
 using ParkingHub.Domain.Spots;
 using ParkingHub.Infrastructure.Auth;
@@ -45,6 +46,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<SugerenciaQueja> SugerenciasQuejas => Set<SugerenciaQueja>();
     public DbSet<CategoriaGasto> CategoriasGasto => Set<CategoriaGasto>();
     public DbSet<GastoComunidad> GastosComunidad => Set<GastoComunidad>();
+    public DbSet<DiaGarita> DiasGarita => Set<DiaGarita>();
+    public DbSet<FranjaGarita> FranjasGarita => Set<FranjaGarita>();
+    public DbSet<VisitaGarita> VisitasGarita => Set<VisitaGarita>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

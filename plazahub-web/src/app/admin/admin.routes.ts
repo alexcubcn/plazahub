@@ -55,4 +55,12 @@ export const adminRoutes: Routes = [
     path: 'configuracion',
     loadComponent: () => import('./configuracion/configuracion.component').then(m => m.ConfiguracionAdminComponent),
   },
+  {
+    path: 'garita',
+    loadComponent: () => import('./garita/garita-calendario.component').then(m => m.GaritaCalendarioAdminComponent),
+  },
+  {
+    path: 'documentos',
+    loadComponent: () => import('./documentos/documentos-admin.component').then(m => m.DocumentosAdminComponent),
+  },
 ];

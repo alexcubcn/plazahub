@@ -104,7 +104,10 @@ public class TenantResolutionMiddleware(
         if (cache.TryGetValue(cacheKey, out Domain.Parkings.Parking? cached))
             return cached;
 
-        var db = context.RequestServices.GetRequiredService<AppDbContext>();
+        // Use an isolated scope so the middleware's DB query never shares the
+        // same AppDbContext instance that the downstream request handler uses.
+        await using var scope = context.RequestServices.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var parking = await db.Parkings.AsNoTracking()
             .FirstOrDefaultAsync(p => p.Slug == slug);
 

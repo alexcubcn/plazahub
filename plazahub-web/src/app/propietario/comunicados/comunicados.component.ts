@@ -25,7 +25,7 @@ import { ComunidadService, Comunicado } from '../services/comunidad.service';
       } @else {
         <mat-list class="comunicados-list">
           @for (c of comunicados(); track c.id) {
-            <a mat-list-item [routerLink]="c.id" class="comunicado-item" [class.no-leido]="!c.leido">
+            <a mat-list-item [routerLink]="c.id" class="comunicado-item ph-card-interactive" [class.no-leido]="!c.leido">
               <mat-icon matListItemIcon [class.unread-icon]="!c.leido">
                 {{ c.leido ? 'mark_email_read' : 'mark_email_unread' }}
               </mat-icon>

@@ -50,4 +50,8 @@ export const inquilinoRoutes: Routes = [
     path: 'sugerencias/nueva',
     loadComponent: () => import('./sugerencias/nueva-sugerencia.component').then(m => m.NuevaSugerenciaInquilinoComponent),
   },
+  {
+    path: 'garita',
+    loadComponent: () => import('./garita/garita-inquilino.component').then(m => m.GaritaInquilinoComponent),
+  },
 ];

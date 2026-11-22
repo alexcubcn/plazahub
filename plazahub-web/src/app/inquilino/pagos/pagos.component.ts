@@ -3,8 +3,8 @@ import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { SkeletonCardComponent } from '../../shared/skeleton-card.component';
 import { PagosService, PagoAlquiler, PagoComunidad } from '../../propietario/services/pagos.service';
 import { InquilinoService } from '../services/inquilino.service';
 
@@ -23,22 +23,22 @@ const BIZUM_METODOS = new Set(['BIZUM_PROPIETARIO', 'BIZUM_PARKING']);
 @Component({
   selector: 'app-pagos-inquilino',
   standalone: true,
-  imports: [CommonModule, DatePipe, CurrencyPipe, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSnackBarModule],
+  imports: [CommonModule, DatePipe, CurrencyPipe, MatButtonModule, MatIconModule, MatSnackBarModule, SkeletonCardComponent],
   template: `
     <div class="section">
       <h1 class="page-title">Mis pagos</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <app-skeleton-card [count]="3" />
       } @else if (pagos().length === 0) {
         <div class="empty-state">
           <mat-icon>payments</mat-icon>
           <p>No hay pagos registrados.</p>
         </div>
       } @else {
-        <div class="pagos-list">
+        <div class="pagos-list ph-list-animated">
           @for (pago of pagos(); track pago.id) {
-            <div class="pago-row">
+            <div class="pago-row ph-card-interactive">
               <div class="pago-info">
                 <div class="pago-tipo">
                   <mat-icon class="tipo-icon">{{ pago.tipo === 'ALQUILER' ? 'home' : 'apartment' }}</mat-icon>

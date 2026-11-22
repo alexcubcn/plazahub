@@ -11,6 +11,11 @@ export interface IncidenciaListItem {
   estado: string;
   creadaEn: string;
   totalAdjuntos: number;
+  reportadaPor?: string;
+  motivoResolucion?: string;
+  fechaResolucion?: string;
+  cerradoPorNombre?: string;
+  zona?: string;
 }
 
 export interface IncidenciaDetalle extends IncidenciaListItem {
@@ -24,6 +29,7 @@ export interface CrearIncidenciaRequest {
   descripcion: string;
   categoria: string;
   urgencia: string;
+  zona?: string;
 }
 
 export interface SugerenciaListItem {
@@ -62,6 +68,14 @@ export class IncidenciasPortalService {
   crearIncidencia(req: CrearIncidenciaRequest): Observable<IncidenciaListItem> {
     return this.http
       .post<{ data: IncidenciaListItem }>('/api/v1/incidencias', req)
+      .pipe(map(r => r.data));
+  }
+
+  actualizarEstado(id: string, estado: string, motivoResolucion?: string): Observable<IncidenciaListItem> {
+    const body: Record<string, string> = { estado };
+    if (motivoResolucion) body['motivoResolucion'] = motivoResolucion;
+    return this.http
+      .patch<{ data: IncidenciaListItem }>(`/api/v1/incidencias/${id}`, body)
       .pipe(map(r => r.data));
   }
 

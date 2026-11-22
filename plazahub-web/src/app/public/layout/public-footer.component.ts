@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
   template: `
     <footer>
       <div class="ph-container footer-inner">
-        <span class="brand">ParkingHub</span>
+        <span class="brand">Aparkio</span>
         <span class="copy">© {{ year }} · Gestión de plazas de parking</span>
       </div>
     </footer>

@@ -4,8 +4,8 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { IncidenciasPortalService, IncidenciaListItem } from '../services/incidencias-portal.service';
+import { SkeletonCardComponent } from '../../shared/skeleton-card.component';
 
 const URGENCIA_COLOR: Record<string, string> = {
   BAJA:    '#10b981',
@@ -24,7 +24,7 @@ const ESTADO_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-incidencias',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, MatButtonModule, MatIconModule, MatCardModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, DatePipe, MatButtonModule, MatIconModule, MatCardModule, SkeletonCardComponent],
   template: `
     <div class="section">
       <div class="header-row">
@@ -35,7 +35,7 @@ const ESTADO_LABEL: Record<string, string> = {
       </div>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <app-skeleton-card [count]="3" />
       } @else if (incidencias().length === 0) {
         <div class="empty-state">
           <mat-icon>report_problem</mat-icon>
@@ -43,9 +43,9 @@ const ESTADO_LABEL: Record<string, string> = {
           <a mat-stroked-button color="primary" routerLink="nueva">Crear primera incidencia</a>
         </div>
       } @else {
-        <div class="list">
+        <div class="list ph-list-animated">
           @for (inc of incidencias(); track inc.id) {
-            <div class="incidencia-row">
+            <div class="incidencia-row ph-card-interactive">
               <div class="urgencia-bar" [style.background]="urgenciaColor(inc.urgencia)"></div>
               <div class="inc-content">
                 <div class="inc-titulo">{{ inc.titulo }}</div>
@@ -58,6 +58,14 @@ const ESTADO_LABEL: Record<string, string> = {
                     <span class="adjuntos"><mat-icon class="adj-icon">attach_file</mat-icon>{{ inc.totalAdjuntos }}</span>
                   }
                 </div>
+                @if (inc.motivoResolucion) {
+                  <div class="resolucion-info">
+                    <mat-icon class="res-icon">check_circle</mat-icon>
+                    <span>{{ inc.motivoResolucion }}</span>
+                    @if (inc.cerradoPorNombre) { <span class="res-por">— {{ inc.cerradoPorNombre }}</span> }
+                    @if (inc.fechaResolucion) { <span class="res-fecha">{{ inc.fechaResolucion | date:'dd/MM/yyyy' }}</span> }
+                  </div>
+                }
               </div>
               <span class="estado-badge"
                 [class.estado-abierta]="inc.estado === 'ABIERTA'"
@@ -92,6 +100,10 @@ const ESTADO_LABEL: Record<string, string> = {
     .estado-progreso { background: #dbeafe; color: #1e40af; }
     .estado-resuelta { background: #d1fae5; color: #065f46; }
     .estado-cerrada { background: var(--ph-gray-100); color: var(--ph-gray-600); }
+    .resolucion-info { display: flex; align-items: center; gap: var(--ph-space-1); font-size: 0.8rem; color: var(--ph-gray-600); margin-top: 4px; flex-wrap: wrap; }
+    .res-icon { font-size: 0.9rem; width: 0.9rem; height: 0.9rem; color: #10b981; }
+    .res-por { font-style: italic; }
+    .res-fecha { color: var(--ph-gray-400); margin-left: var(--ph-space-1); }
   `],
 })
 export class IncidenciasComponent implements OnInit {

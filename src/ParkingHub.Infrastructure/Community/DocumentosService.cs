@@ -7,7 +7,10 @@ namespace ParkingHub.Infrastructure.Community;
 
 public class DocumentosService(AppDbContext db, IFileStorageService fileStorage)
 {
-    public async Task<DocumentoComunidad> CrearAsync(Guid parkingId, string subidoPorId, string nombre, string tipo, string? descripcion, Stream stream, string nombreOriginal, long tamanioBytes, string parkingSlug, CancellationToken ct)
+    public async Task<DocumentoComunidad> CrearAsync(
+        Guid parkingId, string subidoPorId, string nombre, string tipo, string? descripcion,
+        bool visibleParaInquilinos,
+        Stream stream, string nombreOriginal, long tamanioBytes, string parkingSlug, CancellationToken ct)
     {
         var ext = Path.GetExtension(nombreOriginal);
         var filename = $"{Guid.NewGuid()}{ext}";
@@ -18,7 +21,8 @@ public class DocumentosService(AppDbContext db, IFileStorageService fileStorage)
             ParkingId = parkingId,
             Nombre = nombre,
             Tipo = tipo,
-            Descripcion = descripcion
+            Descripcion = descripcion,
+            VisibleParaInquilinos = visibleParaInquilinos
         };
 
         var version = new VersionDocumento(Guid.NewGuid())
@@ -41,7 +45,22 @@ public class DocumentosService(AppDbContext db, IFileStorageService fileStorage)
         return documento;
     }
 
-    public async Task<VersionDocumento?> SubirVersionAsync(Guid documentoId, Guid parkingId, string subidoPorId, Stream stream, string nombreOriginal, long tamanioBytes, string parkingSlug, CancellationToken ct)
+    public async Task<DocumentoComunidad?> ActualizarVisibilidadAsync(
+        Guid documentoId, Guid parkingId, bool visibleParaInquilinos, CancellationToken ct)
+    {
+        var documento = await db.DocumentosComunidad
+            .FirstOrDefaultAsync(d => d.Id == documentoId && d.ParkingId == parkingId, ct);
+
+        if (documento is null) return null;
+
+        documento.VisibleParaInquilinos = visibleParaInquilinos;
+        await db.SaveChangesAsync(ct);
+        return documento;
+    }
+
+    public async Task<VersionDocumento?> SubirVersionAsync(
+        Guid documentoId, Guid parkingId, string subidoPorId,
+        Stream stream, string nombreOriginal, long tamanioBytes, string parkingSlug, CancellationToken ct)
     {
         var documento = await db.DocumentosComunidad
             .Include(d => d.Versiones)
@@ -73,12 +92,17 @@ public class DocumentosService(AppDbContext db, IFileStorageService fileStorage)
         return version;
     }
 
-    public async Task<(Stream? Stream, string? NombreOriginal)> GetStreamAsync(Guid documentoId, Guid parkingId, CancellationToken ct)
+    public async Task<(Stream? Stream, string? NombreOriginal)> GetStreamAsync(
+        Guid documentoId, Guid parkingId, bool soloInquilinos, CancellationToken ct)
     {
-        var documento = await db.DocumentosComunidad
+        var query = db.DocumentosComunidad
             .AsNoTracking()
-            .FirstOrDefaultAsync(d => d.Id == documentoId && d.ParkingId == parkingId, ct);
+            .Where(d => d.Id == documentoId && d.ParkingId == parkingId);
 
+        if (soloInquilinos)
+            query = query.Where(d => d.VisibleParaInquilinos);
+
+        var documento = await query.FirstOrDefaultAsync(ct);
         if (documento?.VersionVigenteId is null) return (null, null);
 
         var version = await db.VersionesDocumento
@@ -106,7 +130,6 @@ public class DocumentosService(AppDbContext db, IFileStorageService fileStorage)
 
         db.DocumentosComunidad.Remove(documento);
         await db.SaveChangesAsync(ct);
-
         return true;
     }
 
@@ -119,11 +142,16 @@ public class DocumentosService(AppDbContext db, IFileStorageService fileStorage)
             .ToListAsync(ct);
     }
 
-    public async Task<List<DocumentoComunidad>> GetListadoAsync(Guid parkingId, CancellationToken ct)
+    public async Task<List<DocumentoComunidad>> GetListadoAsync(Guid parkingId, bool soloInquilinos, CancellationToken ct)
     {
-        return await db.DocumentosComunidad
+        var query = db.DocumentosComunidad
             .AsNoTracking()
-            .Where(d => d.ParkingId == parkingId)
+            .Where(d => d.ParkingId == parkingId);
+
+        if (soloInquilinos)
+            query = query.Where(d => d.VisibleParaInquilinos);
+
+        return await query
             .OrderBy(d => d.Tipo)
             .ThenBy(d => d.Nombre)
             .ToListAsync(ct);

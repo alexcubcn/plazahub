@@ -603,6 +603,9 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("VersionVigenteId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("VisibleParaInquilinos")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ParkingId");
@@ -688,6 +691,10 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("CerradoPorId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
                     b.Property<DateTime>("CreadaEn")
                         .HasColumnType("timestamp with time zone");
 
@@ -704,6 +711,13 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime?>("FechaResolucion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MotivoResolucion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<Guid>("ParkingId")
                         .HasColumnType("uuid");
 
@@ -719,6 +733,9 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Zona")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -976,6 +993,117 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.ToTable("versiones_documento", (string)null);
                 });
 
+            modelBuilder.Entity("ParkingHub.Domain.Garita.DiaGarita", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreadoPorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParkingId");
+
+                    b.HasIndex("ParkingId", "Fecha")
+                        .IsUnique();
+
+                    b.ToTable("dias_garita", (string)null);
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Garita.FranjaGarita", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DiaGaritaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeOnly>("HoraFin")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly>("HoraInicio")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiaGaritaId");
+
+                    b.ToTable("franjas_garita", (string)null);
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Garita.VisitaGarita", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("FranjaGaritaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("InquilinoId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("PagoAlquilerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ParkingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FranjaGaritaId", "InquilinoId");
+
+                    b.HasIndex("ParkingId", "Estado");
+
+                    b.ToTable("visitas_garita", (string)null);
+                });
+
             modelBuilder.Entity("ParkingHub.Domain.Parkings.ConfiguracionTurnos", b =>
                 {
                     b.Property<Guid>("Id")
@@ -990,6 +1118,15 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("HorariosJson")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("MaxDiasAntelacion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("MaxDiasAntelacionActualizadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MaxDiasAntelacionActualizadoPorId")
                         .HasColumnType("text");
 
                     b.Property<int>("NumTurnos")
@@ -1707,6 +1844,10 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ParkingId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("TipoTurno")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2003,6 +2144,43 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
                     b.Navigation("Documento");
                 });
 
+            modelBuilder.Entity("ParkingHub.Domain.Garita.DiaGarita", b =>
+                {
+                    b.HasOne("ParkingHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Garita.FranjaGarita", b =>
+                {
+                    b.HasOne("ParkingHub.Domain.Garita.DiaGarita", "DiaGarita")
+                        .WithMany("Franjas")
+                        .HasForeignKey("DiaGaritaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DiaGarita");
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Garita.VisitaGarita", b =>
+                {
+                    b.HasOne("ParkingHub.Domain.Garita.FranjaGarita", "FranjaGarita")
+                        .WithMany("Visitas")
+                        .HasForeignKey("FranjaGaritaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ParkingHub.Domain.Parkings.Parking", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FranjaGarita");
+                });
+
             modelBuilder.Entity("ParkingHub.Domain.Parkings.ConfiguracionTurnos", b =>
                 {
                     b.HasOne("ParkingHub.Domain.Parkings.Parking", null)
@@ -2177,6 +2355,16 @@ namespace ParkingHub.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ParkingHub.Domain.Community.Reunion", b =>
                 {
                     b.Navigation("Asistencias");
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Garita.DiaGarita", b =>
+                {
+                    b.Navigation("Franjas");
+                });
+
+            modelBuilder.Entity("ParkingHub.Domain.Garita.FranjaGarita", b =>
+                {
+                    b.Navigation("Visitas");
                 });
 
             modelBuilder.Entity("ParkingHub.Domain.Spots.PlazaParking", b =>

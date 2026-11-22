@@ -11,7 +11,8 @@ public record HorarioTurnoDto(
 
 public record UpsertConfiguracionTurnosRequest(
     [Required][Range(1, 10)] int NumTurnos,
-    [Required][MinLength(1)] List<HorarioTurnoDto> Horarios
+    [Required][MinLength(1)] List<HorarioTurnoDto> Horarios,
+    int? MaxDiasAntelacion
 );
 
 public record ConfiguracionTurnosResponse(
@@ -19,6 +20,9 @@ public record ConfiguracionTurnosResponse(
     Guid ParkingId,
     int NumTurnos,
     List<HorarioTurnoDto> Horarios,
+    int MaxDiasAntelacion,
+    string? MaxDiasAntelacionActualizadoPorId,
+    DateTime? MaxDiasAntelacionActualizadoEn,
     DateTime CreatedAt,
     DateTime UpdatedAt
 );

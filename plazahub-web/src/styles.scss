@@ -44,6 +44,7 @@
   --ph-space-4:  16px;
   --ph-space-6:  24px;
   --ph-space-8:  32px;
+  --ph-space-10: 40px;
   --ph-space-12: 48px;
   --ph-space-16: 64px;
 
@@ -54,14 +55,26 @@
   --ph-radius-sm: 6px;
   --ph-radius:    10px;
   --ph-radius-lg: 16px;
+  --ph-radius-xl: 24px;
 
   // Sombras
-  --ph-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --ph-shadow:    0 2px 8px rgba(0, 0, 0, 0.10);
-  --ph-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --ph-shadow-sm:    0 1px 3px rgba(0, 0, 0, 0.08);
+  --ph-shadow:       0 2px 8px rgba(0, 0, 0, 0.10);
+  --ph-shadow-lg:    0 8px 24px rgba(0, 0, 0, 0.14);
+  --ph-shadow-hover: 0 12px 32px rgba(30, 95, 173, 0.18);
 
-  // Transiciones
-  --ph-transition: 200ms ease;
+  // Movimiento
+  --ph-duration-fast: 150ms;
+  --ph-duration:      200ms;
+  --ph-duration-slow: 350ms;
+
+  --ph-easing-out:      cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ph-easing-in:       cubic-bezier(0.4, 0.0, 1, 1);
+  --ph-easing-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  --ph-transition-fast: var(--ph-duration-fast) var(--ph-easing-out);
+  --ph-transition:      var(--ph-duration)      var(--ph-easing-out);
+  --ph-transition-slow: var(--ph-duration-slow) var(--ph-easing-standard);
 }
 
 // ─── Reset base ─────────────────────────────────────────────────────────────
@@ -126,11 +139,74 @@ a {
 
 // ─── Overrides Material ──────────────────────────────────────────────────────
 
-// Forzar colores de marca sobre el tema M3
-.mat-mdc-raised-button.mat-primary,
+// ── Botones modernos (global) ──
+.mat-mdc-button,
+.mat-mdc-flat-button,
+.mat-mdc-raised-button,
+.mat-mdc-stroked-button,
+.mat-mdc-outlined-button {
+  border-radius: var(--ph-radius) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  transition:
+    transform var(--ph-transition-fast),
+    box-shadow var(--ph-transition-fast),
+    background-color var(--ph-transition-fast) !important;
+
+  &:not([disabled]):hover {
+    transform: translateY(-1px);
+  }
+  &:not([disabled]):active {
+    transform: translateY(0px);
+  }
+}
+
+// Flat + raised primary: gradiente y sombra de marca
 .mat-mdc-flat-button.mat-primary,
+.mat-mdc-raised-button.mat-primary,
 .mdc-button--raised.mat-primary {
   --mdc-filled-button-container-color: var(--ph-primary);
+  --mdc-filled-button-label-text-color: white;
+  --mdc-protected-button-label-text-color: white;
+  background: linear-gradient(135deg, var(--ph-primary) 0%, var(--ph-primary-700) 100%) !important;
+  box-shadow: 0 2px 8px rgba(30, 95, 173, 0.28) !important;
+  color: white !important;
+
+  .mat-icon, .mdc-button__label { color: white !important; }
+
+  &[disabled] {
+    color: rgba(255, 255, 255, 0.5) !important;
+    .mat-icon { color: rgba(255, 255, 255, 0.5) !important; }
+  }
+
+  &:not([disabled]):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(30, 95, 173, 0.40) !important;
+  }
+}
+
+// Links usados como botones: nunca subrayado
+a.mat-mdc-button,
+a.mat-mdc-flat-button,
+a.mat-mdc-raised-button,
+a.mat-mdc-outlined-button {
+  text-decoration: none !important;
+  &:hover { text-decoration: none !important; }
+}
+
+// Stroked primary: fondo tenue al hover
+.mat-mdc-stroked-button.mat-primary,
+.mat-mdc-outlined-button.mat-primary {
+  &:not([disabled]):hover {
+    background: var(--ph-primary-50) !important;
+  }
+}
+
+// Icon buttons: radio circular uniforme
+.mat-mdc-icon-button {
+  border-radius: 50% !important;
+  transition: background var(--ph-transition-fast), transform var(--ph-transition-fast) !important;
+  &:not([disabled]):hover { transform: scale(1.1); }
 }
 
 .mat-mdc-card {
@@ -141,4 +217,38 @@ a {
   &:hover {
     box-shadow: var(--ph-shadow-lg) !important;
   }
+}
+
+// ─── Clases utilitarias de interacción ───────────────────────────────────────
+
+.ph-card-interactive {
+  cursor: pointer;
+  transition: transform var(--ph-transition), box-shadow var(--ph-transition);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ph-shadow-lg);
+  }
+}
+
+// ─── Animaciones de entrada en listas ────────────────────────────────────────
+
+@keyframes ph-fade-slide-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ph-list-animated > * {
+  animation: ph-fade-slide-in var(--ph-duration-slow) var(--ph-easing-out) both;
+}
+
+// ─── Pulso para urgencia URGENTE ─────────────────────────────────────────────
+
+@keyframes ph-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+  50%       { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+}
+
+.urgente-pulse {
+  animation: ph-pulse 1.5s infinite;
 }

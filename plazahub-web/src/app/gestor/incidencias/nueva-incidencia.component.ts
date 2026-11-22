@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { IncidenciasPortalService } from '../../propietario/services/incidencias-portal.service';
+import { IncidenciasPortalService, CrearIncidenciaRequest } from '../../propietario/services/incidencias-portal.service';
 
 @Component({
   selector: 'app-nueva-incidencia-gestor',
@@ -39,23 +39,31 @@ import { IncidenciasPortalService } from '../../propietario/services/incidencias
             <mat-form-field appearance="outline">
               <mat-label>Categoría</mat-label>
               <mat-select [(ngModel)]="categoria">
-                <mat-option value="INFRAESTRUCTURA">Infraestructura</mat-option>
                 <mat-option value="SEGURIDAD">Seguridad</mat-option>
+                <mat-option value="AVERIA">Avería</mat-option>
                 <mat-option value="LIMPIEZA">Limpieza</mat-option>
-                <mat-option value="ACCESOS">Accesos</mat-option>
-                <mat-option value="OTRO">Otro</mat-option>
+                <mat-option value="ACCESO">Acceso</mat-option>
+                <mat-option value="OTRA">Otra</mat-option>
               </mat-select>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Urgencia</mat-label>
               <mat-select [(ngModel)]="urgencia">
+                <mat-option value="URGENTE">Urgente</mat-option>
                 <mat-option value="ALTA">Alta</mat-option>
                 <mat-option value="MEDIA">Media</mat-option>
                 <mat-option value="BAJA">Baja</mat-option>
               </mat-select>
             </mat-form-field>
           </div>
+
+          @if (categoria === 'SEGURIDAD') {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Zona (opcional)</mat-label>
+              <input matInput [(ngModel)]="zona" placeholder="Ej: Planta -2, acceso norte" maxlength="200" />
+            </mat-form-field>
+          }
 
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Descripción</mat-label>
@@ -92,19 +100,22 @@ export class NuevaIncidenciaGestorComponent {
 
   titulo = '';
   descripcion = '';
-  categoria = 'OTRO';
+  categoria = 'AVERIA';
   urgencia = 'MEDIA';
+  zona = '';
   readonly enviando = signal(false);
 
   enviar(): void {
     if (!this.titulo || !this.descripcion) return;
     this.enviando.set(true);
-    this.incidenciasService.crearIncidencia({
+    const req: CrearIncidenciaRequest = {
       titulo: this.titulo,
       descripcion: this.descripcion,
       categoria: this.categoria,
       urgencia: this.urgencia,
-    }).subscribe({
+    };
+    if (this.categoria === 'SEGURIDAD' && this.zona.trim()) req.zona = this.zona.trim();
+    this.incidenciasService.crearIncidencia(req).subscribe({
       next: () => {
         this.snackBar.open('Incidencia creada', 'OK', { duration: 3000 });
         this.router.navigate(['/gestor/incidencias']);

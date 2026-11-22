@@ -1,21 +1,24 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router, Params } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { skip } from 'rxjs/operators';
 import { SpotService, Spot } from '../../../core/services/spot.service';
 import { ParkingService } from '../../../core/services/parking.service';
 import { SpotCardComprarComponent } from '../../../shared/spot-card-comprar.component';
 import { FiltrosListadoComponent } from '../../../shared/filtros-listado.component';
 import { EmptyStateComponent } from '../../../shared/empty-state.component';
-import { PageHeaderComponent } from '../../../shared/page-header.component';
+import { SkeletonCardComponent } from '../../../shared/skeleton-card.component';
 
 @Component({
   selector: 'app-comprar-listado',
   standalone: true,
-  imports: [SpotCardComprarComponent, FiltrosListadoComponent, MatProgressSpinnerModule, EmptyStateComponent, PageHeaderComponent],
+  imports: [SpotCardComprarComponent, FiltrosListadoComponent, EmptyStateComponent, SkeletonCardComponent],
   template: `
-    <app-page-header title="Plazas en venta" />
+    <div class="hero">
+      <h1 class="hero-title">Plazas en venta</h1>
+      <p class="hero-subtitle">Inversión segura · Trámites sin complicaciones · Gestión integral</p>
+    </div>
+
     <app-filtros-listado />
 
     @if (parkingInfo?.alturaMaximaMetros != null || parkingInfo?.anchoMaximoMetros != null) {
@@ -34,7 +37,7 @@ import { PageHeaderComponent } from '../../../shared/page-header.component';
     }
 
     @if (loading) {
-      <div class="spinner-wrapper"><mat-spinner diameter="48" /></div>
+      <app-skeleton-card [count]="6" />
     } @else if (spots.length === 0) {
       <app-empty-state
         icon="sell"
@@ -42,16 +45,32 @@ import { PageHeaderComponent } from '../../../shared/page-header.component';
         message="En este momento no hay plazas disponibles para comprar. Vuelve a consultar próximamente."
       />
     } @else {
-      <div class="grid">
-        @for (spot of spots; track spot.id) {
-          <app-spot-card-comprar [spot]="spot" (clicked)="verDetalle($event)" />
+      <div class="grid ph-list-animated">
+        @for (spot of spots; track spot.id; let i = $index) {
+          <app-spot-card-comprar
+            [spot]="spot"
+            (clicked)="verDetalle($event)"
+            [style.animation-delay]="'calc(min(' + i + ' * 60ms, 300ms))'"
+          />
         }
       </div>
     }
   `,
   styles: [`
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--ph-radius-lg);
+      padding: var(--ph-space-10) var(--ph-space-8);
+      margin-bottom: var(--ph-space-6);
+      animation: ph-fade-slide-in 400ms var(--ph-easing-out) both;
+      background:
+        linear-gradient(to right, rgba(13,33,55,0.88) 0%, rgba(13,33,55,0.88) 45%, rgba(13,33,55,0.45) 75%, rgba(13,33,55,0.3) 100%),
+        url('/images/parking-hero.png') right center / cover no-repeat;
+    }
+    .hero-title { font-size: 32px; font-weight: 800; color: #fff; margin: 0 0 var(--ph-space-2); letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+    .hero-subtitle { font-size: 1rem; color: rgba(255,255,255,0.65); margin: 0; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ph-space-6); }
-    .spinner-wrapper { display: flex; justify-content: center; padding: var(--ph-space-12); }
     .parking-restrictions { display: flex; align-items: center; gap: 8px; background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px 16px; margin-bottom: var(--ph-space-4); font-size: 0.9rem; color: #795548; }
     .restrict-icon { font-size: 1.1rem; color: #f57c00; }
   `]
@@ -70,7 +89,7 @@ export class ComprarListadoComponent implements OnInit {
   parkingInfo = this.parking.info;
 
   ngOnInit(): void {
-    const parkingName = this.parking.info?.slug ?? 'ParkingHub';
+    const parkingName = this.parking.info?.slug ?? 'Aparkio';
     this.title.setTitle(`Plazas en venta — ${parkingName}`);
     this.meta.updateTag({ property: 'og:title', content: `Plazas en venta — ${parkingName}` });
     this.meta.updateTag({ property: 'og:description', content: `Encuentra plazas de parking en venta en ${parkingName}.` });

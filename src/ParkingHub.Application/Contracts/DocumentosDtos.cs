@@ -5,6 +5,7 @@ public record DocumentoResumenResponse(
     string Nombre,
     string Tipo,
     string? Descripcion,
+    bool VisibleParaInquilinos,
     Guid? VersionVigenteId);
 
 public record VersionDocumentoResponse(

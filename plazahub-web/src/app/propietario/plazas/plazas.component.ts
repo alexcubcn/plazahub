@@ -28,8 +28,8 @@ import { PropietarioApiService, PlazaPropia } from '../services/propietario-api.
           @for (plaza of plazas(); track plaza.id) {
             <mat-card class="plaza-card">
               <mat-card-header>
-                <mat-card-title>Plaza {{ plaza.numero }}</mat-card-title>
-                @if (plaza.planta !== undefined) {
+                <mat-card-title>Plaza {{ plaza.numeroPlaza }}</mat-card-title>
+                @if (plaza.planta != null) {
                   <mat-card-subtitle>Planta {{ plaza.planta }}</mat-card-subtitle>
                 }
               </mat-card-header>

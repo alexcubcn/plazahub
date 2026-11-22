@@ -19,6 +19,8 @@ public class IncidenciaConfiguration : IEntityTypeConfiguration<Incidencia>
         builder.Property(x => x.AutorId).IsRequired().HasMaxLength(450);
         builder.Property(x => x.AsignadaAId).HasMaxLength(450);
         builder.Property(x => x.CreadaEn).IsRequired();
+        builder.Property(x => x.MotivoResolucion).HasMaxLength(1000);
+        builder.Property(x => x.CerradoPorId).HasMaxLength(450);
 
         builder.HasOne<Parking>()
             .WithMany()

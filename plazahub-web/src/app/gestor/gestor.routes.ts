@@ -38,4 +38,8 @@ export const gestorRoutes: Routes = [
     path: 'comunicados',
     loadComponent: () => import('./comunicados/comunicados.component').then(m => m.ComunicadosGestorComponent),
   },
+  {
+    path: 'garita',
+    loadComponent: () => import('./garita/garita-gestor.component').then(m => m.GaritaGestorComponent),
+  },
 ];

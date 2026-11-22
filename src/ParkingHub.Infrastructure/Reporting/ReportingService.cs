@@ -164,7 +164,8 @@ public class ReportingService(AppDbContext db)
     public async Task<List<TurnoResumenResponse>> GetUltimosTurnosAsync(Guid parkingId, CancellationToken ct)
     {
         var turnos = await db.Turnos
-            .Where(t => t.ParkingId == parkingId && t.Estado == EstadoTurno.Cerrado && t.FechaFin != null)
+            .Where(t => t.ParkingId == parkingId && t.Estado == EstadoTurno.Cerrado
+                        && t.FechaFin != null && t.TipoTurno == TipoTurnoEnum.Gestion)
             .OrderByDescending(t => t.FechaFin)
             .Take(5)
             .ToListAsync(ct);

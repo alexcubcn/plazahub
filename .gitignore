@@ -76,3 +76,6 @@ Thumbs.db
 
 ## Dev stack runtime state (scripts/dev-up.sh, scripts/dev-down.sh)
 .dev/
+
+## Dev uploads (archivos subidos en entorno local)
+src/ParkingHub.Api/uploads-dev/

@@ -7,6 +7,7 @@ using ParkingHub.Api.Models;
 using ParkingHub.Application.Contracts;
 using ParkingHub.Domain.Spots;
 using ParkingHub.Infrastructure.Auth;
+using ParkingHub.Infrastructure.Garita;
 using ParkingHub.Infrastructure.Persistence;
 using System.Security.Claims;
 
@@ -18,10 +19,11 @@ namespace ParkingHub.Api.Controllers;
 public class TurnosController(
     AppDbContext dbContext,
     ICurrentParkingContext parkingContext,
-    UserManager<ApplicationUser> userManager) : ControllerBase
+    UserManager<ApplicationUser> userManager,
+    GaritaService garitaService) : ControllerBase
 {
-    // POST /api/v1/turnos  [GESTOR, ADMIN, SUPER_ADMIN]
-    [Authorize(Roles = "GESTOR,ADMIN,SUPER_ADMIN")]
+    // POST /api/v1/turnos  [GESTOR, VIGILANTE, ADMIN, SUPER_ADMIN]
+    [Authorize(Roles = "GESTOR,VIGILANTE,ADMIN,SUPER_ADMIN")]
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponse<TurnoResponse>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -38,26 +40,29 @@ public class TurnosController(
             return UnprocessableEntity(ApiResponse.Fail("Ya existe un turno activo para este parking."));
 
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
+        var userRole = User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
 
         var turno = new Turno(Guid.NewGuid())
         {
             ParkingId = parkingId.Value,
             GestorId = userId,
             FechaInicio = DateTime.UtcNow,
-            Estado = EstadoTurno.Activo
+            Estado = EstadoTurno.Activo,
+            TipoTurno = userRole == "VIGILANTE" ? TipoTurnoEnum.Vigilancia : TipoTurnoEnum.Gestion
         };
 
         dbContext.Turnos.Add(turno);
         await dbContext.SaveChangesAsync(ct);
 
         var gestor = await userManager.FindByIdAsync(userId);
+        var hayDisponibilidadApertura = await garitaService.HayDisponibilidadProximos7DiasAsync(turno.ParkingId, ct);
         return CreatedAtAction(nameof(GetById),
             new { id = turno.Id, version = "1" },
-            ApiResponse<TurnoResponse>.Ok(MapToResponse(turno, gestor?.FullName ?? "—")));
+            ApiResponse<TurnoResponse>.Ok(MapToResponse(turno, gestor?.FullName ?? "—", !hayDisponibilidadApertura)));
     }
 
-    // GET /api/v1/turnos/activo  [GESTOR, ADMIN, SUPER_ADMIN]
-    [Authorize(Roles = "GESTOR,ADMIN,SUPER_ADMIN")]
+    // GET /api/v1/turnos/activo  [GESTOR, VIGILANTE, ADMIN, SUPER_ADMIN]
+    [Authorize(Roles = "GESTOR,VIGILANTE,ADMIN,SUPER_ADMIN")]
     [HttpGet("activo")]
     [ProducesResponseType(typeof(ApiResponse<TurnoResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -75,7 +80,8 @@ public class TurnosController(
             return NotFound(ApiResponse.Fail("No hay ningún turno activo."));
 
         var gestor = await userManager.FindByIdAsync(turno.GestorId);
-        return Ok(ApiResponse<TurnoResponse>.Ok(MapToResponse(turno, gestor?.FullName ?? "—")));
+        var hayDisponibilidad = await garitaService.HayDisponibilidadProximos7DiasAsync(parkingId.Value, ct);
+        return Ok(ApiResponse<TurnoResponse>.Ok(MapToResponse(turno, gestor?.FullName ?? "—", !hayDisponibilidad)));
     }
 
     // GET /api/v1/turnos  [Authorize]
@@ -100,7 +106,7 @@ public class TurnosController(
             .AsNoTracking()
             .Where(t => t.ParkingId == parkingId.Value);
 
-        if (userRole == "GESTOR")
+        if (userRole == "GESTOR" || userRole == "VIGILANTE")
             query = query.Where(t => t.GestorId == userId);
         else if (!string.IsNullOrWhiteSpace(gestorId))
             query = query.Where(t => t.GestorId == gestorId);
@@ -150,15 +156,15 @@ public class TurnosController(
         if (turno is null)
             return NotFound(ApiResponse.Fail("Turno no encontrado."));
 
-        if (userRole == "GESTOR" && turno.GestorId != userId)
+        if ((userRole == "GESTOR" || userRole == "VIGILANTE") && turno.GestorId != userId)
             return NotFound(ApiResponse.Fail("Turno no encontrado."));
 
         var gestor = await userManager.FindByIdAsync(turno.GestorId);
         return Ok(ApiResponse<TurnoResponse>.Ok(MapToResponse(turno, gestor?.FullName ?? "—")));
     }
 
-    // PATCH /api/v1/turnos/{id}/cierre  [GESTOR, ADMIN, SUPER_ADMIN]
-    [Authorize(Roles = "GESTOR,ADMIN,SUPER_ADMIN")]
+    // PATCH /api/v1/turnos/{id}/cierre  [GESTOR, VIGILANTE, ADMIN, SUPER_ADMIN]
+    [Authorize(Roles = "GESTOR,VIGILANTE,ADMIN,SUPER_ADMIN")]
     [HttpPatch("{id:guid}/cierre")]
     [ProducesResponseType(typeof(ApiResponse<TurnoResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
@@ -182,15 +188,25 @@ public class TurnosController(
         if (turno.Estado != EstadoTurno.Activo)
             return UnprocessableEntity(ApiResponse.Fail("El turno ya está cerrado."));
 
-        if (userRole == "GESTOR" && turno.GestorId != userId)
+        if ((userRole == "GESTOR" || userRole == "VIGILANTE") && turno.GestorId != userId)
             return Forbid();
 
         turno.Estado = EstadoTurno.Cerrado;
         turno.FechaFin = DateTime.UtcNow;
-        turno.EfectivoCobrado = request.EfectivoCobrado;
-        turno.EfectivoEntregadoPropietarios = request.EfectivoEntregadoPropietarios;
-        turno.EfectivoEnCajaCierre = request.EfectivoCobrado - request.EfectivoEntregadoPropietarios;
         turno.NotasCierre = request.NotasCierre;
+
+        if (userRole == "VIGILANTE")
+        {
+            turno.EfectivoCobrado = 0m;
+            turno.EfectivoEntregadoPropietarios = 0m;
+            turno.EfectivoEnCajaCierre = 0m;
+        }
+        else
+        {
+            turno.EfectivoCobrado = request.EfectivoCobrado ?? 0m;
+            turno.EfectivoEntregadoPropietarios = request.EfectivoEntregadoPropietarios ?? 0m;
+            turno.EfectivoEnCajaCierre = (request.EfectivoCobrado ?? 0m) - (request.EfectivoEntregadoPropietarios ?? 0m);
+        }
 
         await dbContext.SaveChangesAsync(ct);
 
@@ -198,9 +214,9 @@ public class TurnosController(
         return Ok(ApiResponse<TurnoResponse>.Ok(MapToResponse(turno, gestor?.FullName ?? "—")));
     }
 
-    private static TurnoResponse MapToResponse(Turno t, string nombreGestor) =>
+    private static TurnoResponse MapToResponse(Turno t, string nombreGestor, bool sinDisponibilidad = false) =>
         new(t.Id, t.ParkingId, t.GestorId, nombreGestor,
-            t.FechaInicio, t.FechaFin, t.Estado,
+            t.FechaInicio, t.FechaFin, t.Estado, t.TipoTurno,
             t.EfectivoCobrado, t.EfectivoEntregadoPropietarios, t.EfectivoEnCajaCierre,
-            t.NotasCierre, t.CreatedAt);
+            t.NotasCierre, t.CreatedAt, sinDisponibilidad);
 }

@@ -2,16 +2,18 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PublicHeaderComponent } from './layout/public-header.component';
 import { PublicFooterComponent } from './layout/public-footer.component';
+import { routeAnimations } from '../shared/route-animations';
 
 @Component({
   selector: 'app-public-shell',
   standalone: true,
   imports: [RouterOutlet, PublicHeaderComponent, PublicFooterComponent],
+  animations: [routeAnimations],
   template: `
     <div class="layout">
       <app-public-header />
-      <main class="content">
-        <router-outlet />
+      <main class="content" [@routeAnim]="outlet.isActivated ? outlet.activatedRoute : ''">
+        <router-outlet #outlet="outlet" />
       </main>
       <app-public-footer />
     </div>

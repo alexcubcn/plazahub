@@ -39,6 +39,16 @@ export interface Documento {
   descripcion?: string;
 }
 
+// Interfaz que coincide con DocumentoResumenResponse del backend
+export interface DocumentoResumen {
+  id: string;
+  nombre: string;
+  tipo: string;
+  descripcion: string | null;
+  visibleParaInquilinos: boolean;
+  versionVigenteId: string | null;
+}
+
 export interface ContactoDirectorio {
   id: string;
   nombreCompleto: string;
@@ -78,20 +88,40 @@ export class ComunidadService {
       .put<void>(`/api/v1/reuniones/${reunionId}/asistencia`, { estado });
   }
 
-  getDocumentos(): Observable<Documento[]> {
+  getDocumentos(): Observable<DocumentoResumen[]> {
     return this.http
-      .get<{ data: Documento[] }>('/api/v1/documentos')
+      .get<{ data: DocumentoResumen[] }>('/api/v1/documentos')
       .pipe(map(r => r.data ?? []));
   }
 
-  descargarDocumento(id: string, nombre: string): Observable<void> {
+  getDocumentosPublicos(): Observable<DocumentoResumen[]> {
     return this.http
-      .get(`/api/v1/documentos/${id}/descargar`, { responseType: 'blob' })
-      .pipe(map(blob => {
+      .get<{ data: DocumentoResumen[] }>('/api/v1/documentos/publicos')
+      .pipe(map(r => r.data ?? []));
+  }
+
+  actualizarVisibilidadDocumento(id: string, visibleParaInquilinos: boolean): Observable<DocumentoResumen> {
+    return this.http
+      .patch<{ data: DocumentoResumen }>(`/api/v1/documentos/${id}/visibilidad`, { visibleParaInquilinos })
+      .pipe(map(r => r.data));
+  }
+
+  eliminarDocumento(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/v1/documentos/${id}`);
+  }
+
+  descargarDocumento(id: string, fallbackNombre: string): Observable<void> {
+    return this.http
+      .get(`/api/v1/documentos/${id}/descargar`, { responseType: 'blob', observe: 'response' })
+      .pipe(map(response => {
+        const blob = response.body!;
+        const cd = response.headers.get('Content-Disposition') ?? '';
+        const match = cd.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        const filename = match?.[1]?.replace(/['"]/g, '') || fallbackNombre;
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = nombre;
+        a.download = filename;
         a.click();
         URL.revokeObjectURL(url);
       }));

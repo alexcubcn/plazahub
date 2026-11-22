@@ -32,7 +32,7 @@ public class SugerenciasService(
         db.SugerenciasQuejas.Add(sugerencia);
         await db.SaveChangesAsync(ct);
 
-        _ = NotificarGestoresAsync(sugerencia, ct);
+        await NotificarGestoresAsync(sugerencia, ct);
 
         return sugerencia;
     }

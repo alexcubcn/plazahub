@@ -110,7 +110,6 @@ export class NuevaIncidenciaComponent {
     this.service.crearIncidencia(this.form.getRawValue() as any).subscribe({
       next: () => {
         this.snack.open('Incidencia registrada. El equipo gestor ha sido notificado.', 'OK', { duration: 4000 });
-        this.router.navigate(['../'], { relativeTo: undefined });
         this.router.navigate(['/propietario/incidencias']);
       },
       error: () => {

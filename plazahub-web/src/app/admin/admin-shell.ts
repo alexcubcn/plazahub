@@ -66,7 +66,7 @@ interface NavItem {
           <button mat-icon-button (click)="sidenav.toggle()">
             <mat-icon>menu</mat-icon>
           </button>
-          <span class="toolbar-title">ParkingHub — Administración</span>
+          <span class="toolbar-title">Aparkio — Administración</span>
         </mat-toolbar>
 
         <div class="page-wrapper">
@@ -98,7 +98,20 @@ interface NavItem {
     .nav-active {
       background: color-mix(in srgb, var(--ph-primary) 10%, white) !important;
       color: var(--ph-primary) !important;
-      border-left: 3px solid var(--ph-primary);
+      position: relative;
+    }
+    .nav-active::after {
+      content: '';
+      position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%) scaleY(1);
+      width: 3px; height: 70%;
+      background: var(--ph-primary);
+      border-radius: 0 2px 2px 0;
+      animation: ph-nav-bar 150ms var(--ph-easing-out);
+    }
+    @keyframes ph-nav-bar {
+      from { transform: translateY(-50%) scaleY(0); }
+      to   { transform: translateY(-50%) scaleY(1); }
     }
 
     .sidenav-footer {
@@ -135,9 +148,11 @@ export class AdminShellComponent {
     { label: 'Contratos',     icon: 'description',         route: 'contratos'    },
     { label: 'Pagos',         icon: 'payments',            route: 'pagos'        },
     { label: 'Solicitudes',   icon: 'assignment',          route: 'solicitudes'  },
-    { label: 'Gestores',      icon: 'manage_accounts',     route: 'gestores'     },
+    { label: 'Personal',      icon: 'badge',               route: 'gestores'     },
     { label: 'Turnos',        icon: 'schedule',            route: 'turnos'       },
+    { label: 'Garita',        icon: 'meeting_room',           route: 'garita'       },
     { label: 'Comunicados',   icon: 'campaign',            route: 'comunicados'  },
+    { label: 'Documentos',    icon: 'folder',              route: 'documentos'   },
     { label: 'Incidencias',   icon: 'report_problem',      route: 'incidencias'  },
     { label: 'Gastos',        icon: 'receipt_long',        route: 'gastos'       },
     { label: 'Configuración', icon: 'settings',            route: 'configuracion'},

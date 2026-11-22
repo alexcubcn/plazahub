@@ -19,13 +19,9 @@ const VEHICLE_ICONS: Record<string, string> = {
   template: `
     <mat-card class="spot-card" (click)="clicked.emit(spot.id)">
       <div class="foto-wrapper">
-        @if (spot.fotoUrl) {
-          <img [src]="spot.fotoUrl" alt="Plaza {{ spot.numero }}" class="foto" />
-        } @else {
-          <div class="foto-placeholder">
-            <mat-icon>local_parking</mat-icon>
-          </div>
-        }
+        <img [src]="fotoError || !spot.fotoUrl ? defaultFoto : spot.fotoUrl"
+             alt="Plaza {{ spot.numero }}" class="foto"
+             (error)="fotoError = true" />
       </div>
       <mat-card-content class="card-body">
         <div class="card-header-row">
@@ -54,11 +50,15 @@ const VEHICLE_ICONS: Record<string, string> = {
       overflow: hidden;
     }
     .spot-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--ph-shadow-lg) !important;
+      transform: translateY(-3px);
+      box-shadow: var(--ph-shadow-hover) !important;
     }
+    .spot-card:hover .foto { transform: scale(1.04); }
     .foto-wrapper { height: 160px; overflow: hidden; margin: -16px -16px 0; }
-    .foto { width: 100%; height: 100%; object-fit: cover; }
+    .foto {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 300ms var(--ph-easing-out);
+    }
     .foto-placeholder {
       width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center;
@@ -78,6 +78,9 @@ const VEHICLE_ICONS: Record<string, string> = {
 export class SpotCardAlquilerComponent {
   @Input({ required: true }) spot!: Spot;
   @Output() clicked = new EventEmitter<string>();
+
+  readonly defaultFoto = '/images/plaza-default.jpg';
+  fotoError = false;
 
   vehicleIcon(tipo: string): string {
     return VEHICLE_ICONS[tipo] ?? 'directions_car';

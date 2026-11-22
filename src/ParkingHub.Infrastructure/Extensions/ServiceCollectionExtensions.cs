@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using ParkingHub.Application.Contracts;
 using ParkingHub.Infrastructure.Auth;
 using ParkingHub.Infrastructure.Community;
+using ParkingHub.Infrastructure.Garita;
 using ParkingHub.Infrastructure.Reporting;
 using ParkingHub.Infrastructure.Email;
 using ParkingHub.Infrastructure.Persistence;
@@ -81,6 +82,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DirectorioService>();
         services.AddScoped<IncidenciasService>();
         services.AddScoped<SugerenciasService>();
+        services.AddScoped<GaritaService>();
         services.AddHostedService<ComunidadFinanzasBackgroundService>();
 
         var sendGridApiKey = configuration["Email:SendGridApiKey"];

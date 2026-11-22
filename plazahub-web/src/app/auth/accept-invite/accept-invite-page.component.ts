@@ -26,7 +26,7 @@ import { InvitationDetails, LoginResponse } from '../../core/models/auth.models'
   template: `
     <div class="invite-container">
       <div class="invite-card">
-        <h1>ParkingHub</h1>
+        <h1>Aparkio</h1>
 
         @if (loadingValidation()) {
           <div class="centered"><mat-spinner /></div>

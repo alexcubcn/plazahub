@@ -1,29 +1,29 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ComunidadService, Documento } from '../services/comunidad.service';
+import { ComunidadService, DocumentoResumen } from '../services/comunidad.service';
 
-function fileIcon(tipo: string): string {
-  if (tipo.includes('pdf')) return 'picture_as_pdf';
-  if (tipo.includes('word') || tipo.includes('document')) return 'article';
-  if (tipo.includes('sheet') || tipo.includes('excel')) return 'table_chart';
-  if (tipo.includes('image')) return 'image';
-  return 'insert_drive_file';
-}
+const TIPO_ICON: Record<string, string> = {
+  ESTATUTOS: 'gavel',
+  REGLAMENTO: 'rule',
+  ACTA_REUNION: 'assignment',
+  OTRO: 'insert_drive_file',
+};
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+const TIPO_LABEL: Record<string, string> = {
+  ESTATUTOS: 'Estatutos',
+  REGLAMENTO: 'Reglamento',
+  ACTA_REUNION: 'Acta',
+  OTRO: 'Otro',
+};
 
 @Component({
   selector: 'app-documentos',
   standalone: true,
-  imports: [CommonModule, DatePipe, MatListModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatListModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="section">
       <h1 class="page-title">Documentos</h1>
@@ -39,12 +39,14 @@ function formatBytes(bytes: number): string {
         <mat-list class="docs-list">
           @for (doc of documentos(); track doc.id) {
             <mat-list-item class="doc-item">
-              <mat-icon matListItemIcon class="doc-icon">{{ icon(doc.tipoMime ?? '') }}</mat-icon>
+              <mat-icon matListItemIcon class="doc-icon">{{ icon(doc.tipo) }}</mat-icon>
               <span matListItemTitle>{{ doc.nombre }}</span>
-              <span matListItemLine>{{ doc.categoria }} · {{ bytes(doc.tamanioBytes) }} · {{ doc.subidoEn | date:'dd/MM/yyyy' }}</span>
-              <button mat-icon-button matListItemMeta title="Descargar" (click)="descargar(doc)">
-                <mat-icon>download</mat-icon>
-              </button>
+              <span matListItemLine>{{ tipoLabel(doc.tipo) }}{{ doc.descripcion ? ' · ' + doc.descripcion : '' }}</span>
+              @if (doc.versionVigenteId) {
+                <button mat-icon-button matListItemMeta title="Descargar" (click)="descargar(doc)">
+                  <mat-icon>download</mat-icon>
+                </button>
+              }
             </mat-list-item>
           }
         </mat-list>
@@ -63,7 +65,7 @@ function formatBytes(bytes: number): string {
 export class DocumentosComponent implements OnInit {
   private readonly service = inject(ComunidadService);
   readonly cargando = signal(true);
-  readonly documentos = signal<Documento[]>([]);
+  readonly documentos = signal<DocumentoResumen[]>([]);
 
   ngOnInit() {
     this.service.getDocumentos().subscribe({
@@ -72,10 +74,10 @@ export class DocumentosComponent implements OnInit {
     });
   }
 
-  icon(tipo: string) { return fileIcon(tipo); }
-  bytes(b: number) { return formatBytes(b); }
+  icon(tipo: string) { return TIPO_ICON[tipo] ?? 'insert_drive_file'; }
+  tipoLabel(tipo: string) { return TIPO_LABEL[tipo] ?? tipo; }
 
-  descargar(doc: Documento) {
+  descargar(doc: DocumentoResumen) {
     this.service.descargarDocumento(doc.id, doc.nombre).subscribe();
   }
 }

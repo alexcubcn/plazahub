@@ -36,7 +36,12 @@ import { forkJoin } from 'rxjs';
                 <mat-card-content>
                   <div class="turno-header">
                     <div class="turno-info">
-                      <span class="turno-gestor">{{ t.nombreGestor }}</span>
+                      <div class="turno-gestor-row">
+                        <span class="turno-gestor">{{ t.nombreGestor }}</span>
+                        @if (t.tipoTurno === 'VIGILANCIA') {
+                          <span class="badge-vigilancia"><mat-icon>security</mat-icon> Vigilancia</span>
+                        }
+                      </div>
                       <span class="turno-fecha">
                         {{ t.fechaInicio | date:'dd/MM/yyyy HH:mm' }}
                         @if (t.fechaFin) { → {{ t.fechaFin | date:'HH:mm' }} }
@@ -109,7 +114,9 @@ import { forkJoin } from 'rxjs';
     .turno-card mat-card-content { padding: var(--ph-space-4); }
     .turno-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--ph-space-2); }
     .turno-info { display: flex; flex-direction: column; gap: 2px; }
+    .turno-gestor-row { display: flex; align-items: center; gap: var(--ph-space-2); }
     .turno-gestor { font-weight: 700; }
+    .badge-vigilancia { display: inline-flex; align-items: center; gap: 3px; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; background: #ede9fe; color: #6d28d9; mat-icon { font-size: 13px; width: 13px; height: 13px; } }
     .turno-fecha { font-size: 0.875rem; color: var(--ph-gray-600); }
     .turno-resumen { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
     .turno-stat { font-size: 0.875rem; color: var(--ph-gray-600); }

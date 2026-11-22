@@ -52,6 +52,15 @@ export const routes: Routes = [
       import('./admin/admin.routes').then((m) => m.adminRoutes),
   },
   {
+    path: 'vigilante',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['VIGILANTE'] },
+    loadComponent: () =>
+      import('./vigilante/vigilante-shell').then((m) => m.VigilanteShellComponent),
+    loadChildren: () =>
+      import('./vigilante/vigilante.routes').then((m) => m.vigilanteRoutes),
+  },
+  {
     path: 'superadmin',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['SUPER_ADMIN'] },

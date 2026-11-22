@@ -14,6 +14,7 @@ public class Turno : BaseEntity<Guid>
     public DateTime FechaInicio { get; set; }
     public DateTime? FechaFin { get; set; }
     public string Estado { get; set; } = EstadoTurno.Activo;
+    public string TipoTurno { get; set; } = TipoTurnoEnum.Gestion;
     public decimal? EfectivoCobrado { get; set; }
     public decimal? EfectivoEntregadoPropietarios { get; set; }
     public decimal? EfectivoEnCajaCierre { get; set; }
@@ -26,4 +27,10 @@ public static class EstadoTurno
 {
     public const string Activo = "ACTIVO";
     public const string Cerrado = "CERRADO";
+}
+
+public static class TipoTurnoEnum
+{
+    public const string Gestion = "GESTION";
+    public const string Vigilancia = "VIGILANCIA";
 }

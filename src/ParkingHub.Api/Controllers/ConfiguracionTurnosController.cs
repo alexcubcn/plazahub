@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +14,7 @@ namespace ParkingHub.Api.Controllers;
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/parkings/{parkingId:guid}/configuracion-turnos")]
-[Authorize(Roles = "ADMIN,SUPER_ADMIN")]
+[Authorize(Roles = "ADMIN,GESTOR,SUPER_ADMIN")]
 public class ConfiguracionTurnosController(
     AppDbContext dbContext,
     ICurrentParkingContext parkingContext) : ControllerBase
@@ -43,6 +44,7 @@ public class ConfiguracionTurnosController(
         if (!IsParkingAuthorized(parkingId))
             return Forbid();
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var existing = await dbContext.ConfiguracionesTurnos
             .FirstOrDefaultAsync(c => c.ParkingId == parkingId);
 
@@ -56,12 +58,25 @@ public class ConfiguracionTurnosController(
                 NumTurnos = request.NumTurnos,
                 HorariosJson = horariosJson
             };
+            if (request.MaxDiasAntelacion.HasValue)
+            {
+                existing.MaxDiasAntelacion = request.MaxDiasAntelacion.Value;
+                existing.MaxDiasAntelacionActualizadoPorId = userId;
+                existing.MaxDiasAntelacionActualizadoEn = DateTime.UtcNow;
+            }
             dbContext.ConfiguracionesTurnos.Add(existing);
         }
         else
         {
             existing.NumTurnos = request.NumTurnos;
             existing.HorariosJson = horariosJson;
+            if (request.MaxDiasAntelacion.HasValue &&
+                request.MaxDiasAntelacion.Value != existing.MaxDiasAntelacion)
+            {
+                existing.MaxDiasAntelacion = request.MaxDiasAntelacion.Value;
+                existing.MaxDiasAntelacionActualizadoPorId = userId;
+                existing.MaxDiasAntelacionActualizadoEn = DateTime.UtcNow;
+            }
         }
 
         await dbContext.SaveChangesAsync();
@@ -73,11 +88,9 @@ public class ConfiguracionTurnosController(
         if (User.IsInRole("SUPER_ADMIN"))
             return true;
 
-        // Tenant resolved from subdomain
         if (parkingContext.ParkingId.HasValue)
             return parkingContext.ParkingId == parkingId;
 
-        // Fallback for paths excluded from tenant middleware (e.g. /parkings/{id}/*)
         var claimVal = User.FindFirst("parking_id")?.Value;
         return claimVal != null && Guid.TryParse(claimVal, out var jwtParkingId) && jwtParkingId == parkingId;
     }
@@ -87,6 +100,10 @@ public class ConfiguracionTurnosController(
         var horarios = string.IsNullOrWhiteSpace(c.HorariosJson)
             ? []
             : JsonSerializer.Deserialize<List<HorarioTurnoDto>>(c.HorariosJson) ?? [];
-        return new(c.Id, c.ParkingId, c.NumTurnos, horarios, c.CreatedAt, c.UpdatedAt);
+        return new(c.Id, c.ParkingId, c.NumTurnos, horarios,
+            c.MaxDiasAntelacion,
+            c.MaxDiasAntelacionActualizadoPorId,
+            c.MaxDiasAntelacionActualizadoEn,
+            c.CreatedAt, c.UpdatedAt);
     }
 }

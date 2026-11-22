@@ -77,7 +77,7 @@ interface NavItem {
           <button mat-icon-button (click)="sidenav.toggle()">
             <mat-icon>menu</mat-icon>
           </button>
-          <span class="toolbar-title">ParkingHub — Gestor</span>
+          <span class="toolbar-title">Aparkio — Gestor</span>
         </mat-toolbar>
 
         <div class="page-wrapper">
@@ -109,7 +109,20 @@ interface NavItem {
     .nav-active {
       background: color-mix(in srgb, var(--ph-primary) 10%, white) !important;
       color: var(--ph-primary) !important;
-      border-left: 3px solid var(--ph-primary);
+      position: relative;
+    }
+    .nav-active::after {
+      content: '';
+      position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%) scaleY(1);
+      width: 3px; height: 70%;
+      background: var(--ph-primary);
+      border-radius: 0 2px 2px 0;
+      animation: ph-nav-bar 150ms var(--ph-easing-out);
+    }
+    @keyframes ph-nav-bar {
+      from { transform: translateY(-50%) scaleY(0); }
+      to   { transform: translateY(-50%) scaleY(1); }
     }
 
     .sidenav-footer {
@@ -154,6 +167,7 @@ export class GestorShellComponent implements OnInit {
     { label: 'Cobros en garita',    icon: 'payments',       route: 'cobros'      },
     { label: 'Solicitudes',         icon: 'assignment',     route: 'solicitudes' },
     { label: 'Incidencias',         icon: 'report_problem', route: 'incidencias' },
+    { label: 'Garita',              icon: 'meeting_room',      route: 'garita'      },
     { label: 'Comunicados',         icon: 'campaign',       route: 'comunicados' },
   ];
 

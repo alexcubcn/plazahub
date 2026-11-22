@@ -23,7 +23,7 @@ public class IncidenciasController(
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private string UserRole => User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
-    private bool EsGestor => UserRole is "ADMIN" or "GESTOR" or "SUPER_ADMIN";
+    private bool EsGestor => UserRole is "ADMIN" or "GESTOR" or "VIGILANTE" or "SUPER_ADMIN";
 
     // POST /incidencias [PROPIETARIO, INQUILINO, ADMIN, GESTOR]
     [HttpPost]
@@ -53,14 +53,18 @@ public class IncidenciasController(
         var lista = await incidenciasService.GetListadoAsync(
             parkingId.Value, UserId, EsGestor, estado, categoria, urgencia, ct);
 
-        // Batch-resolve author names to avoid N+1
-        var autorIds = lista.Select(i => i.AutorId).Distinct().ToList();
+        // Batch-resolve author + closer names to avoid N+1
+        var userIds = lista.Select(i => i.AutorId)
+            .Concat(lista.Where(i => i.CerradoPorId is not null).Select(i => i.CerradoPorId!))
+            .Distinct().ToList();
         var nombres = new Dictionary<string, string>();
-        foreach (var id in autorIds)
-            nombres[id] = await GetDisplayNameAsync(id);
+        foreach (var uid in userIds)
+            nombres[uid] = await GetDisplayNameAsync(uid);
 
         return Ok(ApiResponse<IEnumerable<IncidenciaListItemDto>>.Ok(
-            lista.Select(i => ToListItem(i, nombres.GetValueOrDefault(i.AutorId, "")))));
+            lista.Select(i => ToListItem(i,
+                nombres.GetValueOrDefault(i.AutorId, ""),
+                i.CerradoPorId is not null ? nombres.GetValueOrDefault(i.CerradoPorId, "") : null))));
     }
 
     // GET /incidencias/{id} [todos autenticados]
@@ -75,6 +79,10 @@ public class IncidenciasController(
 
         if (incidencia is null) return NotFound(ApiResponse.Fail("Incidencia no encontrada."));
 
+        var cerradoPorNombre = incidencia.CerradoPorId is not null
+            ? await GetDisplayNameAsync(incidencia.CerradoPorId)
+            : null;
+
         var dto = new IncidenciaDetalleDto(
             incidencia.Id,
             incidencia.Titulo,
@@ -88,7 +96,11 @@ public class IncidenciasController(
             incidencia.Adjuntos.Select(a => new AdjuntoIncidenciaDto(
                 a.Id, a.NombreFicheroOriginal, a.TamanioBytes, a.SubidoEn)),
             EsGestor ? comentarios.Select(c => new ComentarioDto(
-                c.Id, c.AutorId, c.Texto, c.CreadoEn)) : null);
+                c.Id, c.AutorId, c.Texto, c.CreadoEn)) : null,
+            incidencia.MotivoResolucion,
+            incidencia.FechaResolucion,
+            cerradoPorNombre,
+            incidencia.Zona);
 
         return Ok(ApiResponse<IncidenciaDetalleDto>.Ok(dto));
     }
@@ -104,11 +116,18 @@ public class IncidenciasController(
         var parkingId = parkingContext.ParkingId;
         if (parkingId is null) return NotFound(ApiResponse.Fail("Parking no encontrado."));
 
-        var incidencia = await incidenciasService.ActualizarEstadoAsync(id, parkingId.Value, request, ct);
+        var esCierre = request.Estado is EstadoIncidencia.Resuelta or EstadoIncidencia.Cerrada;
+        if (esCierre && string.IsNullOrWhiteSpace(request.MotivoResolucion))
+            return UnprocessableEntity(ApiResponse.Fail("El motivo de resolución es obligatorio al cerrar una incidencia."));
+
+        var incidencia = await incidenciasService.ActualizarEstadoAsync(id, parkingId.Value, request, UserId, ct);
         if (incidencia is null) return NotFound(ApiResponse.Fail("Incidencia no encontrada."));
 
         var autorNombre = await GetDisplayNameAsync(incidencia.AutorId);
-        return Ok(ApiResponse<IncidenciaListItemDto>.Ok(ToListItem(incidencia, autorNombre)));
+        var cerradoPorNombre = incidencia.CerradoPorId is not null
+            ? await GetDisplayNameAsync(incidencia.CerradoPorId)
+            : null;
+        return Ok(ApiResponse<IncidenciaListItemDto>.Ok(ToListItem(incidencia, autorNombre, cerradoPorNombre)));
     }
 
     // POST /incidencias/{id}/adjuntos [todos autenticados]
@@ -158,8 +177,9 @@ public class IncidenciasController(
                 comentario.Id, comentario.AutorId, comentario.Texto, comentario.CreadoEn)));
     }
 
-    private static IncidenciaListItemDto ToListItem(Incidencia i, string autorNombre = "") =>
-        new(i.Id, i.Titulo, i.Categoria, i.Urgencia, i.Estado, i.CreadaEn, i.Adjuntos.Count, autorNombre);
+    private static IncidenciaListItemDto ToListItem(Incidencia i, string autorNombre = "", string? cerradoPorNombre = null) =>
+        new(i.Id, i.Titulo, i.Categoria, i.Urgencia, i.Estado, i.CreadaEn, i.Adjuntos.Count,
+            autorNombre, i.MotivoResolucion, i.FechaResolucion, cerradoPorNombre, i.Zona);
 
     private async Task<string> GetDisplayNameAsync(string userId)
     {

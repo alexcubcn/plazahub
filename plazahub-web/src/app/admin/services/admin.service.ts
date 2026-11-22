@@ -71,6 +71,7 @@ export interface TurnoAdmin {
   fechaInicio: string;
   fechaFin?: string;
   estado: string;
+  tipoTurno: string;
   efectivoCobrado?: number;
   efectivoEntregadoPropietarios?: number;
   efectivoEnCajaCierre?: number;

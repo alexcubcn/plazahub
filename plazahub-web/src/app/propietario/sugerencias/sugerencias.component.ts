@@ -22,7 +22,7 @@ const ESTADO_CONFIG: Record<string, { label: string; color: string }> = {
       <div class="header-row">
         <h1 class="page-title">Mis sugerencias y quejas</h1>
         <a mat-flat-button color="primary" routerLink="nueva">
-          <mat-icon>add</mat-icon> Nueva
+          <mat-icon>add</mat-icon> Nueva sugerencia
         </a>
       </div>
 

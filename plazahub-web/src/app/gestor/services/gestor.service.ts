@@ -16,6 +16,7 @@ export interface TurnoGestor {
   efectivoEnCajaCierre?: number;
   notasCierre?: string;
   createdAt: string;
+  sinDisponibilidadProximos7Dias?: boolean;
 }
 
 export interface CerrarTurnoPayload {

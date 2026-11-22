@@ -12,6 +12,7 @@ public class DocumentoComunidad : BaseEntity<Guid>
     public string Nombre { get; set; } = string.Empty;
     public string Tipo { get; set; } = TipoDocumento.Otro;
     public string? Descripcion { get; set; }
+    public bool VisibleParaInquilinos { get; set; } = false;
     public Guid? VersionVigenteId { get; set; }
 
     public ICollection<VersionDocumento> Versiones { get; set; } = new List<VersionDocumento>();

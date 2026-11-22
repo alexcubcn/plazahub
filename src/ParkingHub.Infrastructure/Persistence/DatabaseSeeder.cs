@@ -17,7 +17,7 @@ public class DatabaseSeeder(
     ILogger<DatabaseSeeder> logger)
 {
     private static readonly string[] Roles =
-        ["SUPER_ADMIN", "ADMIN", "GESTOR", "PROPIETARIO", "INQUILINO"];
+        ["SUPER_ADMIN", "ADMIN", "GESTOR", "VIGILANTE", "PROPIETARIO", "INQUILINO"];
 
     public async Task SeedAsync()
     {
@@ -184,24 +184,6 @@ public class DatabaseSeeder(
             Caract(c04.Id,  0, 400, 200, 200, "MOTO",                   "EXTERIOR", "Plaza para moto. En mantenimiento.", null)
         );
 
-        // ── Fotos (placeholder) para 6 plazas ────────────────────────────────
-        var fotoSeed = new (Guid PlazaId, string Label)[]
-        {
-            (a01.Id, "A-01"), (a02.Id, "A-02"),
-            (b01.Id, "B-01"), (b02.Id, "B-02"),
-            (c01.Id, "C-01"), (c02.Id, "C-02"),
-        };
-
-        foreach (var (plazaId, label) in fotoSeed)
-        {
-            dbContext.FotosPlaza.Add(new FotoPlaza(Guid.NewGuid())
-            {
-                PlazaId = plazaId,
-                Url = $"https://placehold.co/800x600/cccccc/555555?text={Uri.EscapeDataString($"Plaza {label}")}",
-                Orden = 1
-            });
-        }
-
         // ── AnuncioVenta para plazas EN_VENTA ─────────────────────────────────
         dbContext.AnunciosVenta.AddRange(
             new AnuncioVenta(Guid.NewGuid())
@@ -231,7 +213,7 @@ public class DatabaseSeeder(
         );
 
         await dbContext.SaveChangesAsync();
-        logger.LogInformation("Seed completo: 3 propietarios, 12 plazas, 3 planos, 6 fotos, 3 anuncios para 'barcelona'.");
+        logger.LogInformation("Seed completo: 3 propietarios, 12 plazas, 3 planos, 3 anuncios para 'barcelona'.");
     }
 
     private async Task SeedConfiguracionComunidadAsync()
@@ -366,4 +348,5 @@ public class DatabaseSeeder(
             DescripcionAdicional = descripcion,
             IndicacionesUbicacion = indicaciones
         };
+
 }

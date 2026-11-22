@@ -83,7 +83,8 @@ builder.Services.AddCors(options =>
             policy.WithOrigins("http://localhost:4200")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
-                  .AllowCredentials();
+                  .AllowCredentials()
+                  .WithExposedHeaders("Content-Disposition");
         }
         else
         {
@@ -94,7 +95,8 @@ builder.Services.AddCors(options =>
             policy.WithOrigins(allowedOrigins)
                   .WithHeaders("Content-Type", "Authorization", "Accept", "X-Requested-With")
                   .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                  .AllowCredentials();
+                  .AllowCredentials()
+                  .WithExposedHeaders("Content-Disposition");
         }
     });
 });

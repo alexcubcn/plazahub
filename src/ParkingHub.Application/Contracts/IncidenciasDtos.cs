@@ -6,11 +6,13 @@ public record CrearIncidenciaRequest(
     string Titulo,
     string Descripcion,
     string Categoria,
-    string Urgencia);
+    string Urgencia,
+    string? Zona = null);
 
 public record ActualizarIncidenciaRequest(
     string? Estado,
-    string? AsignadaAId);
+    string? AsignadaAId,
+    string? MotivoResolucion);
 
 public record IncidenciaListItemDto(
     Guid Id,
@@ -20,7 +22,11 @@ public record IncidenciaListItemDto(
     string Estado,
     DateTime CreadaEn,
     int TotalAdjuntos,
-    string ReportadaPor = "");
+    string ReportadaPor = "",
+    string? MotivoResolucion = null,
+    DateTime? FechaResolucion = null,
+    string? CerradoPorNombre = null,
+    string? Zona = null);
 
 public record AdjuntoIncidenciaDto(
     Guid Id,
@@ -45,4 +51,8 @@ public record IncidenciaDetalleDto(
     string? AsignadaAId,
     DateTime CreadaEn,
     IEnumerable<AdjuntoIncidenciaDto> Adjuntos,
-    IEnumerable<ComentarioDto>? ComentariosInternos);
+    IEnumerable<ComentarioDto>? ComentariosInternos,
+    string? MotivoResolucion = null,
+    DateTime? FechaResolucion = null,
+    string? CerradoPorNombre = null,
+    string? Zona = null);
