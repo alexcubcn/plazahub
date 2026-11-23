@@ -23,7 +23,7 @@ public class InvitationsController(
     IEmailService emailService,
     IConfiguration configuration) : ControllerBase
 {
-    private static readonly string[] AllowedRoles = ["ADMIN", "GESTOR", "PROPIETARIO", "INQUILINO"];
+    private static readonly string[] AllowedRoles = ["ADMIN", "GESTOR", "VIGILANTE", "PROPIETARIO", "INQUILINO"];
     private readonly int _refreshTokenExpiryDays =
         int.Parse(configuration["Jwt:RefreshTokenExpiryDays"] ?? "30");
 

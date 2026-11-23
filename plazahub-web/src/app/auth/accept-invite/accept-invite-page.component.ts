@@ -162,6 +162,7 @@ export class AcceptInvitePageComponent implements OnInit {
       .subscribe({
         next: (res) => {
           localStorage.setItem('parkinghub_access_token', res.data.accessToken);
+          this.auth.currentUser$.next(res.data.user);
           this.router.navigate([this.auth.getRolePortal()]);
         },
         error: (err) => {

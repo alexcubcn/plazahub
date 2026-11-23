@@ -1,4 +1,4 @@
-export type AppRole = 'SUPER_ADMIN' | 'ADMIN' | 'GESTOR' | 'PROPIETARIO' | 'INQUILINO';
+export type AppRole = 'SUPER_ADMIN' | 'ADMIN' | 'GESTOR' | 'VIGILANTE' | 'PROPIETARIO' | 'INQUILINO';
 
 export interface AuthUser {
   id: string;

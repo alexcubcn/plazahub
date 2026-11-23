@@ -51,8 +51,8 @@
 
 ## 8. Verificación
 
-- [ ] 8.1 Verificar en browser: ADMIN crea usuario VIGILANTE → VIGILANTE inicia sesión → ve el portal `/vigilante` con las 4 secciones
-- [ ] 8.2 Verificar en browser: VIGILANTE abre turno → aparece en el portal con hora de inicio → VIGILANTE cierra turno con nota → aparece en listado de Admin como tipo VIGILANCIA sin importes
-- [ ] 8.3 Verificar en browser: VIGILANTE crea incidencia categoría SEGURIDAD con zona → Admin/Gestor reciben email con prefijo [SEGURIDAD] → Admin ve la zona en el detalle
-- [ ] 8.4 Verificar en browser: VIGILANTE ve las visitas de garita del día en modo lectura sin controles de edición
-- [ ] 8.5 Verificar que VIGILANTE NO puede acceder a `/gestor`, `/admin`, `/propietario` ni `/inquilino`
+- [x] 8.1 Verificar en browser: ADMIN crea usuario VIGILANTE → VIGILANTE inicia sesión → ve el portal `/vigilante` con las 4 secciones
+- [x] 8.2 Verificar en browser: VIGILANTE abre turno → aparece en el portal con hora de inicio → VIGILANTE cierra turno con nota → aparece en listado de Admin como tipo VIGILANCIA sin importes
+- [x] 8.3 Verificar en browser: VIGILANTE crea incidencia categoría SEGURIDAD con zona → Admin/Gestor reciben email con prefijo [SEGURIDAD] → Admin ve la zona en el detalle
+- [x] 8.4 Verificar en browser: VIGILANTE ve las visitas de garita del día en modo lectura sin controles de edición
+- [x] 8.5 Verificar que VIGILANTE NO puede acceder a `/gestor`, `/admin`, `/propietario` ni `/inquilino`

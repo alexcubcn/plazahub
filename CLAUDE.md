@@ -157,6 +157,10 @@ FASE 4B — TRANSVERSAL (fuera de secuencia de dominio)
                                    Integridad financiera: edición/borrado solo en mes en curso.
   ✅ parking-fisica             → Altura y ancho máximo de acceso configurables por ADMIN.
                                    Visibles en catálogo público (listados y fichas).
+  🔲 password-recovery          → Recuperación de contraseña por email (token 1h) y cambio de
+                                   contraseña autenticado. Enlace en login. Páginas Angular:
+                                   /auth/forgot-password, /auth/reset-password, /auth/change-password.
+                                   Accesible desde el sidenav de todos los portales.
 
 FASE 5 — COMUNIDAD
   ✅ 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos

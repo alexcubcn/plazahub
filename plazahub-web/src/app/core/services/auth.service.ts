@@ -100,6 +100,7 @@ export class AuthService {
       SUPER_ADMIN: '/superadmin',
       ADMIN: '/admin',
       GESTOR: '/gestor',
+      VIGILANTE: '/vigilante',
       PROPIETARIO: '/propietario',
       INQUILINO: '/inquilino'
     };
