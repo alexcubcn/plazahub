@@ -50,12 +50,12 @@
 
 ## 9. Verificación
 
-- [ ] 9.1 Verificar en browser: hover en tarjetas del catálogo de alquiler eleva la tarjeta y hace zoom en la imagen
-- [ ] 9.2 Verificar en browser: animación de entrada secuencial visible al cargar el catálogo
-- [ ] 9.3 Verificar en browser: skeletons aparecen al cargar y se reemplazan por tarjetas reales
-- [ ] 9.4 Verificar en browser: hero del catálogo tiene animación de entrada y fondo gradiente
-- [ ] 9.5 Verificar en browser: header del catálogo añade sombra al hacer scroll
-- [ ] 9.6 Verificar en browser: sidenav muestra barra animada en el ítem activo al navegar entre secciones
-- [ ] 9.7 Verificar en browser: chip URGENTE en incidencias muestra pulso animado
-- [ ] 9.8 Verificar en browser: transición de ruta (fade) al navegar entre secciones del catálogo
+- [x] 9.1 Verificar en browser: hover en tarjetas del catálogo de alquiler eleva la tarjeta y hace zoom en la imagen
+- [x] 9.2 Verificar en browser: animación de entrada secuencial visible al cargar el catálogo
+- [x] 9.3 Verificar en browser: skeletons aparecen al cargar y se reemplazan por tarjetas reales
+- [x] 9.4 Verificar en browser: hero del catálogo tiene animación de entrada y fondo gradiente
+- [x] 9.5 Verificar en browser: header del catálogo añade sombra al hacer scroll
+- [x] 9.6 Verificar en browser: sidenav muestra barra animada en el ítem activo al navegar entre secciones
+- [x] 9.7 Verificar en browser: chip URGENTE en incidencias muestra pulso animado
+- [x] 9.8 Verificar en browser: transición de ruta (fade) al navegar entre secciones del catálogo
 - [x] 9.9 Compilación TypeScript sin errores: `ng build` pasa limpio

@@ -123,10 +123,9 @@ Leyenda: ✅ archivado | 🔲 pendiente
 ```
 FASE 0 — TRANSVERSALES (fuera de secuencia de dominio)
   ✅ design-system        → Design tokens CSS, tema Angular Material M3, componentes compartidos
-  🔲 ui-polish            → Rediseño visual de portales: sidenav, densidad, tipografía, componentes
-                             más ricos. A planificar después del change 19 (flex-parking) o antes si
-                             se acuerda con el usuario. Motivación: aspecto demasiado minimalista en
-                             algunos portales, comportamientos visuales a corregir.
+  ✅ ui-polish            → Hover enriquecido, skeleton screens, animaciones de entrada, hero del
+                             catálogo, sidenav con barra activa, chip urgente con pulso, transiciones
+                             de ruta. Tokens de movimiento y elevación añadidos.
 
 FASE 1 — INFRAESTRUCTURA
   ✅ 1. parking-foundation       → Solución .NET, EF Core, PostgreSQL, SendGrid, Swagger
@@ -157,10 +156,18 @@ FASE 4B — TRANSVERSAL (fuera de secuencia de dominio)
                                    Integridad financiera: edición/borrado solo en mes en curso.
   ✅ parking-fisica             → Altura y ancho máximo de acceso configurables por ADMIN.
                                    Visibles en catálogo público (listados y fichas).
-  🔲 password-recovery          → Recuperación de contraseña por email (token 1h) y cambio de
+  ✅ password-recovery          → Recuperación de contraseña por email (token 1h) y cambio de
                                    contraseña autenticado. Enlace en login. Páginas Angular:
                                    /auth/forgot-password, /auth/reset-password, /auth/change-password.
                                    Accesible desde el sidenav de todos los portales.
+  ✅ vigilante-role             → Rol VIGILANTE (6º rol): portal propio, turno de VIGILANCIA,
+                                   gestión de incidencias con categoría SEGURIDAD y campo zona,
+                                   acceso solo a secciones autorizadas.
+  ✅ rental-application-flow    → Flujo extendido de solicitud de alquiler (archivado 2026-11-22).
+  ✅ garita-visit-calendar      → Calendario de disponibilidad de garita: DiaGarita + FranjaGarita,
+                                   marcado de visitas por Inquilino, notificaciones a Gestores,
+                                   configuración de límite de antelación, panel de visitas de hoy
+                                   en turno activo.
 
 FASE 5 — COMUNIDAD
   ✅ 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos

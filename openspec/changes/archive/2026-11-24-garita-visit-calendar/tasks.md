@@ -60,10 +60,10 @@
 
 ## 9. Verificación
 
-- [ ] 9.1 Verificar en browser: Admin crea un día con dos franjas, Gestor recibe email, Inquilino ve el día disponible en el calendario
-- [ ] 9.2 Verificar en browser: Inquilino marca visita en una franja, Gestor recibe email y ve la visita en "Visitas de hoy"
-- [ ] 9.3 Verificar en browser: día más allá del límite de antelación aparece deshabilitado para el Inquilino
-- [ ] 9.4 Verificar en browser: banner de advertencia en turno activo cuando no hay días configurados en los próximos 7 días
+- [x] 9.1 Verificar en browser: Admin crea un día con dos franjas, Gestor recibe email, Inquilino ve el día disponible en el calendario
+- [x] 9.2 Verificar en browser: Inquilino marca visita en una franja, Gestor recibe email y ve la visita en "Visitas de hoy"
+- [x] 9.3 Verificar en browser: día más allá del límite de antelación aparece deshabilitado para el Inquilino
+- [x] 9.4 Verificar en browser: banner de advertencia en turno activo cuando no hay días configurados en los próximos 7 días
 
 ## 10. Correcciones y mejoras detectadas durante verificación
 

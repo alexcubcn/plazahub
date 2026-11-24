@@ -85,6 +85,7 @@ Los estilos globales SHALL definir una escala de espaciado basada en múltiplos 
 - `--ph-space-4: 16px`
 - `--ph-space-6: 24px`
 - `--ph-space-8: 32px`
+- `--ph-space-10: 40px`
 - `--ph-space-12: 48px`
 - `--ph-space-16: 64px`
 
@@ -101,12 +102,36 @@ Radios de borde:
 - `--ph-radius-sm: 6px` (badges, chips)
 - `--ph-radius: 10px` (cards, inputs)
 - `--ph-radius-lg: 16px` (modales, paneles)
+- `--ph-radius-xl: 24px` (cards destacadas del catálogo)
 
 Sombras:
-- `--ph-shadow-sm: 0 1px 3px rgba(0,0,0,0.08)` (hover sutil)
+- `--ph-shadow-sm: 0 1px 3px rgba(0,0,0,0.08)` (hover sutil, header con scroll)
 - `--ph-shadow: 0 2px 8px rgba(0,0,0,0.10)` (cards en reposo)
-- `--ph-shadow-lg: 0 8px 24px rgba(0,0,0,0.12)` (modales, drawers)
+- `--ph-shadow-lg: 0 8px 24px rgba(0,0,0,0.14)` (cards en hover, modales, drawers)
+- `--ph-shadow-hover: 0 12px 32px rgba(30,95,173,0.18)` (hover en cards del catálogo público — sombra con tinte primario)
 
 #### Scenario: Cards con elevación consistente
 - **WHEN** se renderiza cualquier `mat-card` de la aplicación
 - **THEN** SHALL usar `--ph-shadow` en reposo y `--ph-shadow-lg` en hover, con transición de 200ms.
+
+### Requirement: Tokens de movimiento
+Los estilos globales SHALL definir tokens CSS para animaciones y transiciones:
+
+Duraciones:
+- `--ph-duration-fast: 150ms`
+- `--ph-duration: 200ms`
+- `--ph-duration-slow: 350ms`
+
+Funciones de easing:
+- `--ph-easing-out: cubic-bezier(0.0, 0.0, 0.2, 1)` (elementos que entran o se elevan)
+- `--ph-easing-in: cubic-bezier(0.4, 0.0, 1, 1)` (elementos que salen)
+- `--ph-easing-standard: cubic-bezier(0.4, 0.0, 0.2, 1)` (movimientos de posición)
+
+Tokens compuestos:
+- `--ph-transition-fast: var(--ph-duration-fast) var(--ph-easing-out)`
+- `--ph-transition: var(--ph-duration) var(--ph-easing-out)`
+- `--ph-transition-slow: var(--ph-duration-slow) var(--ph-easing-standard)`
+
+#### Scenario: Token de transición usado en hover de card
+- **WHEN** una card implementa `transition: transform var(--ph-transition), box-shadow var(--ph-transition)`
+- **THEN** el hover SHALL completarse en exactamente 200ms con easing `cubic-bezier(0.0,0.0,0.2,1)`

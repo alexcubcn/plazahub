@@ -56,8 +56,33 @@ El `PublicHeaderComponent` y `PublicFooterComponent` existentes SHALL actualizar
 - **THEN** el enlace "Alquiler" SHALL mostrar el color `--ph-primary` y un subrayado de 2px como indicador visual de ruta activa (`routerLinkActive`).
 
 ### Requirement: Actualización visual de las tarjetas del catálogo público
-`SpotCardAlquilerComponent` y `SpotCardComprarComponent` SHALL actualizarse para usar los tokens de diseño: radio `--ph-radius`, sombra `--ph-shadow`, espaciado `--ph-space-*`. Las tarjetas SHALL tener hover con `transform: translateY(-2px)` y `--ph-shadow-lg` para sensación de profundidad al explorar el catálogo.
+`SpotCardAlquilerComponent` y `SpotCardComprarComponent` SHALL actualizarse para usar los tokens de diseño: radio `--ph-radius`, sombra `--ph-shadow`, espaciado `--ph-space-*`. Las tarjetas SHALL tener hover con `transform: translateY(-3px)` y `box-shadow: var(--ph-shadow-hover)` con `transition: transform 300ms var(--ph-easing-out)`.
 
 #### Scenario: Tarjeta con hover elevado
-- **WHEN** el cursor pasa sobre una tarjeta de plaza
-- **THEN** SHALL aplicar `transform: translateY(-2px)` y `--ph-shadow-lg` con transición de 200ms ease.
+- **WHEN** el cursor pasa sobre una tarjeta de plaza del catálogo
+- **THEN** SHALL aplicar `transform: translateY(-3px)` y `--ph-shadow-hover` en `200ms var(--ph-easing-out)`
+
+### Requirement: SkeletonCardComponent para estados de carga
+`SkeletonCardComponent` (`app/shared/skeleton-card.component.ts`) SHALL ser un standalone component que muestre el esqueleto animado de una tarjeta de contenido. SHALL aceptar `@Input() count: number = 6` para renderizar N skeletons en un grid. El shimmer SHALL implementarse con `@keyframes shimmer` usando `background: linear-gradient(90deg, --ph-gray-100, --ph-gray-300, --ph-gray-100)` y `background-size: 200%`. Los skeletons SHALL tener una altura mínima de `280px` para coincidir con las cards del catálogo.
+
+#### Scenario: Lista cargando muestra skeletons
+- **WHEN** `cargando()` es `true` en un listado de tarjetas
+- **THEN** SHALL mostrar 6 rectangulares animados con el efecto shimmer
+
+#### Scenario: Dimensiones consistentes con las tarjetas reales
+- **WHEN** los skeletons se renderizan en el grid del catálogo
+- **THEN** SHALL ocupar el mismo espacio visual que las tarjetas reales, evitando salto de layout al cargar
+
+### Requirement: Clase utilitaria `.ph-card-interactive` para hover en tarjetas de portales
+Los estilos globales SHALL definir una clase `.ph-card-interactive` que implemente el hover estándar de tarjeta: `cursor: pointer`, `transition: transform var(--ph-transition), box-shadow var(--ph-transition)` y en hover `transform: translateY(-2px)`, `box-shadow: var(--ph-shadow-lg)`. Esta clase SHALL aplicarse a las tarjetas de incidencias, pagos, contratos y comunicados en todos los portales.
+
+#### Scenario: Tarjeta de incidencia con hover
+- **WHEN** el cursor entra sobre una tarjeta de incidencia en el portal Admin
+- **THEN** la tarjeta SHALL elevarse 2px con la sombra aumentada en 200ms
+
+### Requirement: Clase utilitaria `.ph-list-animated` para animaciones de entrada en listas
+Los estilos globales SHALL definir un `@keyframes` `ph-fade-slide-in` y la clase `.ph-list-animated > *` que aplique la animación con `animation-fill-mode: both`. El stagger SHALL calcularse por binding en el template: `[style.animation-delay]="'calc(' + i + ' * 60ms)'"` con un cap de `300ms` usando `min()` CSS.
+
+#### Scenario: Ítems de lista entran con animación secuencial
+- **WHEN** una lista con clase `ph-list-animated` termina de renderizarse
+- **THEN** cada hijo SHALL aparecer con fade-in + slide-up con un retraso de 60ms por ítem
