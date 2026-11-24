@@ -65,6 +65,9 @@ interface NavItem {
         </mat-nav-list>
 
         <div class="sidenav-footer">
+          <a mat-button routerLink="/auth/change-password" class="change-pwd-btn">
+            <mat-icon>lock</mat-icon> Cambiar contraseña
+          </a>
           <button mat-button (click)="logout()" class="logout-btn">
             <mat-icon>logout</mat-icon> Cerrar sesión
           </button>
@@ -132,7 +135,7 @@ interface NavItem {
       border-top: 1px solid var(--ph-gray-200);
     }
 
-    .logout-btn { width: 100%; color: var(--ph-gray-600); }
+    .change-pwd-btn, .logout-btn { width: 100%; color: var(--ph-gray-600); }
 
     .portal-toolbar {
       position: sticky;

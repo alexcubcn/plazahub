@@ -8,9 +8,10 @@ public class NullEmailService(ILogger<NullEmailService> logger) : IEmailService
     public Task SendAsync(EmailMessage message, CancellationToken ct = default)
     {
         logger.LogInformation(
-            "[NullEmailService] Email no enviado — Asunto: {Subject} | Para: {Recipients}",
+            "[NullEmailService] Email no enviado — Asunto: {Subject} | Para: {Recipients}\n{Body}",
             message.Subject,
-            string.Join(", ", message.To));
+            string.Join(", ", message.To),
+            message.PlainTextBody);
 
         return Task.CompletedTask;
     }

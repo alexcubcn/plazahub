@@ -116,6 +116,10 @@ import { AuthService } from '../../core/services/auth.service';
               </button>
             </div>
 
+            <div class="forgot-link">
+              <a routerLink="/auth/forgot-password">¿Olvidaste tu contraseña?</a>
+            </div>
+
           </form>
 
           <div class="back-to-catalog">
@@ -369,6 +373,18 @@ import { AuthService } from '../../core/services/auth.service';
 
     @keyframes spin {
       to { transform: rotate(360deg); }
+    }
+
+    /* ── Enlace olvidé contraseña ── */
+    .forgot-link {
+      text-align: center;
+      margin-top: 4px;
+      a {
+        font-size: 0.8rem;
+        color: #6B7280;
+        text-decoration: none;
+        &:hover { color: #1E5FAD; text-decoration: underline; }
+      }
     }
 
     /* ── Enlace volver al catálogo ── */

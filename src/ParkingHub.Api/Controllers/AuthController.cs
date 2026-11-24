@@ -7,6 +7,7 @@ using ParkingHub.Api.Models;
 using ParkingHub.Application.Contracts;
 using ParkingHub.Domain.Auth;
 using ParkingHub.Infrastructure.Auth;
+using ParkingHub.Infrastructure.Email;
 using ParkingHub.Infrastructure.Persistence;
 using System.Security.Claims;
 
@@ -19,6 +20,7 @@ public class AuthController(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
     ITokenService tokenService,
+    IEmailService emailService,
     AppDbContext dbContext,
     IConfiguration configuration) : ControllerBase
 {
@@ -171,6 +173,126 @@ public class AuthController(
         => Response.Cookies.Delete("refresh_token",
             new CookieOptions { HttpOnly = true, Secure = true, SameSite = SameSiteMode.Strict });
 
+    // POST /api/v1/auth/forgot-password
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ForgotPassword(
+        [FromBody] ForgotPasswordRequest request, CancellationToken ct)
+    {
+        var user = await userManager.FindByEmailAsync(request.Email);
+        if (user is not null && user.IsActive)
+        {
+            // Invalidate previous tokens
+            var previous = await dbContext.PasswordResetTokens
+                .Where(t => t.UserId == user.Id && t.UsedAt == null)
+                .ToListAsync(ct);
+            var now = DateTime.UtcNow;
+            foreach (var t in previous) t.UsedAt = now;
+
+            var rawToken = tokenService.GenerateRefreshToken();
+            var resetToken = new PasswordResetToken(Guid.NewGuid())
+            {
+                UserId = user.Id,
+                TokenHash = tokenService.HashToken(rawToken),
+                ExpiresAt = now.AddHours(1),
+                CreatedAt = now
+            };
+            dbContext.PasswordResetTokens.Add(resetToken);
+            await dbContext.SaveChangesAsync(ct);
+
+            var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://aparkio.com";
+            var email = PasswordResetEmailBuilder.Build(user.Email!, frontendUrl, rawToken);
+            await emailService.SendAsync(email, ct);
+        }
+
+        return Ok(ApiResponse<object>.Ok(new
+        {
+            message = "Si el email existe en el sistema, recibirás un enlace en breve."
+        }));
+    }
+
+    // POST /api/v1/auth/reset-password
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequest request, CancellationToken ct)
+    {
+        if (request.NewPassword != request.ConfirmPassword)
+            return BadRequest(ApiResponse<object>.Fail("Las contraseñas no coinciden."));
+
+        var tokenHash = tokenService.HashToken(request.Token);
+        var stored = await dbContext.PasswordResetTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
+
+        if (stored is null || !stored.IsValid)
+            return BadRequest(ApiResponse<object>.Fail(
+                stored?.IsUsed == true
+                    ? "Este enlace ya ha sido utilizado."
+                    : "El enlace ha expirado o no es válido."));
+
+        var user = await userManager.FindByIdAsync(stored.UserId);
+        if (user is null || !user.IsActive)
+            return BadRequest(ApiResponse<object>.Fail("El enlace ha expirado o no es válido."));
+
+        var identityToken = await userManager.GeneratePasswordResetTokenAsync(user);
+        var result = await userManager.ResetPasswordAsync(user, identityToken, request.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(" ", result.Errors.Select(e => TranslateIdentityError(e.Code)));
+            return BadRequest(ApiResponse<object>.Fail(errors));
+        }
+
+        stored.UsedAt = DateTime.UtcNow;
+        await dbContext.SaveChangesAsync(ct);
+
+        return Ok(ApiResponse<object>.Ok(new
+        {
+            message = "Contraseña actualizada correctamente. Ya puedes iniciar sesión."
+        }));
+    }
+
+    // POST /api/v1/auth/change-password
+    [Authorize]
+    [HttpPost("change-password")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangePassword(
+        [FromBody] ChangePasswordRequest request, CancellationToken ct)
+    {
+        if (request.NewPassword != request.ConfirmPassword)
+            return BadRequest(ApiResponse<object>.Fail("Las contraseñas no coinciden."));
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var user = await userManager.FindByIdAsync(userId!);
+        if (user is null)
+            return BadRequest(ApiResponse<object>.Fail("Usuario no encontrado."));
+
+        var result = await userManager.ChangePasswordAsync(
+            user, request.CurrentPassword, request.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(" ", result.Errors.Select(e => TranslateIdentityError(e.Code)));
+            return BadRequest(ApiResponse<object>.Fail(errors));
+        }
+
+        return Ok(ApiResponse<object>.Ok(new { message = "Contraseña actualizada correctamente." }));
+    }
+
+    private static string TranslateIdentityError(string code) => code switch
+    {
+        "PasswordTooShort" => "La contraseña debe tener al menos 8 caracteres.",
+        "PasswordRequiresUpper" => "La contraseña debe contener al menos una mayúscula.",
+        "PasswordRequiresDigit" => "La contraseña debe contener al menos un número.",
+        "PasswordRequiresNonAlphanumeric" => "La contraseña debe contener al menos un carácter especial.",
+        "PasswordMismatch" => "La contraseña actual es incorrecta.",
+        _ => "Error al cambiar la contraseña."
+    };
+
     private async Task RevokeAllUserTokensAsync(string userId, CancellationToken ct)
     {
         var tokens = await dbContext.RefreshTokens
@@ -186,3 +308,6 @@ public record LoginRequest(string Email, string Password);
 public record LoginResponse(string AccessToken, int ExpiresIn, UserInfo User);
 public record RefreshResponse(string AccessToken, int ExpiresIn);
 public record UserInfo(string Id, string FullName, string Email, string Role, Guid? ParkingId);
+public record ForgotPasswordRequest(string Email);
+public record ResetPasswordRequest(string Token, string NewPassword, string ConfirmPassword);
+public record ChangePasswordRequest(string CurrentPassword, string NewPassword, string ConfirmPassword);

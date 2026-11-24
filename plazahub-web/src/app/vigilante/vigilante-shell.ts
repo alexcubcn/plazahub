@@ -35,6 +35,9 @@ interface NavItem { label: string; icon: string; route: string; }
           }
         </mat-nav-list>
         <div class="sidenav-footer">
+          <a mat-button routerLink="/auth/change-password" class="change-pwd-btn">
+            <mat-icon>lock</mat-icon> Cambiar contraseña
+          </a>
           <button mat-button (click)="logout()" class="logout-btn">
             <mat-icon>logout</mat-icon> Cerrar sesión
           </button>
@@ -79,7 +82,7 @@ interface NavItem { label: string; icon: string; route: string; }
       to   { transform: translateY(-50%) scaleY(1); }
     }
     .sidenav-footer { position: absolute; bottom: 0; width: 100%; padding: var(--ph-space-3); border-top: 1px solid var(--ph-gray-200); }
-    .logout-btn { width: 100%; color: var(--ph-gray-600); }
+    .change-pwd-btn, .logout-btn { width: 100%; color: var(--ph-gray-600); }
     .portal-toolbar { position: sticky; top: 0; z-index: 100; }
     .toolbar-title { font-size: 1rem; font-weight: 600; }
     .page-wrapper { padding: var(--ph-space-6); max-width: 1200px; }

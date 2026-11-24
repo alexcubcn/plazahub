@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ModuloParking> ModulosParking => Set<ModuloParking>();
     public DbSet<ConfiguracionTurnos> ConfiguracionesTurnos => Set<ConfiguracionTurnos>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<InvitacionRegistro> InvitacionesRegistro => Set<InvitacionRegistro>();
     public DbSet<PropietarioProfile> Propietarios => Set<PropietarioProfile>();
     public DbSet<PlazaParking> PlazasParking => Set<PlazaParking>();
