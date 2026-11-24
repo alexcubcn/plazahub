@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "parkinghub-web": {
+    "aparkio-web": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -67,10 +67,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "parkinghub-web:build:production"
+              "buildTarget": "aparkio-web:build:production"
             },
             "development": {
-              "buildTarget": "parkinghub-web:build:development"
+              "buildTarget": "aparkio-web:build:development"
             }
           },
           "defaultConfiguration": "development",

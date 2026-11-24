@@ -97,7 +97,7 @@ public static class SolicitudAlquilerEmailBuilder
 
         return new EmailMessage(
             To: [destinatarioEmail],
-            Subject: $"Tu solicitud ha sido aprobada — ParkingHub",
+            Subject: $"Tu solicitud ha sido aprobada — Aparkio",
             HtmlBody: html,
             PlainTextBody: plain);
     }
@@ -109,21 +109,21 @@ public static class SolicitudAlquilerEmailBuilder
     {
         var html = $"""
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-              <h2 style="color: #1E3A5F;">Actualización de tu solicitud de alquiler — ParkingHub</h2>
+              <h2 style="color: #1E3A5F;">Actualización de tu solicitud de alquiler — Aparkio</h2>
               <p>Hola {System.Net.WebUtility.HtmlEncode(nombreSolicitante)},</p>
               <p>Lamentamos informarte que tu solicitud de alquiler para la plaza <strong>{System.Net.WebUtility.HtmlEncode(numeroPlaza)}</strong> no ha podido ser aceptada en este momento.</p>
               <p>Si tienes alguna pregunta, puedes ponerte en contacto con el propietario directamente o visitar nuestro catálogo para encontrar otras plazas disponibles.</p>
-              <p style="color: #666; font-size: 13px; margin-top: 24px;">Gracias por tu interés en ParkingHub.</p>
+              <p style="color: #666; font-size: 13px; margin-top: 24px;">Gracias por tu interés en Aparkio.</p>
             </div>
             """;
 
-        var plain = $"Actualización de tu solicitud de alquiler — ParkingHub\n"
+        var plain = $"Actualización de tu solicitud de alquiler — Aparkio\n"
                   + $"Hola {nombreSolicitante}, tu solicitud para la plaza {numeroPlaza} no ha podido ser aceptada.\n"
-                  + "Gracias por tu interés en ParkingHub.";
+                  + "Gracias por tu interés en Aparkio.";
 
         return new EmailMessage(
             To: [destinatarioEmail],
-            Subject: "Actualización de tu solicitud de alquiler — ParkingHub",
+            Subject: "Actualización de tu solicitud de alquiler — Aparkio",
             HtmlBody: html,
             PlainTextBody: plain);
     }

@@ -76,7 +76,7 @@ public class PropietariosController(
             await dbContext.SaveChangesAsync(ct);
 
             var inviter = await userManager.FindByIdAsync(inviterId);
-            var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://parkinghub.com";
+            var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://aparkio.com";
             var email = InvitationEmailBuilder.Build(
                 request.Email, "PROPIETARIO", inviter?.FullName ?? "Administrador",
                 invitation.ExpiraEn, frontendUrl, token);

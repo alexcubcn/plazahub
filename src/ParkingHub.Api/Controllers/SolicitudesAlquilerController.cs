@@ -386,7 +386,7 @@ public class SolicitudesAlquilerController(
         dbContext.InvitacionesRegistro.Add(invitacion);
         await dbContext.SaveChangesAsync(ct);
 
-        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://parkinghub.com";
+        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://aparkio.com";
         var enlace = $"{frontendUrl}/auth/invite/{token}";
 
         return (invitacion.Id, enlace);

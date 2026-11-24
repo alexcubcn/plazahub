@@ -137,7 +137,7 @@ public class ComunicadosService(AppDbContext db, UserManager<ApplicationUser> us
             .Where(u => !string.IsNullOrEmpty(u.Email))
             .Select(u => new EmailMessage(
                 To: [u.Email!],
-                Subject: $"[ParkingHub] {comunicado.Titulo}",
+                Subject: $"[Aparkio] {comunicado.Titulo}",
                 HtmlBody: $"<h2>{comunicado.Titulo}</h2>{comunicado.Cuerpo}"));
 
         await emailService.SendBulkAsync(mensajes, ct);

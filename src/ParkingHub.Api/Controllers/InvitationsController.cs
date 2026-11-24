@@ -89,7 +89,7 @@ public class InvitationsController(
         dbContext.InvitacionesRegistro.Add(invitation);
         await dbContext.SaveChangesAsync(ct);
 
-        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://parkinghub.com";
+        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://aparkio.com";
         var email = InvitationEmailBuilder.Build(
             invitation.EmailDestino,
             invitation.RolDestino,

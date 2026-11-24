@@ -135,11 +135,11 @@ public partial class ParkingsController(
 
         cache.Remove($"parking_slug_{slug}");
 
-        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://parkinghub.com";
+        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://aparkio.com";
         var email = InvitationEmailBuilder.Build(
             request.AdminEmail,
             "ADMIN",
-            "ParkingHub",
+            "Aparkio",
             invitation.ExpiraEn,
             frontendUrl,
             token);

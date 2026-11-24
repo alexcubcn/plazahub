@@ -206,7 +206,7 @@ public class IncidenciasService(
             var esSeguridad = incidencia.Categoria == CategoriaIncidencia.Seguridad
                               && incidencia.Urgencia is UrgenciaIncidencia.Alta or UrgenciaIncidencia.Urgente;
             var prefijo = esSeguridad ? "[SEGURIDAD] " : string.Empty;
-            var asunto = $"[ParkingHub] {prefijo}Nueva incidencia [{incidencia.Urgencia}]: {incidencia.Titulo}";
+            var asunto = $"[Aparkio] {prefijo}Nueva incidencia [{incidencia.Urgencia}]: {incidencia.Titulo}";
             var zonaHtml = !string.IsNullOrWhiteSpace(incidencia.Zona)
                 ? $"<p><strong>Zona:</strong> {incidencia.Zona}</p>"
                 : string.Empty;

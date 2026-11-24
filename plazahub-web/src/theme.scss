@@ -1,6 +1,6 @@
 @use '@angular/material' as mat;
 
-$parkinghub-theme: mat.define-theme((
+$aparkio-theme: mat.define-theme((
   color: (
     theme-type: light,
     primary: mat.$blue-palette,
@@ -17,5 +17,5 @@ $parkinghub-theme: mat.define-theme((
 ));
 
 html {
-  @include mat.all-component-themes($parkinghub-theme);
+  @include mat.all-component-themes($aparkio-theme);
 }

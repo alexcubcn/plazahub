@@ -281,7 +281,7 @@ public class GaritaService(
             var gestores = await GetGestoresEmailsAsync(parkingId, ct);
             if (!gestores.Any()) return;
 
-            var asunto = "[ParkingHub] Calendario de garita actualizado";
+            var asunto = "[Aparkio] Calendario de garita actualizado";
             var html = $"<p>{mensaje}</p><p>Revisa el calendario en tu portal de gestor.</p>";
             var mensajes = gestores.Select(email => new EmailMessage([email], asunto, html));
             await emailService.SendBulkAsync(mensajes, ct);
@@ -305,7 +305,7 @@ public class GaritaService(
             var gestores = await GetGestoresEmailsAsync(parkingId, ct);
             if (!gestores.Any()) return;
 
-            var asunto = $"[ParkingHub] Visita programada — {nombre} el {fecha}";
+            var asunto = $"[Aparkio] Visita programada — {nombre} el {fecha}";
             var html = $"""
                 <h3>Nueva visita programada</h3>
                 <p><strong>Inquilino:</strong> {nombre}</p>
@@ -335,7 +335,7 @@ public class GaritaService(
             var gestores = await GetGestoresEmailsAsync(parkingId, ct);
             if (!gestores.Any()) return;
 
-            var asunto = $"[ParkingHub] Visita cancelada — {nombre} el {fecha}";
+            var asunto = $"[Aparkio] Visita cancelada — {nombre} el {fecha}";
             var html = $"""
                 <h3>Visita cancelada</h3>
                 <p><strong>Inquilino:</strong> {nombre}</p>

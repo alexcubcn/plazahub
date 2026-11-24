@@ -650,7 +650,7 @@ public class SpotsController(
                 await dbContext.SaveChangesAsync(ct);
 
                 var inviter = await userManager.FindByIdAsync(inviterId);
-                var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://parkinghub.com";
+                var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://aparkio.com";
                 var invEmail = InvitationEmailBuilder.Build(
                     datos.Email, "PROPIETARIO", inviter?.FullName ?? "Administrador",
                     DateTime.UtcNow.AddHours(72), frontendUrl, token);

@@ -33,7 +33,7 @@ public class ReciboAlquilerDocument(ReciboAlquilerData data) : IDocument
             page.Content().Element(ComposeContent);
             page.Footer().AlignCenter().Text(x =>
             {
-                x.Span("ParkingHub · Recibo generado automáticamente").FontSize(8).FontColor(Colors.Grey.Medium);
+                x.Span("Aparkio · Recibo generado automáticamente").FontSize(8).FontColor(Colors.Grey.Medium);
             });
         });
     }

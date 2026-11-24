@@ -98,7 +98,7 @@ public class ReunionesService(AppDbContext db, UserManager<ApplicationUser> user
                 .Where(u => !string.IsNullOrEmpty(u.Email))
                 .Select(u => new EmailMessage(
                     To: [u.Email!],
-                    Subject: $"[ParkingHub] Reunión cancelada: {reunion.Titulo}",
+                    Subject: $"[Aparkio] Reunión cancelada: {reunion.Titulo}",
                     HtmlBody: $"<h2>Reunión cancelada</h2><p>La reunión <strong>{reunion.Titulo}</strong> prevista para el {reunion.FechaHora:dd/MM/yyyy HH:mm} ha sido cancelada.</p>"));
 
             await emailService.SendBulkAsync(mensajes, ct);

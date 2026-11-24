@@ -42,7 +42,7 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
               <dt>ID interno</dt>
               <dd class="mono">{{ parking()!.id }}</dd>
               <dt>Subdominio</dt>
-              <dd>{{ parking()!.slug }}.parkinghub.com</dd>
+              <dd>{{ parking()!.slug }}.aparkio.com</dd>
             </dl>
 
             @if (!editandoPlantas()) {

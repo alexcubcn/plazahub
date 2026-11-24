@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { BehaviorSubject, Observable, tap, map } from 'rxjs';
 import { AppRole, AuthUser, LoginResponse, RefreshResponse } from '../models/auth.models';
 
-const TOKEN_KEY = 'parkinghub_access_token';
+const TOKEN_KEY = 'aparkio_access_token';
 
 const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
 

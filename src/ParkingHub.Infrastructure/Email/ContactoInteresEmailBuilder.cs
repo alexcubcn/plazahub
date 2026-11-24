@@ -46,7 +46,7 @@ public static class ContactoInteresEmailBuilder
               {mensajeSection}
               <p style="color: #666; font-size: 13px; margin-top: 24px;">
                 Puedes contactar directamente con el interesado para iniciar la negociación.
-                La transacción se realiza fuera de ParkingHub.
+                La transacción se realiza fuera de Aparkio.
               </p>
             </div>
             """;

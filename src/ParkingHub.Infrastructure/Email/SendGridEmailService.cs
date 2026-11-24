@@ -12,8 +12,8 @@ public class SendGridEmailService(
 {
     private readonly string _apiKey = configuration["Email:SendGridApiKey"]
         ?? throw new InvalidOperationException("Email:SendGridApiKey no está configurado.");
-    private readonly string _fromAddress = configuration["Email:FromAddress"] ?? "noreply@parkinghub.com";
-    private readonly string _fromName = configuration["Email:FromName"] ?? "ParkingHub";
+    private readonly string _fromAddress = configuration["Email:FromAddress"] ?? "noreply@aparkio.com";
+    private readonly string _fromName = configuration["Email:FromName"] ?? "Aparkio";
 
     public async Task SendAsync(EmailMessage message, CancellationToken ct = default)
     {

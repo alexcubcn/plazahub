@@ -113,7 +113,7 @@ public class SugerenciasService(
             if (!destinatarios.Any()) return;
 
             var remitente = sugerencia.Anonima ? "remitente anónimo" : "un usuario del parking";
-            var asunto = $"[ParkingHub] Nueva {sugerencia.Tipo.ToLower()} de {remitente}";
+            var asunto = $"[Aparkio] Nueva {sugerencia.Tipo.ToLower()} de {remitente}";
             var htmlBody = $"""
                 <h2>Nueva {sugerencia.Tipo.ToLower()} recibida</h2>
                 <p><strong>Tipo:</strong> {sugerencia.Tipo}</p>
