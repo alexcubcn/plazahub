@@ -20,6 +20,10 @@ public class Turno : BaseEntity<Guid>
     public decimal? EfectivoEnCajaCierre { get; set; }
     public string? NotasCierre { get; set; }
 
+    public bool PuedeCerrarse() => Estado == EstadoTurno.Activo;
+
+    public decimal CalcularEfectivoEnCaja(decimal cobrado, decimal entregado) => cobrado - entregado;
+
     public Parking Parking { get; set; } = null!;
 }
 

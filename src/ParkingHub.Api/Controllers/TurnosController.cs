@@ -185,7 +185,7 @@ public class TurnosController(
         if (turno is null)
             return NotFound(ApiResponse.Fail("Turno no encontrado."));
 
-        if (turno.Estado != EstadoTurno.Activo)
+        if (!turno.PuedeCerrarse())
             return UnprocessableEntity(ApiResponse.Fail("El turno ya está cerrado."));
 
         if ((userRole == "GESTOR" || userRole == "VIGILANTE") && turno.GestorId != userId)
@@ -205,7 +205,9 @@ public class TurnosController(
         {
             turno.EfectivoCobrado = request.EfectivoCobrado ?? 0m;
             turno.EfectivoEntregadoPropietarios = request.EfectivoEntregadoPropietarios ?? 0m;
-            turno.EfectivoEnCajaCierre = (request.EfectivoCobrado ?? 0m) - (request.EfectivoEntregadoPropietarios ?? 0m);
+            turno.EfectivoEnCajaCierre = turno.CalcularEfectivoEnCaja(
+                request.EfectivoCobrado ?? 0m,
+                request.EfectivoEntregadoPropietarios ?? 0m);
         }
 
         await dbContext.SaveChangesAsync(ct);

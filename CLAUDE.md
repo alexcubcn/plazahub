@@ -168,6 +168,9 @@ FASE 4B — TRANSVERSAL (fuera de secuencia de dominio)
                                    marcado de visitas por Inquilino, notificaciones a Gestores,
                                    configuración de límite de antelación, panel de visitas de hoy
                                    en turno activo.
+  ✅ backend-testing            → Suite de tests .NET: 23 tests unitarios (PagoAlquiler, Turno,
+                                   PasswordResetToken, VisitaGarita) + 21 tests de integración
+                                   (Auth, Turnos, Pagos, Garita, Incidencias) con Testcontainers.
 
 FASE 5 — COMUNIDAD
   ✅ 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos

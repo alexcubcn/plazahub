@@ -269,45 +269,40 @@ public class PagosAlquilerController(
     private (bool permitido, string? errorMsg) ValidarTransicion(
         PagoAlquiler pago, string nuevoEstado, string userRole, string userId, string? propietarioUserId)
     {
+        if (!PagoAlquilerDomainRules.EsTransicionValida(pago.Metodo, pago.Estado, nuevoEstado))
+            return (false, $"Transición no permitida para {pago.Metodo}: {pago.Estado} → {nuevoEstado}.");
+
         return pago.Metodo switch
         {
-            MetodoPago.Efectivo => nuevoEstado switch
-            {
-                EstadoPago.EnGarita when pago.Estado == EstadoPago.Pendiente =>
-                    userRole is "GESTOR" or "ADMIN" or "SUPER_ADMIN"
-                        ? (true, null)
-                        : (false, "FORBIDDEN"),
-                EstadoPago.EntregadoPropietario when pago.Estado == EstadoPago.EnGarita =>
-                    userRole is "GESTOR" or "ADMIN" or "SUPER_ADMIN"
-                        ? (true, null)
-                        : (false, "FORBIDDEN"),
-                _ => (false, $"Transición no permitida para EFECTIVO: {pago.Estado} → {nuevoEstado}.")
-            },
+            MetodoPago.Efectivo =>
+                userRole is "GESTOR" or "ADMIN" or "SUPER_ADMIN"
+                    ? (true, null)
+                    : (false, "FORBIDDEN"),
 
             MetodoPago.BizumPropietario => nuevoEstado switch
             {
-                EstadoPago.NotificadoPorInquilino when pago.Estado == EstadoPago.Pendiente =>
+                EstadoPago.NotificadoPorInquilino =>
                     userRole == "INQUILINO" && pago.InquilinoId == userId
                         ? (true, null)
                         : (false, "FORBIDDEN"),
-                EstadoPago.Confirmado when pago.Estado == EstadoPago.NotificadoPorInquilino =>
+                EstadoPago.Confirmado =>
                     userRole is "ADMIN" or "SUPER_ADMIN" || (userRole == "PROPIETARIO" && userId == propietarioUserId)
                         ? (true, null)
                         : (false, "FORBIDDEN"),
-                _ => (false, $"Transición no permitida para BIZUM_PROPIETARIO: {pago.Estado} → {nuevoEstado}.")
+                _ => (false, "FORBIDDEN")
             },
 
             MetodoPago.BizumParking => nuevoEstado switch
             {
-                EstadoPago.NotificadoPorInquilino when pago.Estado == EstadoPago.Pendiente =>
+                EstadoPago.NotificadoPorInquilino =>
                     userRole == "INQUILINO" && pago.InquilinoId == userId
                         ? (true, null)
                         : (false, "FORBIDDEN"),
-                EstadoPago.Confirmado when pago.Estado == EstadoPago.NotificadoPorInquilino =>
+                EstadoPago.Confirmado =>
                     userRole is "GESTOR" or "ADMIN" or "SUPER_ADMIN"
                         ? (true, null)
                         : (false, "FORBIDDEN"),
-                _ => (false, $"Transición no permitida para BIZUM_PARKING: {pago.Estado} → {nuevoEstado}.")
+                _ => (false, "FORBIDDEN")
             },
 
             _ => (false, "Método de pago desconocido.")
