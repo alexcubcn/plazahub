@@ -28,7 +28,8 @@ public static class ServiceCollectionExtensions
                 "La cadena de conexión 'ConnectionStrings:Default' no está configurada.");
 
         services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
+            options.UseNpgsql(connectionString,
+                npgsql => npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.GetName().Name)));
 
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
