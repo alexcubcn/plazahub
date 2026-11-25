@@ -130,6 +130,15 @@ var app = builder.Build();
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    // Diagnóstico: inspección directa del assembly
+    var infraAssembly = typeof(ParkingHub.Infrastructure.Persistence.AppDbContext).Assembly;
+    Console.WriteLine($"[STARTUP] Assembly: {infraAssembly.GetName().Name}");
+    var migTypes = infraAssembly.GetTypes()
+        .Where(t => typeof(Microsoft.EntityFrameworkCore.Migrations.Migration).IsAssignableFrom(t) && !t.IsAbstract)
+        .ToList();
+    Console.WriteLine($"[STARTUP] Migration types via reflection: {migTypes.Count}");
+
     var allMigrations = db.Database.GetMigrations().ToList();
     Console.WriteLine($"[STARTUP] Migrations in assembly: {allMigrations.Count}");
     var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
