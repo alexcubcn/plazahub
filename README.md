@@ -75,8 +75,8 @@ Plataforma SaaS multi-tenant para la gestión integral de comunidades de propiet
 | Excel | ClosedXML |
 | Gráficas | Chart.js / ng2-charts |
 | Tests backend | xUnit · Testcontainers (PostgreSQL real en tests) |
-| Contenedores | Docker Compose (desarrollo local) |
-| Hosting MVP | Hetzner VPS · Coolify |
+| Contenedores | Docker Compose (desarrollo local) · Docker (producción) |
+| Hosting MVP | Render.com (PostgreSQL gestionado + Web Service + Static Site) |
 
 ---
 

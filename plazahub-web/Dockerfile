@@ -8,7 +8,7 @@ COPY . .
 RUN npx ng build --configuration production
 
 FROM nginx:alpine AS runtime
-COPY --from=build /app/dist/plazahub-web/browser /usr/share/nginx/html
+COPY --from=build /app/dist/aparkio-web/browser /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
