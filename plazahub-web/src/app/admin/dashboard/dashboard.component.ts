@@ -4,7 +4,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import {
@@ -24,7 +24,7 @@ import { AdminService } from '../services/admin.service';
     BaseChartDirective,
     MatCardModule,
     MatButtonModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
     MatTableModule,
     MatIconModule,
     CurrencyPipe,
@@ -36,7 +36,7 @@ import { AdminService } from '../services/admin.service';
 
       @if (cargando()) {
         <div class="loading-center">
-          <mat-spinner diameter="48"></mat-spinner>
+          <app-spinner diameter="48"></app-spinner>
         </div>
       } @else {
 

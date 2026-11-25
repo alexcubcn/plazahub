@@ -2,20 +2,20 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { SuperAdminService, ParkingItem } from '../superadmin.service';
 
 @Component({
   selector: 'app-dashboard-superadmin',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatCardModule, MatIconModule, AppSpinnerComponent],
   template: `
     <div class="dashboard-container">
       <h1>Dashboard global</h1>
 
       @if (cargando()) {
         <div class="loading-center">
-          <mat-spinner diameter="48"></mat-spinner>
+          <app-spinner diameter="48"></app-spinner>
         </div>
       } @else {
         <div class="kpi-grid">

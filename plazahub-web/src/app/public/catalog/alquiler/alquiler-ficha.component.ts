@@ -7,7 +7,7 @@ import { SpotService, Spot } from '../../../core/services/spot.service';
 import { ParkingService } from '../../../core/services/parking.service';
 import { GaleriaComponent } from '../../../shared/galeria.component';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../../shared/app-spinner.component';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,10 +16,10 @@ import { MatInputModule } from '@angular/material/input';
 @Component({
   selector: 'app-alquiler-ficha',
   standalone: true,
-  imports: [GaleriaComponent, MatButtonModule, MatProgressSpinnerModule, MatDividerModule, MatCardModule, RouterLink, ReactiveFormsModule, MatFormFieldModule, MatInputModule],
+  imports: [GaleriaComponent, MatButtonModule, AppSpinnerComponent, MatDividerModule, MatCardModule, RouterLink, ReactiveFormsModule, MatFormFieldModule, MatInputModule],
   template: `
     @if (loading) {
-      <div class="spinner-wrapper"><mat-spinner diameter="48" /></div>
+      <div class="spinner-wrapper"><app-spinner diameter="48" /></div>
     } @else if (error) {
       <div class="error-state">
         <span class="material-icons">error_outline</span>

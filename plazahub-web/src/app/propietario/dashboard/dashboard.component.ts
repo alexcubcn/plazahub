@@ -5,7 +5,7 @@ import { forkJoin } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { PropietarioApiService } from '../services/propietario-api.service';
 import { ContratosService } from '../services/contratos.service';
 import { PagosService } from '../services/pagos.service';
@@ -22,13 +22,13 @@ interface Resumen {
 @Component({
   selector: 'app-dashboard-propietario',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatCardModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, CurrencyPipe],
+  imports: [CommonModule, RouterLink, MatCardModule, MatButtonModule, MatIconModule, AppSpinnerComponent, CurrencyPipe],
   template: `
     <div class="dashboard">
       <h1 class="page-title">Dashboard</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="48" /></div>
+        <div class="loading"><app-spinner diameter="48" /></div>
       } @else {
         <div class="kpi-grid">
           <mat-card class="kpi-card" routerLink="../plazas">

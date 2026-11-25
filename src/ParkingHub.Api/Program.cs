@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Microsoft.Extensions.FileProviders;
 using QuestPDF.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -150,6 +151,15 @@ if (app.Environment.IsDevelopment())
         c.RoutePrefix = "swagger";
     });
 }
+
+// Static files: servir uploads (fotos de plazas, documentos, etc.)
+var uploadsBasePath = Path.GetFullPath(app.Configuration["FileStorage:BasePath"] ?? "./uploads");
+Directory.CreateDirectory(uploadsBasePath);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsBasePath),
+    RequestPath = "/uploads"
+});
 
 app.UseHttpsRedirection();
 app.UseCors("AllowAngular");

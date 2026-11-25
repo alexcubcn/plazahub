@@ -11,7 +11,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
+import { SpotFotosComponent } from '../../shared/spot-fotos.component';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 
@@ -40,7 +41,7 @@ const ESTADO_LABELS: Record<string, string> = {
   imports: [
     CommonModule, FormsModule, RouterLink, MatCardModule, MatButtonModule, MatChipsModule,
     MatIconModule, MatSelectModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule,
-    MatSnackBarModule, MatProgressSpinnerModule,
+    MatSnackBarModule, AppSpinnerComponent, SpotFotosComponent,
   ],
   template: `
     <div class="page-header">
@@ -79,7 +80,7 @@ const ESTADO_LABELS: Record<string, string> = {
     }
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (plazasFiltradas().length === 0) {
       <p class="empty-state">No hay plazas con ese filtro.</p>
     } @else {
@@ -127,7 +128,18 @@ const ESTADO_LABELS: Record<string, string> = {
                     [checked]="plaza.delegadaAGestor"
                     (change)="toggleDelegacion(plaza, $event.checked)" />
                 </div>
+                <button mat-stroked-button class="btn-fotos"
+                        (click)="toggleFotos(plaza.id)">
+                  <mat-icon>photo_library</mat-icon>
+                  {{ fotosExpandida() === plaza.id ? 'Ocultar fotos' : 'Gestionar fotos' }}
+                </button>
               </div>
+
+              @if (fotosExpandida() === plaza.id) {
+                <div class="fotos-panel">
+                  <app-spot-fotos [spotId]="plaza.id" />
+                </div>
+              }
             </mat-card-content>
           </mat-card>
         }
@@ -172,6 +184,8 @@ const ESTADO_LABELS: Record<string, string> = {
     .estado-select { width: 100%; }
     .toggle-row { display: flex; justify-content: space-between; align-items: center; }
     .toggle-label { font-size: 0.875rem; color: var(--ph-gray-600); }
+    .btn-fotos { width: 100%; justify-content: flex-start; gap: var(--ph-space-1); font-size: 0.82rem; }
+    .fotos-panel { margin-top: var(--ph-space-4); padding-top: var(--ph-space-4); border-top: 1px solid var(--ph-gray-100); }
 
     .estado-chip { font-size: 0.75rem; }
     .estado-disponible { --mdc-chip-label-text-color: #16a34a; background: #dcfce7 !important; }
@@ -191,6 +205,7 @@ export class PlazasAdminComponent implements OnInit {
   readonly plazas = signal<PlazaAdmin[]>([]);
   readonly plazasFiltradas = signal<PlazaAdmin[]>([]);
   readonly estados = ESTADOS;
+  readonly fotosExpandida = signal<string | null>(null);
   filtroEstado = '';
   filtroTexto = '';
 
@@ -241,6 +256,10 @@ export class PlazasAdminComponent implements OnInit {
       },
       error: () => this.snackBar.open('Error al actualizar estado', 'OK', { duration: 4000 }),
     });
+  }
+
+  toggleFotos(plazaId: string): void {
+    this.fotosExpandida.update(id => id === plazaId ? null : plazaId);
   }
 
   toggleDelegacion(plaza: PlazaAdmin, delegada: boolean): void {

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatChipsModule } from '@angular/material/chips';
 import { ComunidadService, DocumentoResumen } from '../../propietario/services/comunidad.service';
 
@@ -24,14 +24,14 @@ const TIPO_ICON: Record<string, string> = {
 @Component({
   selector: 'app-documentos-inquilino',
   standalone: true,
-  imports: [CommonModule, MatListModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule, MatChipsModule],
+  imports: [CommonModule, MatListModule, MatIconModule, MatButtonModule, AppSpinnerComponent, MatChipsModule],
   template: `
     <div class="section">
       <h1 class="page-title">Documentos del parking</h1>
       <p class="page-sub">Normativa y documentos que el administrador ha puesto a tu disposición.</p>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (documentos().length === 0) {
         <div class="empty-state">
           <mat-icon>folder_open</mat-icon>

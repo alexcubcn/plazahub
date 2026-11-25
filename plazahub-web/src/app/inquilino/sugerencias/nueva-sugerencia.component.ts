@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { IncidenciasPortalService } from '../../propietario/services/incidencias-portal.service';
 
 @Component({
@@ -18,7 +18,7 @@ import { IncidenciasPortalService } from '../../propietario/services/incidencias
   imports: [
     CommonModule, RouterLink, ReactiveFormsModule,
     MatButtonModule, MatIconModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, MatCheckboxModule, MatProgressSpinnerModule,
+    MatInputModule, MatSelectModule, MatCheckboxModule, AppSpinnerComponent,
   ],
   template: `
     <div class="section">
@@ -60,7 +60,7 @@ import { IncidenciasPortalService } from '../../propietario/services/incidencias
         <div class="actions">
           <a mat-button routerLink="../">Cancelar</a>
           <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
-            @if (enviando()) { <mat-spinner diameter="18" /> } @else { Enviar }
+            @if (enviando()) { <app-spinner diameter="18" /> } @else { Enviar }
           </button>
         </div>
       </form>
@@ -75,7 +75,7 @@ import { IncidenciasPortalService } from '../../propietario/services/incidencias
     .anonima-hint { display: flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--ph-gray-500); margin-left: 32px; }
     .hint-icon { font-size: 1rem; width: 1rem; height: 1rem; }
     .actions { display: flex; justify-content: flex-end; gap: var(--ph-space-2); }
-    mat-spinner { display: inline-block; }
+    app-spinner { display: inline-block; }
   `],
 })
 export class NuevaSugerenciaInquilinoComponent {

@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -31,7 +31,7 @@ const MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
     MatButtonModule,
     MatChipsModule,
     MatSlideToggleModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
     MatSnackBarModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -94,7 +94,7 @@ const MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
                 <button mat-button type="button" (click)="cancelarFormulario()">Cancelar</button>
                 <button mat-raised-button color="primary" type="submit" [disabled]="guardando()">
                   @if (guardando()) {
-                    <mat-spinner diameter="20" style="display:inline-block;"></mat-spinner>
+                    <app-spinner diameter="20" style="display:inline-block;"></app-spinner>
                   } @else {
                     Crear parking
                   }
@@ -108,7 +108,7 @@ const MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
       <!-- Listado -->
       @if (cargando()) {
         <div class="loading-center">
-          <mat-spinner diameter="48"></mat-spinner>
+          <app-spinner diameter="48"></app-spinner>
         </div>
       } @else {
         <div class="parkings-grid">

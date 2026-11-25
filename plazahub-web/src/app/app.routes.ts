@@ -12,6 +12,8 @@ export const routes: Routes = [
   },
   {
     path: 'auth',
+    loadComponent: () =>
+      import('./auth/auth-shell').then((m) => m.AuthShellComponent),
     loadChildren: () =>
       import('./auth/auth.routes').then((m) => m.authRoutes),
   },

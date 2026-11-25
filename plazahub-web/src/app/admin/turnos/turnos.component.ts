@@ -8,7 +8,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { AdminService, TurnoAdmin, ConfiguracionTurnos, HorarioTurno } from '../services/admin.service';
 import { forkJoin } from 'rxjs';
 
@@ -17,7 +17,7 @@ import { forkJoin } from 'rxjs';
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule,
-    MatTabsModule, MatFormFieldModule, MatInputModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatTabsModule, MatFormFieldModule, MatInputModule, MatSnackBarModule, AppSpinnerComponent,
   ],
   template: `
     <h1 class="page-title">Turnos del gestor</h1>
@@ -26,7 +26,7 @@ import { forkJoin } from 'rxjs';
       <!-- ── Historial ─────────────────────────────────────── -->
       <mat-tab label="Historial de turnos">
         @if (cargando()) {
-          <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+          <div class="spinner-wrap"><app-spinner diameter="40" /></div>
         } @else if (turnos().length === 0) {
           <p class="empty-state">No hay turnos cerrados aún.</p>
         } @else {
@@ -68,7 +68,7 @@ import { forkJoin } from 'rxjs';
       <!-- ── Configuración ─────────────────────────────────── -->
       <mat-tab label="Configuración de turnos">
         @if (cargandoConfig()) {
-          <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+          <div class="spinner-wrap"><app-spinner diameter="40" /></div>
         } @else if (config()) {
           <mat-card class="config-card">
             <mat-card-header><mat-card-title>Horarios</mat-card-title></mat-card-header>
@@ -143,9 +143,12 @@ export class TurnosAdminComponent implements OnInit {
   private parkingId = '';
 
   ngOnInit(): void {
-    this.adminService.getParkingActual().subscribe(p => {
-      this.parkingId = p.id;
-      this.cargarConfig();
+    this.adminService.getParkingActual().subscribe({
+      next: p => {
+        this.parkingId = p.id;
+        this.cargarConfig();
+      },
+      error: () => this.cargandoConfig.set(false),
     });
     this.cargarTurnos();
   }

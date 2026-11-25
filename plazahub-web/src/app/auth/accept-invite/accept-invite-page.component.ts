@@ -7,7 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { AuthService } from '../../core/services/auth.service';
 import { InvitationDetails, LoginResponse } from '../../core/models/auth.models';
 
@@ -21,7 +21,7 @@ import { InvitationDetails, LoginResponse } from '../../core/models/auth.models'
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
   ],
   template: `
     <div class="invite-container">
@@ -29,7 +29,7 @@ import { InvitationDetails, LoginResponse } from '../../core/models/auth.models'
         <h1>Aparkio</h1>
 
         @if (loadingValidation()) {
-          <div class="centered"><mat-spinner /></div>
+          <div class="centered"><app-spinner /></div>
         } @else if (validationError()) {
           <div class="error-state">
             <mat-icon color="warn">error_outline</mat-icon>
@@ -74,7 +74,7 @@ import { InvitationDetails, LoginResponse } from '../../core/models/auth.models'
             <button mat-flat-button color="primary" type="submit"
                     [disabled]="form.invalid || loading()">
               @if (loading()) {
-                <mat-spinner diameter="20" />
+                <app-spinner diameter="20" />
               } @else {
                 Activar mi cuenta
               }

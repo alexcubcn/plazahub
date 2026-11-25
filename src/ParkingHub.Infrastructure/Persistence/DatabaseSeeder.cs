@@ -26,6 +26,7 @@ public class DatabaseSeeder(
         await SeedDefaultParkingAsync();
         await SeedDefaultPropietariosAsync();
         await SeedConfiguracionComunidadAsync();
+        await SeedCategoriasGastoAsync();
         await SeedInquilinoContratoAsync();
     }
 
@@ -233,6 +234,39 @@ public class DatabaseSeeder(
 
         await dbContext.SaveChangesAsync();
         logger.LogInformation("ConfiguracionComunidad sembrada para 'barcelona'.");
+    }
+
+    private async Task SeedCategoriasGastoAsync()
+    {
+        var parking = await dbContext.Parkings.FirstOrDefaultAsync(p => p.Slug == "barcelona");
+        if (parking is null) return;
+
+        if (await dbContext.CategoriasGasto.AnyAsync(c => c.ParkingId == parking.Id))
+            return;
+
+        var categorias = new[]
+        {
+            ("Electricidad",         "Suministro eléctrico del parking"),
+            ("Agua y saneamiento",   "Suministro de agua y alcantarillado"),
+            ("Mantenimiento",        "Trabajos de mantenimiento general"),
+            ("Limpieza",             "Servicio de limpieza de instalaciones"),
+            ("Seguros",              "Primas de seguro del parking"),
+            ("Reparaciones",         "Reparaciones y obras puntuales"),
+        };
+
+        foreach (var (nombre, descripcion) in categorias)
+        {
+            dbContext.CategoriasGasto.Add(new CategoriaGasto(Guid.NewGuid())
+            {
+                ParkingId = parking.Id,
+                Nombre = nombre,
+                Descripcion = descripcion,
+                Activa = true
+            });
+        }
+
+        await dbContext.SaveChangesAsync();
+        logger.LogInformation("Categorías de gasto sembradas para 'barcelona'.");
     }
 
     private async Task SeedInquilinoContratoAsync()

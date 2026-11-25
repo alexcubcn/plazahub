@@ -6,7 +6,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -20,7 +20,7 @@ import { GaritaCalendarioAdminComponent } from '../../admin/garita/garita-calend
   imports: [
     CommonModule, DatePipe, FormsModule, RouterLink,
     MatTabsModule, MatCardModule, MatButtonModule, MatIconModule,
-    MatProgressSpinnerModule, MatSnackBarModule, MatFormFieldModule,
+    AppSpinnerComponent, MatSnackBarModule, MatFormFieldModule,
     MatInputModule, MatTooltipModule,
     GaritaCalendarioAdminComponent,
   ],
@@ -39,7 +39,7 @@ import { GaritaCalendarioAdminComponent } from '../../admin/garita/garita-calend
             <button mat-icon-button (click)="recargarVisitas()" [disabled]="cargandoVisitas()"
                     matTooltip="Actualizar lista">
               @if (cargandoVisitas()) {
-                <mat-spinner diameter="20" />
+                <app-spinner diameter="20" />
               } @else {
                 <mat-icon>refresh</mat-icon>
               }
@@ -47,7 +47,7 @@ import { GaritaCalendarioAdminComponent } from '../../admin/garita/garita-calend
           </div>
 
           @if (cargandoVisitas()) {
-            <div class="spinner-wrap"><mat-spinner diameter="36" /></div>
+            <div class="spinner-wrap"><app-spinner diameter="36" /></div>
           } @else if (visitasHoy().length === 0) {
             <div class="empty-state">
               <mat-icon>event_available</mat-icon>

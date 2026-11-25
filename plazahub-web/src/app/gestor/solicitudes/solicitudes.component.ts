@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { GestorService, SolicitudGestor } from '../services/gestor.service';
 
 @Component({
@@ -22,13 +22,13 @@ import { GestorService, SolicitudGestor } from '../services/gestor.service';
     MatFormFieldModule,
     MatInputModule,
     MatSnackBarModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
   ],
   template: `
     <h1 class="page-title">Solicitudes de alquiler</h1>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (solicitudes().length === 0) {
       <p class="empty-state">No hay solicitudes pendientes.</p>
     } @else {

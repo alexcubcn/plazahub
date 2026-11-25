@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { GestorService } from '../services/gestor.service';
 
 @Component({
@@ -24,13 +24,13 @@ import { GestorService } from '../services/gestor.service';
     MatFormFieldModule,
     MatInputModule,
     MatSnackBarModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
   ],
   template: `
     <h1 class="page-title">Turno</h1>
 
     @if (procesando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (!turnoActivo()) {
       <mat-card class="sin-turno-card">
         <mat-card-content>

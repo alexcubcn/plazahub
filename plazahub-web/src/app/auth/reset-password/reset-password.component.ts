@@ -7,7 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 
 @Component({
   selector: 'app-reset-password',
@@ -20,7 +20,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
   ],
   template: `
     <div class="auth-container">
@@ -72,7 +72,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
             <button mat-flat-button color="primary" type="submit" class="submit-btn"
                     [disabled]="form.invalid || loading()">
               @if (loading()) {
-                <mat-spinner diameter="20" />
+                <app-spinner diameter="20" />
               } @else {
                 Cambiar contraseña
               }

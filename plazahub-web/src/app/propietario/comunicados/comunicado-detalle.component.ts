@@ -4,13 +4,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { ComunidadService, ComunicadoDetalle } from '../services/comunidad.service';
 
 @Component({
   selector: 'app-comunicado-detalle',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, MatButtonModule, MatIconModule, MatCardModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, DatePipe, MatButtonModule, MatIconModule, MatCardModule, AppSpinnerComponent],
   template: `
     <div class="section">
       <a routerLink="../" mat-button>
@@ -18,7 +18,7 @@ import { ComunidadService, ComunicadoDetalle } from '../services/comunidad.servi
       </a>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (comunicado()) {
         <mat-card class="detalle-card">
           <mat-card-header>

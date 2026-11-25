@@ -3,7 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { IncidenciasPortalService, SugerenciaListItem } from '../services/incidencias-portal.service';
 
 const ESTADO_CONFIG: Record<string, { label: string; color: string }> = {
@@ -16,7 +16,7 @@ const ESTADO_CONFIG: Record<string, { label: string; color: string }> = {
 @Component({
   selector: 'app-sugerencias',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, DatePipe, MatButtonModule, MatIconModule, AppSpinnerComponent],
   template: `
     <div class="section">
       <div class="header-row">
@@ -27,7 +27,7 @@ const ESTADO_CONFIG: Record<string, { label: string; color: string }> = {
       </div>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (items().length === 0) {
         <div class="empty-state">
           <mat-icon>feedback</mat-icon>

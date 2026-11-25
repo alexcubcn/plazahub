@@ -3,7 +3,7 @@ import { CommonModule, formatDate } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ComunidadService, Reunion } from '../../propietario/services/comunidad.service';
 
@@ -16,13 +16,13 @@ const ASISTENCIA_CONFIG: Record<string, { label: string; color: string }> = {
 @Component({
   selector: 'app-reuniones-inquilino',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule, AppSpinnerComponent],
   template: `
     <div class="section">
       <h1 class="page-title">Reuniones</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (reuniones().length === 0) {
         <div class="empty-state">
           <mat-icon>groups</mat-icon>

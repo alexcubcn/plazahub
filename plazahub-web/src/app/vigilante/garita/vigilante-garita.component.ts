@@ -2,25 +2,25 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { GaritaService, VisitaGaritaDto } from '../../admin/services/garita.service';
 
 @Component({
   selector: 'app-vigilante-garita',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatIconModule, MatButtonModule, AppSpinnerComponent],
   template: `
     <div class="page-header">
       <h1 class="page-title">Visitas de hoy</h1>
       <span class="fecha-hoy">{{ fechaHoy | date:'EEEE dd/MM/yyyy':'':'es' }}</span>
       <button mat-icon-button (click)="cargar()" [disabled]="cargando()" title="Actualizar">
-        @if (cargando()) { <mat-spinner diameter="20" /> }
+        @if (cargando()) { <app-spinner diameter="20" /> }
         @else { <mat-icon>refresh</mat-icon> }
       </button>
     </div>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (visitas().length === 0) {
       <div class="empty-state">
         <mat-icon>event_available</mat-icon>

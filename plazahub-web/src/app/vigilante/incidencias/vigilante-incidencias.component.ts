@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { IncidenciasPortalService, IncidenciaListItem } from '../../propietario/services/incidencias-portal.service';
@@ -26,7 +26,7 @@ const CATEGORIA_LABEL: Record<string, string> = {
   imports: [
     CommonModule, FormsModule,
     MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule,
-    MatSelectModule, MatProgressSpinnerModule, MatSnackBarModule, MatChipsModule,
+    MatSelectModule, AppSpinnerComponent, MatSnackBarModule, MatChipsModule,
   ],
   template: `
     <div class="page-header">
@@ -79,14 +79,14 @@ const CATEGORIA_LABEL: Record<string, string> = {
           <button mat-raised-button color="primary"
                   [disabled]="enviando() || !formTitulo.trim()"
                   (click)="crearIncidencia()">
-            @if (enviando()) { <mat-spinner diameter="18" /> } @else { Crear }
+            @if (enviando()) { <app-spinner diameter="18" /> } @else { Crear }
           </button>
         </div>
       </div>
     }
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (incidencias().length === 0) {
       <div class="empty-state">
         <mat-icon>check_circle</mat-icon>

@@ -3,20 +3,20 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatBadgeModule } from '@angular/material/badge';
 import { ComunidadService, Comunicado } from '../services/comunidad.service';
 
 @Component({
   selector: 'app-comunicados',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, MatListModule, MatIconModule, MatProgressSpinnerModule, MatBadgeModule],
+  imports: [CommonModule, RouterLink, DatePipe, MatListModule, MatIconModule, AppSpinnerComponent, MatBadgeModule],
   template: `
     <div class="section">
       <h1 class="page-title">Comunicados</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (comunicados().length === 0) {
         <div class="empty-state">
           <mat-icon>campaign</mat-icon>

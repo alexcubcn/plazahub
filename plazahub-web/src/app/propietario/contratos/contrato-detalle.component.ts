@@ -4,14 +4,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 import { ContratosService, ContratoDetalle } from '../services/contratos.service';
 
 @Component({
   selector: 'app-contrato-detalle',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, CurrencyPipe, MatCardModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, StatusBadgeComponent],
+  imports: [CommonModule, RouterLink, DatePipe, CurrencyPipe, MatCardModule, MatButtonModule, MatIconModule, AppSpinnerComponent, StatusBadgeComponent],
   template: `
     <div class="section">
       <a routerLink="../" mat-button>
@@ -19,7 +19,7 @@ import { ContratosService, ContratoDetalle } from '../services/contratos.service
       </a>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (contrato()) {
         <mat-card class="detalle-card">
           <mat-card-header>

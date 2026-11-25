@@ -6,7 +6,7 @@ import { catchError, of } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { GestorService } from '../services/gestor.service';
 
 @Component({
@@ -18,14 +18,14 @@ import { GestorService } from '../services/gestor.service';
     MatCardModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
   ],
   template: `
     <h1 class="page-title">Dashboard</h1>
 
     @if (cargando()) {
       <div class="spinner-wrap">
-        <mat-spinner diameter="40" />
+        <app-spinner diameter="40" />
       </div>
     } @else {
 

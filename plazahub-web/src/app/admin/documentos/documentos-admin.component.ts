@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,7 +26,7 @@ const TIPO_LABEL: Record<string, string> = {
   standalone: true,
   imports: [
     CommonModule, FormsModule,
-    MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSnackBarModule,
+    MatButtonModule, MatIconModule, AppSpinnerComponent, MatSnackBarModule,
     MatSlideToggleModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatTooltipModule, MatDialogModule,
   ],
@@ -82,7 +82,7 @@ const TIPO_LABEL: Record<string, string> = {
           <button mat-raised-button color="primary"
                   [disabled]="subiendo() || !formNombre || !ficheroSeleccionado"
                   (click)="subirDocumento()">
-            @if (subiendo()) { <mat-spinner diameter="18" /> }
+            @if (subiendo()) { <app-spinner diameter="18" /> }
             @else { Subir }
           </button>
         </div>
@@ -91,7 +91,7 @@ const TIPO_LABEL: Record<string, string> = {
 
     <!-- Listado -->
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (documentos().length === 0) {
       <div class="empty-state">
         <mat-icon>folder_open</mat-icon>

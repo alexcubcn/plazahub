@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,12 +22,12 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
   selector: 'app-configuracion-admin',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, MatCardModule, MatChipsModule, MatIconModule,
-            MatProgressSpinnerModule, MatButtonModule, MatInputModule, MatFormFieldModule, MatSelectModule],
+            AppSpinnerComponent, MatButtonModule, MatInputModule, MatFormFieldModule, MatSelectModule],
   template: `
     <h1 class="page-title">Configuración del parking</h1>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (parking()) {
       <div class="config-grid">
 
@@ -89,7 +89,7 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
                 </div>
                 <div class="fisica-actions">
                   <button mat-flat-button color="primary" [disabled]="guardandoPlantas()" (click)="guardarPlantas()">
-                    @if (guardandoPlantas()) { <mat-spinner diameter="18" /> } @else { <mat-icon>save</mat-icon> }
+                    @if (guardandoPlantas()) { <app-spinner diameter="18" /> } @else { <mat-icon>save</mat-icon> }
                     Guardar
                   </button>
                   <button mat-button type="button" (click)="editandoPlantas.set(false)">Cancelar</button>
@@ -133,7 +133,7 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
                 </mat-form-field>
                 <div class="fisica-actions">
                   <button mat-flat-button color="primary" type="submit" [disabled]="guardandoFisica()">
-                    @if (guardandoFisica()) { <mat-spinner diameter="18" /> } @else { <mat-icon>save</mat-icon> }
+                    @if (guardandoFisica()) { <app-spinner diameter="18" /> } @else { <mat-icon>save</mat-icon> }
                     Guardar
                   </button>
                   <button mat-button type="button" (click)="cancelarFisica()">Cancelar</button>
@@ -194,7 +194,7 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
                 </div>
                 <div class="fisica-actions">
                   <button mat-flat-button color="primary" [disabled]="guardandoNom()" (click)="guardarNomenclatura()">
-                    @if (guardandoNom()) { <mat-spinner diameter="18" /> } @else { <mat-icon>save</mat-icon> }
+                    @if (guardandoNom()) { <app-spinner diameter="18" /> } @else { <mat-icon>save</mat-icon> }
                     Guardar
                   </button>
                   <button mat-button type="button" (click)="editandoNom.set(false)">Cancelar</button>
@@ -261,13 +261,13 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
                 <button mat-stroked-button type="button"
                         [disabled]="bulkForm.invalid || cargandoPreview()"
                         (click)="previsualizarBulk()">
-                  @if (cargandoPreview()) { <mat-spinner diameter="18" /> } @else { <mat-icon>preview</mat-icon> }
+                  @if (cargandoPreview()) { <app-spinner diameter="18" /> } @else { <mat-icon>preview</mat-icon> }
                   Previsualizar
                 </button>
                 <button mat-flat-button color="primary" type="button"
                         [disabled]="bulkForm.invalid || creando() || !previewResult()"
                         (click)="confirmarBulk()">
-                  @if (creando()) { <mat-spinner diameter="18" /> } @else { <mat-icon>check</mat-icon> }
+                  @if (creando()) { <app-spinner diameter="18" /> } @else { <mat-icon>check</mat-icon> }
                   Confirmar y crear
                 </button>
               </div>
@@ -316,7 +316,7 @@ const TODOS_MODULOS = ['FLEX', 'BARRERAS', 'REPORTING_AVANZADO'];
           <mat-card-content>
 
             @if (cargandoCat()) {
-              <div class="spinner-wrap"><mat-spinner diameter="32" /></div>
+              <div class="spinner-wrap"><app-spinner diameter="32" /></div>
             } @else {
               <div class="cat-list">
                 @for (cat of categorias(); track cat.id) {

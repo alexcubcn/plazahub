@@ -2,18 +2,18 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { ComunidadService, Comunicado } from '../../propietario/services/comunidad.service';
 
 @Component({
   selector: 'app-vigilante-comunicados',
   standalone: true,
-  imports: [CommonModule, DatePipe, MatListModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, DatePipe, MatListModule, MatIconModule, AppSpinnerComponent],
   template: `
     <h1 class="page-title">Comunicados</h1>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (comunicados().length === 0) {
       <div class="empty-state">
         <mat-icon>campaign</mat-icon>

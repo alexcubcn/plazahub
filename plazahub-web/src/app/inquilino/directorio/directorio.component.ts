@@ -6,13 +6,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { ComunidadService, ContactoDirectorio } from '../../propietario/services/comunidad.service';
 
 @Component({
   selector: 'app-directorio-inquilino',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatIconModule, MatButtonModule, MatInputModule, MatFormFieldModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatIconModule, MatButtonModule, MatInputModule, MatFormFieldModule, AppSpinnerComponent],
   template: `
     <div class="section">
       <div class="header-row">
@@ -25,7 +25,7 @@ import { ComunidadService, ContactoDirectorio } from '../../propietario/services
       </div>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (filtrados().length === 0) {
         <div class="empty-state">
           <mat-icon>people</mat-icon>

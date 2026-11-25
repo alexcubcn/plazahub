@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { GestorService, TurnoGestor } from '../services/gestor.service';
 
 function duracionTurno(inicio: string, fin?: string): string {
@@ -15,12 +15,12 @@ function duracionTurno(inicio: string, fin?: string): string {
 @Component({
   selector: 'app-historial-turnos',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatCardModule, MatIconModule, AppSpinnerComponent],
   template: `
     <h1 class="page-title">Historial de turnos</h1>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (turnos().length === 0) {
       <p class="empty-state">No hay turnos cerrados aún.</p>
     } @else {

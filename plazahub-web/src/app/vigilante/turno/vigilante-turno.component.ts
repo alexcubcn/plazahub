@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { HttpClient } from '@angular/common/http';
 import { map, tap } from 'rxjs/operators';
 
@@ -25,13 +25,13 @@ interface TurnoVigilante {
   imports: [
     CommonModule, FormsModule,
     MatCardModule, MatButtonModule, MatIconModule,
-    MatFormFieldModule, MatInputModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatFormFieldModule, MatInputModule, MatSnackBarModule, AppSpinnerComponent,
   ],
   template: `
     <h1 class="page-title">Turno de vigilancia</h1>
 
     @if (procesando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (!turnoActivo()) {
       <mat-card class="sin-turno-card">
         <mat-card-content>

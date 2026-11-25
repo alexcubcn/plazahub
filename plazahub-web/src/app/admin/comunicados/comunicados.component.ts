@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { AdminService, ComunicadoAdmin } from '../services/admin.service';
 
 @Component({
@@ -16,7 +16,7 @@ import { AdminService, ComunicadoAdmin } from '../services/admin.service';
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatSnackBarModule, AppSpinnerComponent,
   ],
   template: `
     <div class="page-header">
@@ -72,7 +72,7 @@ import { AdminService, ComunicadoAdmin } from '../services/admin.service';
     }
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (comunicados().length === 0) {
       <p class="empty-state">No hay comunicados publicados.</p>
     } @else {

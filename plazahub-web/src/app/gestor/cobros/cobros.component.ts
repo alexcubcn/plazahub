@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { GestorService, PagoGarita } from '../services/gestor.service';
 
 const ESTADO_LABELS: Record<string, string> = {
@@ -26,13 +26,13 @@ const ESTADO_LABELS: Record<string, string> = {
     MatChipsModule,
     MatIconModule,
     MatSnackBarModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
   ],
   template: `
     <h1 class="page-title">Cobros en garita</h1>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (pagos().length === 0) {
       <p class="empty-state">No hay pagos pendientes en plazas delegadas.</p>
     } @else {

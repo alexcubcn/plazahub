@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { GestorService, PlazaDelegada } from '../services/gestor.service';
 
 const ESTADO_LABELS: Record<string, string> = {
@@ -18,12 +18,12 @@ const ESTADO_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-plazas-delegadas',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatChipsModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatCardModule, MatChipsModule, MatIconModule, AppSpinnerComponent],
   template: `
     <h1 class="page-title">Plazas delegadas</h1>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (plazas().length === 0) {
       <p class="empty-state">No tienes plazas delegadas asignadas.</p>
     } @else {

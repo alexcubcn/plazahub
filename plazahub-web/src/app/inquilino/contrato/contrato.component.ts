@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { InquilinoService, MiContrato } from '../services/inquilino.service';
 
 const METODO_LABEL: Record<string, string> = {
@@ -14,13 +14,13 @@ const METODO_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-contrato-inquilino',
   standalone: true,
-  imports: [CommonModule, DatePipe, CurrencyPipe, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, DatePipe, CurrencyPipe, MatCardModule, MatIconModule, AppSpinnerComponent],
   template: `
     <div class="section">
       <h1 class="page-title">Mi contrato</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (!contrato()) {
         <div class="empty-state">
           <mat-icon>description</mat-icon>

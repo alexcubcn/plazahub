@@ -4,20 +4,20 @@ import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 import { ContratosService, ContratoResumen } from '../services/contratos.service';
 
 @Component({
   selector: 'app-contratos-propietario',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, CurrencyPipe, MatCardModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, StatusBadgeComponent],
+  imports: [CommonModule, RouterLink, DatePipe, CurrencyPipe, MatCardModule, MatButtonModule, MatIconModule, AppSpinnerComponent, StatusBadgeComponent],
   template: `
     <div class="section">
       <h1 class="page-title">Mis contratos</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (contratos().length === 0) {
         <div class="empty-state">
           <mat-icon>description</mat-icon>

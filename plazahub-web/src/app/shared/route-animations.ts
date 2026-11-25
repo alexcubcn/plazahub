@@ -11,7 +11,7 @@ import {
 export const routeAnimations = trigger('routeAnim', [
   transition('* <=> *', [
     query(':enter, :leave', [
-      style({ position: 'absolute', width: '100%', opacity: 0 }),
+      style({ position: 'absolute', top: 0, left: 0, width: '100%', opacity: 0 }),
     ], { optional: true }),
     group([
       query(':leave', [

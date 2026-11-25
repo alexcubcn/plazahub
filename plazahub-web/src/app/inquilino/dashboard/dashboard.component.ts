@@ -5,7 +5,7 @@ import { forkJoin, catchError, of } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { InquilinoService, MiContrato } from '../services/inquilino.service';
 import { PagosService, PagoAlquiler } from '../../propietario/services/pagos.service';
 import { ComunidadService, Comunicado } from '../../propietario/services/comunidad.service';
@@ -13,13 +13,13 @@ import { ComunidadService, Comunicado } from '../../propietario/services/comunid
 @Component({
   selector: 'app-dashboard-inquilino',
   standalone: true,
-  imports: [CommonModule, RouterLink, CurrencyPipe, MatCardModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, CurrencyPipe, MatCardModule, MatButtonModule, MatIconModule, AppSpinnerComponent],
   template: `
     <div class="dashboard">
       <h1 class="page-title">Dashboard</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="48" /></div>
+        <div class="loading"><app-spinner diameter="48" /></div>
       } @else {
         <div class="kpi-grid">
           @if (contrato()) {

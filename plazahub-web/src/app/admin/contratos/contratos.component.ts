@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { AdminService, ContratoAdmin } from '../services/admin.service';
 
 const ESTADO_LABELS: Record<string, string> = {
@@ -20,7 +20,7 @@ const ESTADO_LABELS: Record<string, string> = {
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatCardModule, MatButtonModule, MatChipsModule,
-    MatIconModule, MatSelectModule, MatFormFieldModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatIconModule, MatSelectModule, MatFormFieldModule, MatSnackBarModule, AppSpinnerComponent,
   ],
   template: `
     <div class="page-header">
@@ -37,7 +37,7 @@ const ESTADO_LABELS: Record<string, string> = {
     </div>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (contratos().length === 0) {
       <p class="empty-state">No hay contratos con ese filtro.</p>
     } @else {

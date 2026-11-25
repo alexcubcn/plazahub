@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatChipsModule } from '@angular/material/chips';
 import { AdminService, PropietarioAdmin } from '../services/admin.service';
 
@@ -17,7 +17,7 @@ import { AdminService, PropietarioAdmin } from '../services/admin.service';
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule,
-    MatFormFieldModule, MatInputModule, MatSnackBarModule, MatProgressSpinnerModule, MatChipsModule,
+    MatFormFieldModule, MatInputModule, MatSnackBarModule, AppSpinnerComponent, MatChipsModule,
   ],
   template: `
     <div class="page-header">
@@ -62,7 +62,7 @@ import { AdminService, PropietarioAdmin } from '../services/admin.service';
     }
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (propietariosFiltrados().length === 0) {
       <p class="empty-state">No hay propietarios con ese criterio.</p>
     } @else {

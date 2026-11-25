@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -36,7 +36,7 @@ interface FranjaForm {
   imports: [
     CommonModule, DatePipe, FormsModule,
     MatButtonModule, MatIconModule, MatCardModule,
-    MatProgressSpinnerModule, MatSnackBarModule,
+    AppSpinnerComponent, MatSnackBarModule,
     MatFormFieldModule, MatInputModule, MatTooltipModule,
   ],
   template: `
@@ -76,7 +76,7 @@ interface FranjaForm {
     }
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else {
       <div class="layout">
         <!-- Calendario -->
@@ -155,7 +155,7 @@ interface FranjaForm {
                   <button mat-raised-button color="primary"
                           [disabled]="guardando() || !rangoFin() || diasNuevosEnRango() === 0"
                           (click)="guardarRango()">
-                    @if (guardando()) { <mat-spinner diameter="18" /> }
+                    @if (guardando()) { <app-spinner diameter="18" /> }
                     @else {
                       Aplicar a {{ diasNuevosEnRango() }} día{{ diasNuevosEnRango() !== 1 ? 's' : '' }}
                     }
@@ -217,7 +217,7 @@ interface FranjaForm {
                       </button>
                     }
                     <button mat-raised-button color="primary" [disabled]="guardando()" (click)="guardar()">
-                      @if (guardando()) { <mat-spinner diameter="18" /> }
+                      @if (guardando()) { <app-spinner diameter="18" /> }
                       @else { {{ diaSeleccionado()!.diaGarita ? 'Actualizar' : 'Guardar disponibilidad' }} }
                     </button>
                   </div>

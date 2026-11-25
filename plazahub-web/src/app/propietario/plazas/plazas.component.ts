@@ -2,22 +2,24 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
+import { SpotFotosComponent } from '../../shared/spot-fotos.component';
 import { PropietarioApiService, PlazaPropia } from '../services/propietario-api.service';
 
 @Component({
   selector: 'app-plazas-propietario',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatIconModule, MatSlideToggleModule, MatProgressSpinnerModule, StatusBadgeComponent],
+  imports: [CommonModule, MatCardModule, MatIconModule, MatButtonModule, MatSlideToggleModule, AppSpinnerComponent, StatusBadgeComponent, SpotFotosComponent],
   template: `
     <div class="section">
       <h1 class="page-title">Mis plazas</h1>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else if (plazas().length === 0) {
         <div class="empty-state">
           <mat-icon>local_parking</mat-icon>
@@ -57,6 +59,18 @@ import { PropietarioApiService, PlazaPropia } from '../services/propietario-api.
                     (change)="toggleDelegacion(plaza, $event.checked)"
                     color="primary" />
                 </div>
+                <div class="fotos-toggle-row">
+                  <button mat-stroked-button class="btn-fotos"
+                          (click)="toggleFotos(plaza.id)">
+                    <mat-icon>photo_library</mat-icon>
+                    {{ fotosExpandida() === plaza.id ? 'Ocultar fotos' : 'Fotos de la plaza' }}
+                  </button>
+                </div>
+                @if (fotosExpandida() === plaza.id) {
+                  <div class="fotos-panel">
+                    <app-spot-fotos [spotId]="plaza.id" />
+                  </div>
+                }
               </mat-card-content>
             </mat-card>
           }
@@ -95,6 +109,9 @@ import { PropietarioApiService, PlazaPropia } from '../services/propietario-api.
 
     .plaza-label { color: var(--ph-gray-600); }
     .delegacion-row { margin-top: var(--ph-space-2); }
+    .fotos-toggle-row { padding-top: var(--ph-space-3); }
+    .btn-fotos { width: 100%; justify-content: flex-start; gap: var(--ph-space-1); font-size: 0.82rem; }
+    .fotos-panel { margin-top: var(--ph-space-4); padding-top: var(--ph-space-4); border-top: 1px solid var(--ph-gray-100); }
   `],
 })
 export class PlazasPropietarioComponent implements OnInit {
@@ -103,12 +120,17 @@ export class PlazasPropietarioComponent implements OnInit {
 
   readonly cargando = signal(true);
   readonly plazas = signal<PlazaPropia[]>([]);
+  readonly fotosExpandida = signal<string | null>(null);
 
   ngOnInit() {
     this.service.getMisPlazas().subscribe({
       next: p => { this.plazas.set(p); this.cargando.set(false); },
       error: () => this.cargando.set(false),
     });
+  }
+
+  toggleFotos(plazaId: string): void {
+    this.fotosExpandida.update(id => id === plazaId ? null : plazaId);
   }
 
   toggleDelegacion(plaza: PlazaPropia, delegada: boolean) {

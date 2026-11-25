@@ -9,7 +9,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../../shared/app-spinner.component';
 
 interface PropietarioDetalle {
   id: string;
@@ -45,7 +45,7 @@ const ESTADO_LABELS: Record<string, string> = {
   standalone: true,
   imports: [
     CommonModule, RouterLink, MatCardModule, MatButtonModule,
-    MatIconModule, MatChipsModule, MatProgressSpinnerModule,
+    MatIconModule, MatChipsModule, AppSpinnerComponent,
   ],
   template: `
     <div class="ficha-header">
@@ -55,7 +55,7 @@ const ESTADO_LABELS: Record<string, string> = {
     </div>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (noEncontrado()) {
       <div class="not-found">
         <mat-icon>person_off</mat-icon>

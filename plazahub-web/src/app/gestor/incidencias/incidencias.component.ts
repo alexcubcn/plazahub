@@ -6,7 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -25,7 +25,7 @@ const ESTADOS_CIERRE = new Set(['RESUELTA', 'CERRADA']);
   imports: [
     CommonModule, DatePipe, RouterLink, FormsModule,
     MatCardModule, MatButtonModule, MatChipsModule, MatIconModule,
-    MatProgressSpinnerModule, MatSelectModule, MatFormFieldModule,
+    AppSpinnerComponent, MatSelectModule, MatFormFieldModule,
     MatInputModule, MatSnackBarModule,
   ],
   template: `
@@ -37,7 +37,7 @@ const ESTADOS_CIERRE = new Set(['RESUELTA', 'CERRADA']);
     </div>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (incidencias().length === 0) {
       <p class="empty-state">No hay incidencias registradas.</p>
     } @else {
@@ -99,7 +99,7 @@ const ESTADOS_CIERRE = new Set(['RESUELTA', 'CERRADA']);
                     <button mat-raised-button color="primary" type="button"
                             [disabled]="!motivoText.trim() || procesando()[inc.id]"
                             (click)="confirmarCierre(inc)">
-                      @if (procesando()[inc.id]) { <mat-spinner diameter="18" /> }
+                      @if (procesando()[inc.id]) { <app-spinner diameter="18" /> }
                       @else { Confirmar cierre }
                     </button>
                   </div>

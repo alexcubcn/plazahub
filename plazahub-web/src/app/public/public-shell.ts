@@ -20,7 +20,14 @@ import { routeAnimations } from '../shared/route-animations';
   `,
   styles: [`
     .layout { display: flex; flex-direction: column; min-height: 100vh; }
-    .content { flex: 1; padding: 24px 16px; max-width: 1200px; margin: 0 auto; width: 100%; }
+    .content {
+      flex: 1;
+      padding: 24px 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative; /* needed for route animation absolute positioning */
+    }
   `]
 })
 export class PublicShellComponent {}

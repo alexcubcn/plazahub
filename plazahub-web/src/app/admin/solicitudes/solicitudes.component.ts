@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 
@@ -26,7 +26,7 @@ interface SolicitudAdmin {
   standalone: true,
   imports: [
     CommonModule, MatCardModule, MatButtonModule, MatChipsModule,
-    MatIconModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatIconModule, MatSnackBarModule, AppSpinnerComponent,
   ],
   template: `
     <div class="page-header">
@@ -34,7 +34,7 @@ interface SolicitudAdmin {
     </div>
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (solicitudes().length === 0) {
       <p class="empty-state">No hay solicitudes pendientes.</p>
     } @else {

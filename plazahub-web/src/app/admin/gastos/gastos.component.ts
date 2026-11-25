@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { AdminService, GastoComunidad, CategoriaGasto } from '../services/admin.service';
@@ -29,7 +29,7 @@ import { finalize } from 'rxjs';
     MatFormFieldModule,
     MatSelectModule,
     MatChipsModule,
-    MatProgressSpinnerModule,
+    AppSpinnerComponent,
     MatDatepickerModule,
     MatNativeDateModule,
   ],
@@ -56,6 +56,9 @@ import { finalize } from 'rxjs';
                   <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
                 }
               </mat-select>
+              @if (categoriasActivas().length === 0) {
+                <mat-hint class="hint-warn">Sin categorías activas. Ve a Configuración para crearlas.</mat-hint>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -89,7 +92,7 @@ import { finalize } from 'rxjs';
               <button mat-flat-button color="primary" type="submit"
                       [disabled]="form.invalid || guardando()">
                 @if (guardando()) {
-                  <mat-spinner diameter="18" />
+                  <app-spinner diameter="18" />
                 } @else {
                   <mat-icon>save</mat-icon>
                 }
@@ -139,7 +142,7 @@ import { finalize } from 'rxjs';
 
     <!-- Tabla -->
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (gastos().length === 0) {
       <mat-card>
         <mat-card-content class="empty-state">
@@ -246,6 +249,7 @@ import { finalize } from 'rxjs';
     .empty-state mat-icon { font-size: 3rem; width: 3rem; height: 3rem; }
     .lock-icon { font-size: 1.1rem; color: var(--ph-gray-400); vertical-align: middle; cursor: default; }
     .form-actions { display: flex; gap: var(--ph-space-2); justify-content: flex-end; grid-column: 1 / -1; }
+    .hint-warn { color: #b45309; }
   `],
 })
 export class GastosAdminComponent implements OnInit {

@@ -3,11 +3,11 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '../core/services/auth.service';
+import { PortalHeaderComponent } from '../shared/portal-header.component';
 
 interface NavItem {
   label: string;
@@ -24,79 +24,80 @@ interface NavItem {
     RouterLink,
     RouterLinkActive,
     MatSidenavModule,
-    MatToolbarModule,
     MatListModule,
     MatIconModule,
     MatButtonModule,
+    PortalHeaderComponent,
   ],
   template: `
-    <mat-sidenav-container class="portal-container">
-      <mat-sidenav
-        #sidenav
-        [mode]="sidenavMode()"
-        [opened]="sidenavOpen()"
-        class="portal-sidenav">
+    <div class="portal-layout">
+      <app-portal-header
+        title="Aparkio — Administración"
+        (menuClick)="sidenav.toggle()" />
 
-        <div class="sidenav-header">
-          <mat-icon class="sidenav-logo">admin_panel_settings</mat-icon>
-          <span class="sidenav-title">Panel Admin</span>
-        </div>
+      <mat-sidenav-container class="portal-container">
+        <mat-sidenav
+          #sidenav
+          [mode]="sidenavMode()"
+          [opened]="sidenavOpen()"
+          class="portal-sidenav">
 
-        <mat-nav-list>
-          @for (item of navItems; track item.route) {
-            <a mat-list-item
-               [routerLink]="item.route"
-               routerLinkActive="nav-active"
-               (click)="closeSidenavOnMobile()">
-              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-              <span matListItemTitle>{{ item.label }}</span>
+          <div class="sidenav-nav">
+            <mat-nav-list>
+              @for (item of navItems; track item.route) {
+                <a mat-list-item
+                   [routerLink]="item.route"
+                   routerLinkActive="nav-active"
+                   (click)="closeSidenavOnMobile()">
+                  <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+                  <span matListItemTitle>{{ item.label }}</span>
+                </a>
+              }
+            </mat-nav-list>
+          </div>
+
+          <div class="sidenav-footer">
+            <a mat-button routerLink="/auth/change-password" class="change-pwd-btn">
+              <mat-icon>lock</mat-icon> Cambiar contraseña
             </a>
-          }
-        </mat-nav-list>
+            <button mat-button (click)="logout()" class="logout-btn">
+              <mat-icon>logout</mat-icon> Cerrar sesión
+            </button>
+          </div>
+        </mat-sidenav>
 
-        <div class="sidenav-footer">
-          <a mat-button routerLink="/auth/change-password" class="change-pwd-btn">
-            <mat-icon>lock</mat-icon> Cambiar contraseña
-          </a>
-          <button mat-button (click)="logout()" class="logout-btn">
-            <mat-icon>logout</mat-icon> Cerrar sesión
-          </button>
-        </div>
-      </mat-sidenav>
-
-      <mat-sidenav-content class="portal-content">
-        <mat-toolbar class="portal-toolbar" color="primary">
-          <button mat-icon-button (click)="sidenav.toggle()">
-            <mat-icon>menu</mat-icon>
-          </button>
-          <span class="toolbar-title">Aparkio — Administración</span>
-        </mat-toolbar>
-
-        <div class="page-wrapper">
-          <router-outlet />
-        </div>
-      </mat-sidenav-content>
-    </mat-sidenav-container>
+        <mat-sidenav-content class="portal-content">
+          <div class="page-wrapper">
+            <router-outlet />
+          </div>
+        </mat-sidenav-content>
+      </mat-sidenav-container>
+    </div>
   `,
   styles: [`
-    .portal-container { height: 100vh; }
+    .portal-layout {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .portal-container { flex: 1; min-height: 0; }
 
     .portal-sidenav {
       width: 240px;
       background: var(--ph-surface);
       border-right: 1px solid var(--ph-gray-200);
-    }
-
-    .sidenav-header {
       display: flex;
-      align-items: center;
-      gap: var(--ph-space-2);
-      padding: var(--ph-space-4);
-      border-bottom: 1px solid var(--ph-gray-200);
+      flex-direction: column;
+      height: 100%;
     }
 
-    .sidenav-logo { color: var(--ph-primary); }
-    .sidenav-title { font-weight: 700; font-size: 1rem; color: var(--ph-text-primary); }
+    .sidenav-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding-top: var(--ph-space-2);
+    }
 
     .nav-active {
       background: color-mix(in srgb, var(--ph-primary) 10%, white) !important;
@@ -118,17 +119,12 @@ interface NavItem {
     }
 
     .sidenav-footer {
-      position: absolute;
-      bottom: 0;
-      width: 100%;
+      flex-shrink: 0;
       padding: var(--ph-space-3);
       border-top: 1px solid var(--ph-gray-200);
     }
 
     .change-pwd-btn, .logout-btn { width: 100%; color: var(--ph-gray-600); }
-
-    .portal-toolbar { position: sticky; top: 0; z-index: 100; }
-    .toolbar-title { font-size: 1rem; font-weight: 600; }
 
     .page-wrapper {
       padding: var(--ph-space-6);
@@ -157,6 +153,7 @@ export class AdminShellComponent {
     { label: 'Comunicados',   icon: 'campaign',            route: 'comunicados'  },
     { label: 'Documentos',    icon: 'folder',              route: 'documentos'   },
     { label: 'Incidencias',   icon: 'report_problem',      route: 'incidencias'  },
+    { label: 'Sugerencias',   icon: 'lightbulb',           route: 'sugerencias'  },
     { label: 'Gastos',        icon: 'receipt_long',        route: 'gastos'       },
     { label: 'Configuración', icon: 'settings',            route: 'configuracion'},
   ];

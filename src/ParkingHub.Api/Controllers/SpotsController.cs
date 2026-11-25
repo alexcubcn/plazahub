@@ -23,7 +23,8 @@ public class SpotsController(
     ICurrentParkingContext parkingContext,
     UserManager<ApplicationUser> userManager,
     IEmailService emailService,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration,
+    IFileStorageService fileStorage) : ControllerBase
 {
     // GET /api/v1/spots/catalogo  — catálogo público (AllowAnonymous)
     [AllowAnonymous]
@@ -432,6 +433,56 @@ public class SpotsController(
             ApiResponse<FotoResponse>.Ok(MapFoto(foto)));
     }
 
+    // POST /api/v1/spots/{id}/fotos/upload
+    [HttpPost("{id:guid}/fotos/upload")]
+    [Authorize(Roles = "ADMIN,PROPIETARIO,SUPER_ADMIN")]
+    [ProducesResponseType(typeof(ApiResponse<FotoResponse>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> UploadFoto(Guid id, IFormFile file, CancellationToken ct)
+    {
+        var spot = await dbContext.PlazasParking
+            .Include(s => s.Fotos)
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
+
+        if (spot is null)
+            return NotFound(ApiResponse.Fail("Plaza no encontrada."));
+
+        if (!CanManageSpot(spot))
+            return StatusCode(403, ApiResponse.Fail("No tienes permiso sobre esta plaza."));
+
+        if (spot.Fotos.Count >= 10)
+            return UnprocessableEntity(ApiResponse.Fail("Se ha alcanzado el límite máximo de 10 fotos por plaza."));
+
+        string[] allowedMimes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedMimes.Contains(file.ContentType.ToLowerInvariant()))
+            return UnprocessableEntity(ApiResponse.Fail("Formato no permitido. Solo se aceptan imágenes JPEG, PNG o WebP."));
+
+        var maxBytes = 10L * 1024 * 1024;
+        if (file.Length > maxBytes)
+            return UnprocessableEntity(ApiResponse.Fail("El fichero supera el tamaño máximo de 10 MB."));
+
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var filename = $"{Guid.NewGuid()}{ext}";
+        var slug = parkingContext.Slug ?? "default";
+
+        await using var stream = file.OpenReadStream();
+        var rutaRelativa = await fileStorage.SaveAsync(stream, slug, $"spots/{id}", filename, ct);
+
+        var orden = spot.Fotos.Count > 0 ? spot.Fotos.Max(f => f.Orden) + 1 : 1;
+        var foto = new FotoPlaza(Guid.NewGuid())
+        {
+            PlazaId = spot.Id,
+            Url = $"/uploads/{rutaRelativa.Replace('\\', '/')}",
+            Orden = orden
+        };
+
+        dbContext.FotosPlaza.Add(foto);
+        await dbContext.SaveChangesAsync(ct);
+
+        return CreatedAtAction(nameof(GetById), new { id, version = "1" },
+            ApiResponse<FotoResponse>.Ok(MapFoto(foto)));
+    }
+
     // DELETE /api/v1/spots/{id}/fotos/{fotoId}
     [HttpDelete("{id:guid}/fotos/{fotoId:guid}")]
     [Authorize(Roles = "ADMIN,PROPIETARIO,SUPER_ADMIN")]
@@ -453,6 +504,13 @@ public class SpotsController(
 
         if (foto is null)
             return NotFound(ApiResponse.Fail("Foto no encontrada."));
+
+        // Borrar fichero físico si es un upload local (/uploads/...)
+        if (foto.Url.StartsWith("/uploads/"))
+        {
+            var rutaRelativa = foto.Url["/uploads/".Length..].Replace('/', Path.DirectorySeparatorChar);
+            await fileStorage.DeleteAsync(rutaRelativa, ct);
+        }
 
         dbContext.FotosPlaza.Remove(foto);
         await dbContext.SaveChangesAsync(ct);

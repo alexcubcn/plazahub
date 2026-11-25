@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { IncidenciasPortalService } from '../services/incidencias-portal.service';
 
 const CATEGORIAS = ['AVERIA', 'SEGURIDAD', 'LIMPIEZA', 'ACCESO', 'OTRA'];
@@ -20,7 +20,7 @@ const URGENCIAS = ['BAJA', 'MEDIA', 'ALTA', 'URGENTE'];
   imports: [
     CommonModule, RouterLink, ReactiveFormsModule,
     MatButtonModule, MatIconModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, MatProgressSpinnerModule,
+    MatInputModule, MatSelectModule, AppSpinnerComponent,
   ],
   template: `
     <div class="section">
@@ -71,7 +71,7 @@ const URGENCIAS = ['BAJA', 'MEDIA', 'ALTA', 'URGENTE'];
         <div class="actions">
           <a mat-button routerLink="../">Cancelar</a>
           <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
-            @if (enviando()) { <mat-spinner diameter="18" /> } @else { Enviar incidencia }
+            @if (enviando()) { <app-spinner diameter="18" /> } @else { Enviar incidencia }
           </button>
         </div>
       </form>
@@ -84,7 +84,7 @@ const URGENCIAS = ['BAJA', 'MEDIA', 'ALTA', 'URGENTE'];
     .full { width: 100%; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ph-space-4); }
     .actions { display: flex; justify-content: flex-end; gap: var(--ph-space-2); }
-    mat-spinner { display: inline-block; }
+    app-spinner { display: inline-block; }
   `],
 })
 export class NuevaIncidenciaComponent {

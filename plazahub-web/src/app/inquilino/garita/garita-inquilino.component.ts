@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -35,7 +35,7 @@ interface DiaCalendario {
   imports: [
     CommonModule, DatePipe, FormsModule,
     MatButtonModule, MatIconModule, MatCardModule,
-    MatProgressSpinnerModule, MatSnackBarModule,
+    AppSpinnerComponent, MatSnackBarModule,
     MatFormFieldModule, MatInputModule, MatTooltipModule, MatDividerModule,
   ],
   template: `
@@ -44,7 +44,7 @@ interface DiaCalendario {
       <p class="page-sub">Selecciona el día y franja en que planeas pasar a dejar el pago.</p>
 
       @if (cargando()) {
-        <div class="loading"><mat-spinner diameter="40" /></div>
+        <div class="loading"><app-spinner diameter="40" /></div>
       } @else {
 
         <!-- Calendario -->
@@ -128,7 +128,7 @@ interface DiaCalendario {
                     <button mat-button (click)="franjaSeleccionada.set(null)">Cancelar</button>
                     <button mat-raised-button color="primary" [disabled]="marcando()"
                             (click)="marcarVisita()">
-                      @if (marcando()) { <mat-spinner diameter="18" /> }
+                      @if (marcando()) { <app-spinner diameter="18" /> }
                       @else { Confirmar visita }
                     </button>
                   </div>

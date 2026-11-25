@@ -9,7 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AppSpinnerComponent } from '../../shared/app-spinner.component';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 import { finalize } from 'rxjs';
@@ -43,7 +43,7 @@ const ESTADOS_CIERRE = new Set(['RESUELTA', 'CERRADA']);
   standalone: true,
   imports: [
     CommonModule, DatePipe, FormsModule, ReactiveFormsModule, MatCardModule, MatButtonModule, MatChipsModule,
-    MatIconModule, MatSelectModule, MatFormFieldModule, MatInputModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatIconModule, MatSelectModule, MatFormFieldModule, MatInputModule, MatSnackBarModule, AppSpinnerComponent,
   ],
   template: `
     <div class="page-header">
@@ -116,7 +116,7 @@ const ESTADOS_CIERRE = new Set(['RESUELTA', 'CERRADA']);
             <div class="form-actions">
               <button mat-button type="button" (click)="cancelarForm()">Cancelar</button>
               <button mat-raised-button color="primary" type="submit" [disabled]="enviando()">
-                @if (enviando()) { <mat-spinner diameter="18" /> } @else { Registrar incidencia }
+                @if (enviando()) { <app-spinner diameter="18" /> } @else { Registrar incidencia }
               </button>
             </div>
           </form>
@@ -125,7 +125,7 @@ const ESTADOS_CIERRE = new Set(['RESUELTA', 'CERRADA']);
     }
 
     @if (cargando()) {
-      <div class="spinner-wrap"><mat-spinner diameter="40" /></div>
+      <div class="spinner-wrap"><app-spinner diameter="40" /></div>
     } @else if (filtradas().length === 0) {
       <p class="empty-state">No hay incidencias con ese filtro.</p>
     } @else {
@@ -187,7 +187,7 @@ const ESTADOS_CIERRE = new Set(['RESUELTA', 'CERRADA']);
                     <button mat-raised-button color="primary" type="button"
                             [disabled]="!motivoText.trim() || procesando()[inc.id]"
                             (click)="confirmarCierre(inc)">
-                      @if (procesando()[inc.id]) { <mat-spinner diameter="18" /> }
+                      @if (procesando()[inc.id]) { <app-spinner diameter="18" /> }
                       @else { Confirmar cierre }
                     </button>
                   </div>
