@@ -130,9 +130,13 @@ var app = builder.Build();
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+    Console.WriteLine($"[STARTUP] Pending migrations: {pending.Count}");
     await db.Database.MigrateAsync();
+    Console.WriteLine("[STARTUP] Migrations complete");
     var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
     await seeder.SeedAsync();
+    Console.WriteLine("[STARTUP] Seed complete");
 }
 
 // Security headers (must be before any response is written)
