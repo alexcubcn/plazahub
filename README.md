@@ -6,6 +6,19 @@ Plataforma SaaS multi-tenant para la gestión integral de comunidades de propiet
 
 ---
 
+## Demo en producción
+
+| Recurso | URL |
+|---|---|
+| Aplicación web | **https://aparkio-web.onrender.com** |
+| API REST | https://aparkio-api.onrender.com |
+
+Las credenciales de prueba para cada rol están en [`CREDENCIALES_PRUEBA.md`](./CREDENCIALES_PRUEBA.md).
+
+> El plan gratuito de Render hiberna los servicios tras 15 minutos de inactividad. La primera petición puede tardar ~30 segundos en responder.
+
+---
+
 ## Índice
 
 1. [Arquitectura](#arquitectura)
