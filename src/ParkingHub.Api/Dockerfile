@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 COPY ParkingHub.sln ./
@@ -19,11 +19,11 @@ RUN dotnet publish src/ParkingHub.Api/ParkingHub.Api.csproj \
     --no-restore \
     --output /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
 EXPOSE 8080
 
-RUN addgroup -S aparkio && adduser -S aparkio -G aparkio
+RUN groupadd -r aparkio && useradd -r -g aparkio aparkio
 RUN mkdir -p /app/uploads && chown aparkio:aparkio /app/uploads
 
 COPY --from=build /app/publish .
