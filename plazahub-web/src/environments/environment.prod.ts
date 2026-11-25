@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.aparkio.com',
+  apiUrl: 'https://aparkio-api.onrender.com',
 };
