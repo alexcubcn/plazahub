@@ -130,8 +130,29 @@ var app = builder.Build();
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var allMigrations = db.Database.GetMigrations().ToList();
+    Console.WriteLine($"[STARTUP] Migrations in assembly: {allMigrations.Count}");
+    var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
+    Console.WriteLine($"[STARTUP] Applied in DB: {applied.Count}");
     var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
-    Console.WriteLine($"[STARTUP] Pending migrations: {pending.Count}");
+    Console.WriteLine($"[STARTUP] Pending: {pending.Count}");
+
+    if (pending.Count == 0 && applied.Count > 0)
+    {
+        // Verificar que las tablas realmente existen (detecta historial corrupto)
+        var conn = db.Database.GetDbConnection();
+        await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_name='AspNetRoles')";
+        var tableExists = (bool)(await cmd.ExecuteScalarAsync() ?? false);
+        await conn.CloseAsync();
+        if (!tableExists)
+        {
+            Console.WriteLine("[STARTUP] Stale migration history — dropping and re-migrating");
+            await db.Database.ExecuteSqlRawAsync("DROP TABLE \"__EFMigrationsHistory\"");
+        }
+    }
+
     await db.Database.MigrateAsync();
     Console.WriteLine("[STARTUP] Migrations complete");
     var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
