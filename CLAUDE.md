@@ -171,6 +171,9 @@ FASE 4B — TRANSVERSAL (fuera de secuencia de dominio)
   ✅ backend-testing            → Suite de tests .NET: 23 tests unitarios (PagoAlquiler, Turno,
                                    PasswordResetToken, VisitaGarita) + 21 tests de integración
                                    (Auth, Turnos, Pagos, Garita, Incidencias) con Testcontainers.
+  ✅ spot-photos                → Upload de fotos de plaza (multipart/form-data), servicio de
+                                   estáticos /uploads/, SpotFotosComponent con grid/subida/orden/
+                                   delete, integrado en portales Admin y Propietario.
 
 FASE 5 — COMUNIDAD
   ✅ 12. community-communications → Comunicados, reuniones, actas, documentos, estatutos
