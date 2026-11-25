@@ -13,7 +13,7 @@ public class TenantResolutionMiddleware(
     IHostEnvironment environment)
 {
     private static readonly string[] TenantExcludedPrefixes =
-        ["/api/v1/parkings", "/api/v1.0/parkings"];
+        ["/api/v1/parkings", "/api/v1.0/parkings", "/api/v1/auth", "/api/v1.0/auth"];
 
     // Paths that start with an excluded prefix but still need tenant context
     private static readonly string[] TenantExcludedExceptions =
@@ -33,6 +33,30 @@ public class TenantResolutionMiddleware(
         if (slug is not null)
         {
             var parking = await GetParkingBySlugAsync(context, slug);
+            if (parking is not null)
+            {
+                if (parking.Estado == "INACTIVO")
+                {
+                    context.Response.StatusCode = 503;
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsync("""{"success":false,"error":"Parking no disponible.","code":"PARKING_INACTIVE"}""");
+                    return;
+                }
+
+                tenantContext.ParkingId = parking.Id;
+                tenantContext.Slug = parking.Slug;
+                await next(context);
+                return;
+            }
+        }
+
+        // Fallback: resolve tenant from parking_id claim in the authenticated user's JWT.
+        // This supports deployments where the host is not a parking-specific subdomain
+        // (e.g., Render.com where the API is at aparkio-api.onrender.com).
+        var parkingIdClaim = context.User.FindFirst("parking_id")?.Value;
+        if (!string.IsNullOrEmpty(parkingIdClaim) && Guid.TryParse(parkingIdClaim, out var parkingId))
+        {
+            var parking = await GetParkingByIdAsync(context, parkingId);
             if (parking is not null)
             {
                 if (parking.Estado == "INACTIVO")
@@ -96,6 +120,23 @@ public class TenantResolutionMiddleware(
         }
 
         return null;
+    }
+
+    private async Task<Domain.Parkings.Parking?> GetParkingByIdAsync(HttpContext context, Guid id)
+    {
+        var cacheKey = $"parking_id_{id}";
+        if (cache.TryGetValue(cacheKey, out Domain.Parkings.Parking? cached))
+            return cached;
+
+        await using var scope = context.RequestServices.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var parking = await db.Parkings.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (parking is not null)
+            cache.Set(cacheKey, parking, TimeSpan.FromSeconds(60));
+
+        return parking;
     }
 
     private async Task<Domain.Parkings.Parking?> GetParkingBySlugAsync(HttpContext context, string slug)
