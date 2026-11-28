@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using ParkingHub.Infrastructure.Persistence;
@@ -10,7 +11,8 @@ namespace ParkingHub.Infrastructure.Tenancy;
 public class TenantResolutionMiddleware(
     RequestDelegate next,
     IMemoryCache cache,
-    IHostEnvironment environment)
+    IHostEnvironment environment,
+    IConfiguration configuration)
 {
     private static readonly string[] TenantExcludedPrefixes =
         ["/api/v1/parkings", "/api/v1.0/parkings", "/api/v1/auth", "/api/v1.0/auth"];
@@ -74,24 +76,36 @@ public class TenantResolutionMiddleware(
             }
         }
 
-        // Could not resolve tenant
-        if (!environment.IsDevelopment())
+        // Last resort: use configured fallback slug (supports single-parking demo deployments
+        // where the host is not a parking-specific subdomain, e.g. Render.com free tier).
+        var fallbackSlug = environment.IsDevelopment()
+            ? "barcelona"
+            : configuration["Tenancy:FallbackSlug"];
+
+        if (!string.IsNullOrWhiteSpace(fallbackSlug))
         {
-            context.Response.StatusCode = 404;
-            context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync("""{"success":false,"error":"Parking no encontrado."}""");
-            return;
+            var parking = await GetParkingBySlugAsync(context, fallbackSlug);
+            if (parking is not null)
+            {
+                if (parking.Estado == "INACTIVO")
+                {
+                    context.Response.StatusCode = 503;
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsync("""{"success":false,"error":"Parking no disponible.","code":"PARKING_INACTIVE"}""");
+                    return;
+                }
+
+                tenantContext.ParkingId = parking.Id;
+                tenantContext.Slug = parking.Slug;
+                await next(context);
+                return;
+            }
         }
 
-        // Development: fall back to seeded "barcelona" parking
-        var defaultParking = await GetParkingBySlugAsync(context, "barcelona");
-        if (defaultParking is not null)
-        {
-            tenantContext.ParkingId = defaultParking.Id;
-            tenantContext.Slug = defaultParking.Slug;
-        }
-
-        await next(context);
+        context.Response.StatusCode = 404;
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsync("""{"success":false,"error":"Parking no encontrado."}""");
+        return;
     }
 
     private string? ResolveSlug(HttpContext context)
