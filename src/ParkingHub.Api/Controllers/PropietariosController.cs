@@ -23,7 +23,8 @@ public class PropietariosController(
     UserManager<ApplicationUser> userManager,
     IEmailService emailService,
     ICurrentParkingContext parkingContext,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration,
+    ILogger<PropietariosController> logger) : ControllerBase
 {
     // POST /api/v1/propietarios
     [Authorize(Roles = "ADMIN,SUPER_ADMIN")]
@@ -80,7 +81,8 @@ public class PropietariosController(
             var email = InvitationEmailBuilder.Build(
                 request.Email, "PROPIETARIO", inviter?.FullName ?? "Administrador",
                 invitation.ExpiraEn, frontendUrl, token);
-            await emailService.SendAsync(email, ct);
+            try { await emailService.SendAsync(email, ct); }
+            catch (Exception ex) { logger.LogWarning(ex, "Email de invitación a propietario no enviado — continuando."); }
         }
         else
         {

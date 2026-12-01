@@ -24,7 +24,8 @@ public class SpotsController(
     UserManager<ApplicationUser> userManager,
     IEmailService emailService,
     IConfiguration configuration,
-    IFileStorageService fileStorage) : ControllerBase
+    IFileStorageService fileStorage,
+    ILogger<SpotsController> logger) : ControllerBase
 {
     // GET /api/v1/spots/catalogo  — catálogo público (AllowAnonymous)
     [AllowAnonymous]
@@ -712,7 +713,8 @@ public class SpotsController(
                 var invEmail = InvitationEmailBuilder.Build(
                     datos.Email, "PROPIETARIO", inviter?.FullName ?? "Administrador",
                     DateTime.UtcNow.AddHours(72), frontendUrl, token);
-                await emailService.SendAsync(invEmail, ct);
+                try { await emailService.SendAsync(invEmail, ct); }
+                catch (Exception ex) { logger.LogWarning(ex, "Email de invitación de propietario en transferencia no enviado — continuando."); }
             }
         }
 

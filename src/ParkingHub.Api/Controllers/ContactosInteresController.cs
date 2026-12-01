@@ -15,7 +15,8 @@ namespace ParkingHub.Api.Controllers;
 [Route("api/v{version:apiVersion}/anuncios-venta")]
 public class ContactosInteresController(
     AppDbContext dbContext,
-    IEmailService emailService) : ControllerBase
+    IEmailService emailService,
+    ILogger<ContactosInteresController> logger) : ControllerBase
 {
     // POST /api/v1/anuncios-venta/{anuncioId}/contactos
     [AllowAnonymous]
@@ -55,7 +56,8 @@ public class ContactosInteresController(
                 request.Email,
                 request.Telefono,
                 request.Mensaje);
-            await emailService.SendAsync(email, ct);
+            try { await emailService.SendAsync(email, ct); }
+            catch (Exception ex) { logger.LogWarning(ex, "Email de contacto de interés no enviado — continuando."); }
         }
 
         return StatusCode(StatusCodes.Status201Created,

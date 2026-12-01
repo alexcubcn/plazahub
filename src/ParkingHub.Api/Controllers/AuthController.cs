@@ -22,7 +22,8 @@ public class AuthController(
     ITokenService tokenService,
     IEmailService emailService,
     AppDbContext dbContext,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration,
+    ILogger<AuthController> logger) : ControllerBase
 {
     private readonly int _refreshTokenExpiryDays =
         int.Parse(configuration["Jwt:RefreshTokenExpiryDays"] ?? "30");
@@ -203,7 +204,8 @@ public class AuthController(
 
             var frontendUrl = configuration["Frontend:BaseUrl"] ?? "https://aparkio.com";
             var email = PasswordResetEmailBuilder.Build(user.Email!, frontendUrl, rawToken);
-            await emailService.SendAsync(email, ct);
+            try { await emailService.SendAsync(email, ct); }
+            catch (Exception ex) { logger.LogWarning(ex, "Email de recuperación de contraseña no enviado."); }
         }
 
         return Ok(ApiResponse<object>.Ok(new

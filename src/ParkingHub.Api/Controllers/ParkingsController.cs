@@ -24,7 +24,8 @@ public partial class ParkingsController(
     IMemoryCache cache,
     ICurrentParkingContext parkingContext,
     IEmailService emailService,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration,
+    ILogger<ParkingsController> logger) : ControllerBase
 {
     [GeneratedRegex(@"^[a-z0-9][a-z0-9\-]*[a-z0-9]$|^[a-z0-9]$")]
     private static partial Regex SlugRegex();
@@ -143,7 +144,8 @@ public partial class ParkingsController(
             invitation.ExpiraEn,
             frontendUrl,
             token);
-        await emailService.SendAsync(email, HttpContext.RequestAborted);
+        try { await emailService.SendAsync(email, HttpContext.RequestAborted); }
+        catch (Exception ex) { logger.LogWarning(ex, "Email de invitación de admin no enviado — continuando."); }
 
         var response = new ParkingResponse(
             parking.Id, parking.Slug, parking.DominioCustom, parking.Plan,

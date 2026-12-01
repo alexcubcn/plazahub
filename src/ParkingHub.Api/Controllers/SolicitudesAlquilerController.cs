@@ -22,7 +22,8 @@ public class SolicitudesAlquilerController(
     ICurrentParkingContext parkingContext,
     UserManager<ApplicationUser> userManager,
     IEmailService emailService,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration,
+    ILogger<SolicitudesAlquilerController> logger) : ControllerBase
 {
     // POST /api/v1/spots/{spotId}/solicitudes-alquiler  [AllowAnonymous]
     [AllowAnonymous]
@@ -69,7 +70,8 @@ public class SolicitudesAlquilerController(
             var email = SolicitudAlquilerEmailBuilder.BuildNotificacionPropietario(
                 destinatario, request.Nombre, request.Email, request.Telefono,
                 request.Mensaje, plaza.NumeroPlaza);
-            await emailService.SendAsync(email, ct);
+            try { await emailService.SendAsync(email, ct); }
+            catch (Exception ex) { logger.LogWarning(ex, "Email de notificación de solicitud de alquiler no enviado — continuando."); }
         }
 
         return CreatedAtAction(nameof(GetById),
@@ -144,7 +146,8 @@ public class SolicitudesAlquilerController(
             var confirmEmail = SolicitudAlquilerEmailBuilder.BuildConfirmacionSolicitante(
                 solicitud.Email, solicitud.Nombre, plaza.NumeroPlaza,
                 invitacionId.HasValue, enlace);
-            await emailService.SendAsync(confirmEmail, ct);
+            try { await emailService.SendAsync(confirmEmail, ct); }
+            catch (Exception ex) { logger.LogWarning(ex, "Email de confirmación de solicitud no enviado — continuando."); }
         }
         else
         {
@@ -293,7 +296,8 @@ public class SolicitudesAlquilerController(
             var confirmEmail = SolicitudAlquilerEmailBuilder.BuildConfirmacionSolicitante(
                 solicitud.Email, solicitud.Nombre, solicitud.Plaza.NumeroPlaza,
                 invitacionId.HasValue, enlace);
-            await emailService.SendAsync(confirmEmail, ct);
+            try { await emailService.SendAsync(confirmEmail, ct); }
+            catch (Exception ex) { logger.LogWarning(ex, "Email de confirmación de solicitud no enviado — continuando."); }
         }
         else if (nuevoEstado == EstadoSolicitud.Rechazada)
         {
@@ -302,7 +306,8 @@ public class SolicitudesAlquilerController(
 
             var rechazoEmail = SolicitudAlquilerEmailBuilder.BuildRechazoSolicitante(
                 solicitud.Email, solicitud.Nombre, solicitud.Plaza.NumeroPlaza);
-            await emailService.SendAsync(rechazoEmail, ct);
+            try { await emailService.SendAsync(rechazoEmail, ct); }
+            catch (Exception ex) { logger.LogWarning(ex, "Email de rechazo no enviado — continuando."); }
         }
         else
         {

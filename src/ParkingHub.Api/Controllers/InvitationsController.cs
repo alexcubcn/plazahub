@@ -21,7 +21,8 @@ public class InvitationsController(
     UserManager<ApplicationUser> userManager,
     ITokenService tokenService,
     IEmailService emailService,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration,
+    ILogger<InvitationsController> logger) : ControllerBase
 {
     private static readonly string[] AllowedRoles = ["ADMIN", "GESTOR", "VIGILANTE", "PROPIETARIO", "INQUILINO"];
     private readonly int _refreshTokenExpiryDays =
@@ -97,7 +98,8 @@ public class InvitationsController(
             invitation.ExpiraEn,
             frontendUrl,
             newToken);
-        await emailService.SendAsync(email, ct);
+        try { await emailService.SendAsync(email, ct); }
+        catch (Exception ex) { logger.LogWarning(ex, "Email de invitación no enviado — continuando."); }
 
         return CreatedAtAction(nameof(Validate), new { token = newToken, version = "1" },
             ApiResponse<InvitationCreatedResponse>.Ok(new InvitationCreatedResponse(
